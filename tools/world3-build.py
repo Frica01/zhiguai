@@ -122,6 +122,23 @@ rep("lifeSetup(k);loreSetup(k);npcSetup(k);", "lifeSetup(k);loreSetup(k);npcSetu
 rep("loreStep(r);npcStep(dt,r);", "ecoStep(dt,r);loreStep(r);npcStep(dt,r);")
 rep("inspect:()=>({npc:", "inspect:()=>({ecology:ecoInspect(),npc:")
 
+
+# Display prerequisite: separate layout from the native fullscreen request.
+rep("const pointerSets=[];", (root/'living/display.js').read_text(encoding='utf-8')+"\nconst pointerSets=[];")
+a=g.index("const full=document.getElementById('full'),displayNote=")
+b=g.index("function onResize()",a)
+g=g[:a]+g[b:]
+rep("function syncFullscreenLabels(){const active=!!document.fullscreenElement;", "function syncFullscreenLabels(){const active=realFullscreen();")
+rep("y=active?'退出全屏':'横屏全屏'", "y=active?'退出全屏':'全屏'")
+rep("setup(1);overlay('我欲成魃'", "initDisplayStage();setup(1);overlay('我欲成魃'")
+rep("viewTouches.set(e.pointerId,{x:e.clientX,y:e.clientY})", "viewTouches.set(e.pointerId,stagePoint(e.clientX,e.clientY))") if g.count("viewTouches.set(e.pointerId,{x:e.clientX,y:e.clientY})")==1 else None
+# Both pointer-down and move use the same local coordinates.
+g=g.replace("viewTouches.set(e.pointerId,{x:e.clientX,y:e.clientY})","viewTouches.set(e.pointerId,stagePoint(e.clientX,e.clientY))")
+rep("const oldGap=gapView();viewTouches.set", "const local=stagePoint(e.clientX,e.clientY),oldGap=gapView();viewTouches.set")
+rep("(e.clientX-prev.x)", "(local.x-prev.x)") if g.count("(e.clientX-prev.x)")==1 else None
+g=g.replace("(e.clientX-prev.x)","(local.x-prev.x)").replace("(e.clientY-prev.y)","(local.y-prev.y)")
+rep("inspect:()=>({ecology:", "inspect:()=>({display:stageInspect(),ecology:")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -133,7 +150,7 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living4-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living5-display-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')
@@ -149,6 +166,12 @@ for name in ['index.html','sw.js']:
 
   s=s.replace('</body>','<button id="npcKey" hidden disabled></button><aside id="npcTalk" role="dialog" aria-label="人物对话" hidden><header><strong id="npcSpeaker"></strong><span id="npcPage"></span></header><p id="npcWords" aria-live="polite"></p><footer><button id="npcClose">暂别</button><button id="npcNext">继续</button></footer></aside></body>')
   s=s.replace('</style>', '#npcTalk{position:absolute;z-index:2;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(540px,88vw);padding:14px 18px;border:1px solid #d9b67788;background:#202a3df5;border-radius:14px;box-shadow:0 8px 28px #101b2d99;color:#f5ead6}#npcTalk header,#npcTalk footer{display:flex;justify-content:space-between;align-items:center;gap:8px}#npcTalk header strong{font-size:17px;color:#f4d38a}#npcTalk header span{font-size:12px;color:#bfc4c3}#npcWords{font-size:15px;line-height:1.65;margin:8px 0 10px;min-height:2.8em}#npcNext{background:#d5b373;color:#263345;min-width:80px}#npcKey{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(30% + 42px);z-index:1;opacity:1!important;color:#f4db9f;font-size:11px;pointer-events:none;padding:6px 8px}#npcTalk[hidden],#npcKey[hidden]{display:none}@media(max-height:450px){#npcTalk{width:min(510px,70vw);padding:8px 12px;bottom:8px}#npcWords{font-size:13px;margin:5px 0;min-height:2em}#npcTalk header strong{font-size:15px}#npcTalk button{padding:7px 12px}}@media(orientation:portrait){#npcTalk{bottom:18%;width:90vw}}</style>')
+
+  s=s.replace('<body>','<body><main id="gameStage">').replace('</body>','</main></body>')
+  s=s.replace('<button id="full">全屏</button>','<button id="screenToggle" aria-label="手动横竖屏切换">横屏</button> <button id="full">全屏</button>')
+  s=s.replace('<button id="modalFull" type="button">横屏全屏</button>','<button id="modalScreen" type="button" aria-label="手动横竖屏切换">横屏</button><button id="modalFull" type="button">全屏</button>')
+  s=s.replace('横持手机 · 点击尝试全屏','横持手机 · 点击手动横屏')
+  s=s.replace('</style>', '#gameStage{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;container-type:size;touch-action:none}#gameStage canvas{width:100%;height:100%}#rotateHint[hidden]{display:none!important}#gameStage.wide #rotateHint{display:none}#gameStage.tall #rotateHint:not([hidden]){display:block}#gameStage.wide .top{gap:8px;padding:6px 12px}#gameStage.wide .name{font-size:17px}#gameStage.wide .mission{min-width:150px;max-width:270px}#gameStage.wide .bottom{padding:6px 12px 8px;gap:4px}#gameStage.wide .pad{grid-template-columns:repeat(3,44px)}#gameStage.wide .pad button{height:44px;min-height:44px}#gameStage.wide .info{display:block;max-width:28%}#gameStage.wide .actions{gap:4px}#gameStage.wide .jump{width:55px;height:55px}#gameStage.wide .panel{width:min(460px,94%);padding:12px 16px}#gameStage.wide .panel h1{font-size:24px;margin:6px}#gameStage.wide .panel p{font-size:12px;margin:6px 0 12px}#gameStage.wide .panel button{padding:9px 12px}#gameStage.wide #loreCard{width:min(610px,92%);max-height:86%;padding:8px 12px}#gameStage.wide #loreList{max-height:48cqh}#gameStage.wide .lore-layout{grid-template-columns:minmax(100px,1fr) minmax(0,2fr)}#gameStage.wide #npcTalk{width:min(510px,70%);bottom:8px}#gameStage[data-rotation="90"] .top,#gameStage[data-rotation="90"] .bottom{padding-left:14px;padding-right:14px}#gameStage[data-rotation="90"] #lorePeek,#gameStage[data-rotation="90"] #npcKey{left:14px}#screenToggle,#modalScreen{margin-left:2px;background:#43566b;color:#fff3d4}#screenToggle:disabled,#modalScreen:disabled{opacity:.45}#gameStage.tall .mission{max-width:50%;min-width:116px}#gameStage.tall .mission button{padding:7px 5px}#gameStage.tall .panel button{padding:9px 12px}#gameStage.tall #displayNote{max-width:50%}#gameStage.wide #displayNote{max-width:32%}</style>')
 
  p.write_text(s,encoding='utf-8')
 report={'source_base':'fc79067358ab404c366dc7dfeafba110fb2f44ab','derived_game':new,'runtime_assets':lock,'pages':{p:hashlib.sha256((docs/p).read_bytes()).hexdigest() for p in ['index.html','sw.js','manifest.json']}}
