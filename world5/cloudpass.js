@@ -50,18 +50,58 @@ function skyFly(){
 }
 // Optional post-story spatial puzzle; no loot, extra stages or permanent stat changes.
 const SKY_RESONANCE={cloud:{x:.8,y:1.8,z:2.1,r:.48,hold:.9},stone:{x:-.8,z:-2.7,r:.38}};
+// Art only: saturated unlit jade/gold, geometric silhouettes instead of near-white beads.
+// Use compact original-engine geometry, no postprocess or extra light/shadow pass.
+function skySealMaterial(name,hex){
+ const m=mat(name,hex);m.disableLighting=true;m.diffuseColor=C(hex).scale(.24);
+ m.emissiveColor=C(hex).scale(.88);m.specularColor=C('#000000');m.ambientColor=C('#000000');return m;
+}
+function skySealMesh(o){shadow.removeShadowCaster(o);o.receiveShadows=false;return o;}
+function skySealRing(n,d,th,m,parent,y=0){
+ return skySealMesh(finish(B.MeshBuilder.CreateTorus(n,{diameter:d,thickness:th,tessellation:12},scene),0,y,0,m,parent,false));
+}
 function skyResonanceStart(s){
  if(!s.finished||s.resonance)return;
  const a=SKY_RESONANCE.cloud,b=SKY_RESONANCE.stone;
- const cyan=mat('resonance cloud cyan','#91ffe8',.85),amber=mat('resonance earth amber','#ffe39b',.8);
+ const cyan=skySealMaterial('resonance cloud jade','#13d9bd'),amber=skySealMaterial('resonance stone gold','#efa62a');
+ const deep=skySealMaterial('resonance deep jade','#126a6c'),ochre=skySealMaterial('resonance deep gold','#99501b');
  const cloud=group('cloud breath seal',a.x,a.y,a.z);
  const stone=group('earth pulse seal',b.x,2.63,b.z);
- for(const [root,m] of [[cloud,cyan],[stone,amber]]){
-  const core=sph('resonance core',0,0,0,.22,.22,.22,m,root,8);shadow.removeShadowCaster(core);
-  for(let i=0;i<8;i++){const q=i*Math.PI/4,o=sph('resonance orbit bead',Math.cos(q)*.34,0,Math.sin(q)*.34,.085,.085,.085,m,root,5);shadow.removeShadowCaster(o);}
+ skySealRing('cloud circular seal',.67,.105,cyan,cloud);
+ skySealMesh(sph('cloud jade heart',0,0,0,.23,.17,.23,deep,cloud,5));
+ // Vertical diamond frame with a solid warm center. Keep the original mark anchor.
+ for(let i=0;i<4;i++){
+  const theta=Math.PI/4+i*Math.PI/2;
+  const o=skySealMesh(box('stone diamond frame',.205*Math.cos(theta),.205*Math.sin(theta),0,.30,.075,.095,amber,stone));
+  o.rotation.z=theta+Math.PI/2;
  }
- s.resonance={phase:'seeking',cloud:false,stone:false,hold:0,order:[],cloudNode:cloud,stoneNode:stone,completions:0};
+ const core=skySealMesh(box('stone diamond heart',0,0,0,.18,.18,.13,ochre,stone));core.rotation.z=Math.PI/4;
+ const halo=group('moon heart resonance witness',1.22,1.15,-6.65);
+ const r1=skySealRing('witness cloud ring',.86,.067,cyan,halo,.03);
+ const r2=skySealRing('witness stone ring',.70,.058,amber,halo,-.045);
+ r1.rotation.z=.22;r2.rotation.z=-.22;halo.setEnabled(false);
+ s.resonance={phase:'seeking',cloud:false,stone:false,hold:0,order:[],cloudNode:cloud,stoneNode:stone,completions:0,art:{cyan,amber,halo,r1,r2,age:0}};
  tell('云石共鸣 · 空中驻留云息，循金印遁入岩心，顺序不限');
+}
+function skyResonanceWitness(s){
+ const a=s.resonance.art;a.age=0;a.halo.setEnabled(true);a.halo.scaling.setAll(.86);
+ s.pearl.material=a.cyan;
+}
+function skyResonanceArtStep(s,dt){
+ const q=s.resonance;if(!q||q.phase!=='complete')return;
+ const a=q.art;a.age=Math.min(2.4,a.age+dt);
+ const u=a.age/2.4,soft=Math.sin(Math.PI*u);
+ a.halo.scaling.setAll(.86+.14*skyEase(Math.min(1,a.age/.45))+.12*soft);
+ a.r1.rotation.y=.5*skyEase(u);a.r2.rotation.y=-.5*skyEase(u);
+ // Once settled, the mark persists without continuous flashing or camera motion.
+}
+function skyResonanceArtInspect(q){
+ if(!q)return null;
+ const a=q.art;
+ return {cloudColor:a.cyan.emissiveColor.asArray(),stoneColor:a.amber.emissiveColor.asArray(),
+  unlit:a.cyan.disableLighting&&a.amber.disableLighting,cloudMeshes:q.cloudNode.getChildMeshes().length,
+  stoneMeshes:q.stoneNode.getChildMeshes().length,witnessMeshes:a.halo.getChildMeshes().length,
+  witnessVisible:a.halo.isEnabled(),age:a.age,scale:a.halo.scaling.x,angles:[a.r1.rotation.y,a.r2.rotation.y]};
 }
 function skyResonanceStep(s,r,dt,moving,previous){
  const q=s.resonance;if(!q||q.phase!=='seeking')return;
@@ -87,7 +127,7 @@ function skyObserve(){
  const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen()||s.ability!=='ground'||!near)return;
  if(near.id==='sky:resonance'){
   if(!s.resonance)skyResonanceStart(s);
-  else if(s.resonance.phase==='return'){s.resonance.phase='complete';s.resonance.completions++;tell('云石相应 · 天地同游');}
+  else if(s.resonance.phase==='return'){s.resonance.phase='complete';s.resonance.completions++;skyResonanceWitness(s);tell('云石相应 · 天地同游');}
   near=null;document.getElementById('interact').disabled=true;skyHud();return;
  }
  if(near.id==='sky:earth'){
@@ -132,7 +172,7 @@ function skyStep(dt){
  if(modeNow==='earth'&&before>SKY_ROCK[0]&&r.position.z<=SKY_ROCK[0]&&s.gap&&!s.earth){s.earth=true;collected++;s.history.push({type:'earth',height,from:before,to:r.position.z});tell('遁地穿石 · 月心石就在前方！');}
  if(modeNow==='ground'){r.position.y=0;hero.body.position.y=Math.max(0,Math.sin(s.clock*(moving?10:3.8)))*(moving?.24:.04);hero.body.rotation.x=0;if(skySafe(r.position.z))s.safe=[r.position.x,r.position.z];}
  else{r.position.y=height;hero.body.position.y=0;hero.body.rotation.x=modeNow==='air'?(cruising?(moving?.20:.06):.20):0;if(cruising){if(s.landing&&s.landing.elapsed>=SKY_LAND){s.landings++;skyFinishAbility(s,r);}}else{s.timer=Math.max(0,s.timer-dt);if(s.timer===0)skyFinishAbility(s,r);}}
- skyResonanceStep(s,r,dt,moving,previous);
+ skyResonanceStep(s,r,dt,moving,previous);skyResonanceArtStep(s,dt);
  hero.body.rotation.z=Math.sin(s.clock*3)*.025;hero.tag.rotation.x=Math.sin(s.clock*6)*.18;
  for(const a of hero.arms)a.rotation.x=s.ability==='air'?.42:.12;
  s.trace.setEnabled(s.ability!=='ground');s.trace.position.set(r.position.x,.045,r.position.z);for(let i=0;i<s.wisps.length;i++){const a=s.clock*4+i*2*Math.PI/5;s.wisps[i].position.set(Math.cos(a)*.62,.11+Math.sin(a*2)*.06,Math.sin(a)*.62);}
@@ -146,4 +186,4 @@ function skyStep(dt){
  if(!s.finished&&s.awakened&&s.ability==='ground'&&r.position.z<-7.95&&Math.abs(r.position.x-.35)<1.12){s.finished=true;skyHud();chapterNotice('飞天遁地 · 云门初开','毛僵学会了御风与遁地，踏云而行，成为飞僵。\n本次收集 '+total+' 件灵物 · 一路见闻 '+memories.size+' 篇','再走一遍','restart');}
  if(notice>0){notice-=dt;if(notice<=0)document.getElementById('toast').textContent='';}
 }
-function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,finished:s.finished,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,cruising:s.finished&&s.ability==='air',cruiseAge:s.cruiseAge,landing:s.landing?{...s.landing}:null,landings:s.landings,deniedLandings:s.deniedLandings,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled(),resonance:s.resonance?{phase:s.resonance.phase,cloud:s.resonance.cloud,stone:s.resonance.stone,hold:s.resonance.hold,order:s.resonance.order.slice(),completions:s.resonance.completions,cloudVisible:s.resonance.cloudNode.isEnabled(),stoneVisible:s.resonance.stoneNode.isEnabled()}:null}:null;}
+function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,finished:s.finished,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,cruising:s.finished&&s.ability==='air',cruiseAge:s.cruiseAge,landing:s.landing?{...s.landing}:null,landings:s.landings,deniedLandings:s.deniedLandings,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled(),resonance:s.resonance?{phase:s.resonance.phase,cloud:s.resonance.cloud,stone:s.resonance.stone,hold:s.resonance.hold,order:s.resonance.order.slice(),completions:s.resonance.completions,cloudVisible:s.resonance.cloudNode.isEnabled(),stoneVisible:s.resonance.stoneNode.isEnabled(),art:skyResonanceArtInspect(s.resonance)}:null}:null;}
