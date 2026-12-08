@@ -261,6 +261,11 @@ rep("function hud(){if(chapter===4)", "function hud(){if(chapter===5){skyHud();r
 rep("function jump(){if(mode==='playing'&&leap<=0){leap=.72;fxEmit('jump');}}", "function jump(){if(chapter===5){skyFly();return;}if(mode==='playing'&&leap<=0){leap=.72;fxEmit('jump');}}")
 rep("if(wardAdvance(dt)||roomAdvance(dt))return;elapsed+=dt;", "if(wardAdvance(dt)||roomAdvance(dt))return;if(chapter===5){skyStep(dt);return;}elapsed+=dt;")
 rep("if(observeNpc())return;", "if(chapter===5){skyObserve();return;}if(observeNpc())return;")
+rep("document.getElementById('interact').onclick=observe;", """const interactButton=document.getElementById('interact');
+interactButton.onclick=observe;
+interactButton.addEventListener('pointerup',e=>{
+ if(chapter===5&&e.pointerType==='touch'&&interactButton.contains(document.elementFromPoint(e.clientX,e.clientY)))observe();
+});""")
 rep("['#bdb8de','#d5e3d9','#95cfa7','#c2b9a8'][stage]", "['#bdb8de','#d5e3d9','#95cfa7','#c2b9a8','#c9dcea'][stage]")
 rep("stage===3?'#684f7d':stage===2", "stage===4?'#456f95':stage===3?'#684f7d':stage===2")
 rep("if(stage===3){const fur=", "if(stage>=3){const fur=")
