@@ -1,0 +1,22 @@
+name: SOUND II · Independent multi-speaker audition
+on:
+  push:
+    branches: [research/sound-ii-multispeaker]
+permissions:
+  contents: read
+jobs:
+  audition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install sherpa-onnx==1.12.20
+      - run: python tools/multispeaker-audition.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multispeaker-audition
+          path: multispeaker-evidence/
