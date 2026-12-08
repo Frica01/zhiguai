@@ -47,7 +47,7 @@ with sync_playwright() as p:
   after=state();check('dialogue closes '+id,after['npc']['dialogue'] is None and after['npc']['talks'][id]>=1 and after['memories']==before['memories'] and after['total']==before['total'])
 
  optional_site('foxfire');optional_site('rooster')
- page.locator('#lorePeek').click();check('book three unlocked',page.locator('#loreCount').inner_text()=='3 / 8 篇' and page.locator('#loreList button:enabled').count()==3);page.locator('[data-lore="coffin-custom"]').click();check('prior entry and source',page.locator('#loreTitle').inner_text()=='棺与葬俗' and page.locator('#loreSource a').count()==1)
+ page.locator('#lorePeek').click();check('book three unlocked',page.locator('#loreCount').inner_text()=='3 / 9 篇' and page.locator('#loreList button:enabled').count()==3);page.locator('[data-lore="coffin-custom"]').click();check('prior entry and source',page.locator('#loreTitle').inner_text()=='棺与葬俗' and page.locator('#loreSource a').count()==1)
  before=state()['player'];run('w',20);check('reading freezes gameplay',state()['player']==before);page.evaluate('qa.draw()');page.screenshot(path=str(root/'lore-graveyard.png'));page.locator('#loreClose').click()
  old=state()['living'];page.evaluate('for(let i=0;i<20;i++)qa.step(.05)');check('spirit movement',old!=state()['living']);page.evaluate('qa.draw()');page.screenshot(path=str(root/'08-coffin.png'))
  move(1.55,-8.2);move(.3,-8.2);check('gate locked without all essences',state()['chapter']==1 and state()['mode']=='playing' and not state()['gateReady'])

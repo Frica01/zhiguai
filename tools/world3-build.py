@@ -139,6 +139,17 @@ rep("(e.clientX-prev.x)", "(local.x-prev.x)") if g.count("(e.clientX-prev.x)")==
 g=g.replace("(e.clientX-prev.x)","(local.x-prev.x)").replace("(e.clientY-prev.y)","(local.y-prev.y)")
 rep("inspect:()=>({ecology:", "inspect:()=>({display:stageInspect(),ecology:")
 
+
+# LIVING V: separately rendered interior, exterior retained and paused.
+rep("function setup(k){clearView();forest=null;temple=null;awakening=null;", (root/'living/room.js').read_text(encoding='utf-8')+"\nfunction setup(k){roomBeforeSetup();clearView();forest=null;temple=null;awakening=null;")
+rep("house(-5.2,-4.8,4.1,3.1,.05);", "homeExterior(house(-5.2,-4.8,4.1,3.1,.05));")
+rep("npcSetup(k);ecoSetup(k);", "npcSetup(k);ecoSetup(k);homeSetup(k);")
+rep("resetNpcProgress();setup(1);", "resetNpcProgress();homeReset();setup(1);")
+rep("if(observeNpc())return;", "if(roomObserve())return;if(observeNpc())return;")
+rep("if(mode!=='playing'||loreOpen()||npcOpen())return;elapsed+=dt;", "if(mode!=='playing'||loreOpen()||npcOpen())return;if(roomAdvance(dt))return;elapsed+=dt;")
+rep("npcStep(dt,r);", "npcStep(dt,r);homeStep(dt,r);")
+rep("inspect:()=>({display:", "inspect:()=>({room:roomInspect(),display:")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -150,7 +161,7 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living5-display-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living5-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')
@@ -172,6 +183,9 @@ for name in ['index.html','sw.js']:
   s=s.replace('<button id="modalFull" type="button">横屏全屏</button>','<button id="modalScreen" type="button" aria-label="手动横竖屏切换">横屏</button><button id="modalFull" type="button">全屏</button>')
   s=s.replace('横持手机 · 点击尝试全屏','横持手机 · 点击手动横屏')
   s=s.replace('</style>', '#gameStage{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;container-type:size;touch-action:none}#gameStage canvas{width:100%;height:100%}#rotateHint[hidden]{display:none!important}#gameStage.wide #rotateHint{display:none}#gameStage.tall #rotateHint:not([hidden]){display:block}#gameStage.wide .top{gap:8px;padding:6px 12px}#gameStage.wide .name{font-size:17px}#gameStage.wide .mission{min-width:150px;max-width:270px}#gameStage.wide .bottom{padding:6px 12px 8px;gap:4px}#gameStage.wide .pad{grid-template-columns:repeat(3,44px)}#gameStage.wide .pad button{height:44px;min-height:44px}#gameStage.wide .info{display:block;max-width:28%}#gameStage.wide .actions{gap:4px}#gameStage.wide .jump{width:55px;height:55px}#gameStage.wide .panel{width:min(460px,94%);padding:12px 16px}#gameStage.wide .panel h1{font-size:24px;margin:6px}#gameStage.wide .panel p{font-size:12px;margin:6px 0 12px}#gameStage.wide .panel button{padding:9px 12px}#gameStage.wide #loreCard{width:min(610px,92%);max-height:86%;padding:8px 12px}#gameStage.wide #loreList{max-height:48cqh}#gameStage.wide .lore-layout{grid-template-columns:minmax(100px,1fr) minmax(0,2fr)}#gameStage.wide #npcTalk{width:min(510px,70%);bottom:8px}#gameStage[data-rotation="90"] .top,#gameStage[data-rotation="90"] .bottom{padding-left:14px;padding-right:14px}#gameStage[data-rotation="90"] #lorePeek,#gameStage[data-rotation="90"] #npcKey{left:14px}#screenToggle,#modalScreen{margin-left:2px;background:#43566b;color:#fff3d4}#screenToggle:disabled,#modalScreen:disabled{opacity:.45}#gameStage.tall .mission{max-width:50%;min-width:116px}#gameStage.tall .mission button{padding:7px 5px}#gameStage.tall .panel button{padding:9px 12px}#gameStage.tall #displayNote{max-width:50%}#gameStage.wide #displayNote{max-width:32%}</style>')
+
+  s=s.replace('</main></body>','<button id="roomReturn" hidden>返回村中</button><div id="roomHint" hidden>别有洞天 · 暖灯小屋</div></main></body>')
+  s=s.replace('</style>', '#roomReturn{position:absolute;top:25%;right:14px;z-index:1;background:#4e7769;color:#fff1ce;font-size:13px;padding:9px 12px}#roomHint{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:13px;color:#ffe2a0;pointer-events:none;text-shadow:0 2px 4px #20242c}#roomReturn[hidden],#roomHint[hidden]{display:none}</style>')
 
  p.write_text(s,encoding='utf-8')
 report={'source_base':'fc79067358ab404c366dc7dfeafba110fb2f44ab','derived_game':new,'runtime_assets':lock,'pages':{p:hashlib.sha256((docs/p).read_bytes()).hexdigest() for p in ['index.html','sw.js','manifest.json']}}
