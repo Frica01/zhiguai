@@ -1,0 +1,90 @@
+// WORLD V · fictional Cloud Pass. Two genuine movement abilities, no loot grind.
+let skyTrial=null;
+const SKY_GAP=[1.15,3.05],SKY_ROCK=[-3.25,-2.15],SKY_AIR=2.6,SKY_EARTH=1.65;
+function skySlab(z,len){
+ const slate=mat('sky slate','#6f8798'),grass=mat('sky jade floor','#a0b6ac'),edge=mat('sky edge','#547582');
+ box('cloud island walkable stone',0,-.10,z,4.6,.20,len,grass);
+ box('cloud island cliff lip',0,-.34,z,4.8,.30,len,slate);
+ for(let i=0;i<5;i++){const x=(i-2)*.85;const o=cyl('hanging ancient basalt',x,-1.1-(i%2)*.24,z+(i%3-1)*len*.17,.96,.23,1.7+(i%3)*.45,edge,null,6);o.rotation.z=(i-2)*.07;}
+ for(const s of [-1,1])for(let i=0;i<Math.floor(len/1.0);i++){const zz=z-len/2+.5+i;box('jade edge paving',s*2.06,.035,zz,.30,.07,.82,slate);}
+}
+function skyScene(){
+ scene.clearColor=B.Color4.FromHexString('#526984ff');scene.fogColor=C('#758da1');scene.fogDensity=.017;scene.ambientColor=C('#c0cbd9');
+ const sun=scene.lights.find(l=>l.name==='moon light');sun.diffuse=C('#ffdfaa');sun.intensity=1.30;
+ const sky=scene.lights.find(l=>l.name==='sky');sky.diffuse=C('#e8f4ff');sky.groundColor=C('#7a8eaa');
+ skySlab(5.875,5.65);skySlab(-3.925,10.15);
+ const cloud=mat('cloud sea','#c4dae1',.22),distant=mat('distant peaks','#718c9e'),light=mat('sky amber','#ffdc9c',.7),jade=mat('sky trail','#a7ffce',.7);
+ for(let i=0;i<24;i++){const s=i%2?1:-1,z=8.5-Math.floor(i/2)*1.65;const o=sph('low sea cloud',s*(3.9+(i%3)*1.3),-2.0+(i%4)*.15,z,3.9,1.0,2.55,cloud,null,6);shadow.removeShadowCaster(o);}
+ for(let i=0;i<9;i++){const o=cyl('floating distant peak',-13+i*3.25,-1.8,-13-(i%3)*2.2,.5,3.4,6.0+(i%3)*1.1,distant,null,5);shadow.removeShadowCaster(o);}
+ for(const z of [3.25,.95])for(const s of [-1,1]){cyl('cliff warning pedestal',s*1.9,.25,z,.32,.46,.5,mat('sky pillar','#587784'),null,6);sph('cliff pearl',s*1.9,.65,z,.26,.28,.26,light,null,7);}
+ // Solid rock gate fills the actual movement corridor. No flying over or around it.
+ const rockMat=mat('cloud pass old rock','#576c7b');
+ for(let i=0;i<5;i++){const o=box('solid stone curtain',-1.8+i*.9,1.26,-2.7,.91,2.52,1.10,rockMat,null,(i-2)*.04);o.rotation.z=(i-2)*.035;}
+ for(const s of [-1,1]){box('earth seal pillar',s*1.95,.55,-2.02,.25,1.10,.23,mat('sky trim','#aa966c'));sph('earth seal pearl',s*1.95,1.25,-2.02,.22,.28,.22,jade,null,7);}
+ const altar=group('cloud pass moon altar',1.22,0,-6.65);
+ cyl('altar foot',0,.15,0,.90,1.15,.30,mat('sky altar','#8194a0'),altar,10);
+ cyl('altar column',0,.61,0,.28,.43,.63,mat('sky altar','#8194a0'),altar,8);
+ const pearl=sph('moon heart',0,1.15,0,.48,.60,.48,light,altar,10);shadow.removeShadowCaster(pearl);
+ gate(.35,-8.8);moon();
+ for(const z of [5.8,-.6,-5.0])for(const s of [-1,1]){lantern(s*2.0,1.05,z);box('cloud lantern post',s*2.0,.49,z,.08,.98,.08,mat('sky wood','#7f6752'));}
+ const trace=group('cloud ability surface trace',0,.04,0);const ring=cyl('ability luminous ground seal',0,0,0,.86,.86,.025,jade,trace,20);shadow.removeShadowCaster(ring);
+ const wisps=[];for(let i=0;i<5;i++){const q=sph('ability orbit mote',0,0,0,.14,.14,.14,jade,trace,5);shadow.removeShadowCaster(q);wisps.push(q);}
+ trace.setEnabled(false);hero=heroModel(.3,6.1,3);
+ skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,blocked:0,recoveries:0,launches:0,burrows:0,trace,wisps,pearl,history:[]};
+}
+function skyInside(z,range){return z>range[0]&&z<range[1];}
+function skyCross(a,b,range){return Math.max(a,b)>range[0]&&Math.min(a,b)<range[1];}
+function skySafe(z){return !skyInside(z,SKY_GAP)&&!skyInside(z,SKY_ROCK);}
+function skyFly(){
+ const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen()||s.ability!=='ground')return;
+ s.ability='air';s.timer=SKY_AIR;s.launches++;s.safe=[hero.root.position.x,hero.root.position.z];fxEmit('jump');tell('御风而起 · 控制方向飞过断崖');
+}
+function skyObserve(){
+ const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen()||s.ability!=='ground'||!near)return;
+ if(near.id==='sky:earth'){
+  s.ability='earth';s.timer=SKY_EARTH;s.burrows++;s.safe=[hero.root.position.x,hero.root.position.z];near=null;document.getElementById('interact').disabled=true;tell('遁入山石 · 向前穿过岩壁');
+ }else if(near.id==='sky:moon'&&s.gap&&s.earth&&!s.awakened){
+  const p=hero.root.position.clone(),rot=hero.root.rotation.y;hero.root.dispose(false);stage=4;hero=heroModel(p.x,p.z,4);hero.root.rotation.y=rot;s.awakened=true;gateReady=true;near=null;collected=3;hud();tell('御风入骨 · 飞僵觉醒！');document.getElementById('interact').disabled=true;
+ }
+}
+function skyFinishAbility(s,r){
+ if(!skySafe(r.position.z)){r.position.x=s.safe[0];r.position.z=s.safe[1];s.recoveries++;tell('回到安全处 · 再试一次就好');}
+ s.ability='ground';s.timer=0;r.position.y=0;hero.body.rotation.x=0;hero.body.position.y=0;s.trace.setEnabled(false);fxEmit('land');
+}
+function skyHud(){
+ const s=skyTrial;if(!s)return;
+ document.getElementById('objective').textContent=s.awakened?'飞僵觉醒 · 穿过云门':!s.gap?'御风越过断崖':!s.earth?'遁地穿过岩壁':'靠近月心石 · 觉醒飞僵';
+ document.getElementById('rank').textContent=stage===4?'飞僵':'毛僵';document.getElementById('count').textContent=collected+' / 3';document.getElementById('progress').style.width=collected/3*100+'%';
+ document.getElementById('hint').textContent=s.ability==='air'?'御风 '+s.timer.toFixed(1)+' 秒 · 方向控制':s.ability==='earth'?'遁地 '+s.timer.toFixed(1)+' 秒 · 向前穿行':!s.gap?'靠近断崖，点击「飞」，向前移动。':!s.earth?'靠近岩壁，点击「遁」，向前移动。':s.awakened?'云门已开，继续向前。':'月心石在岩壁之后。';
+ document.getElementById('jump').textContent=s.ability==='air'?'飞行中':s.ability==='earth'?'遁地中':'飞';
+}
+function skyStep(dt){
+ const s=skyTrial,r=hero.root;elapsed+=dt;t+=dt;s.clock+=dt;
+ const [dx,dz,power]=moveAxes(),before=r.position.z;moving=!!(dx||dz);
+ const modeNow=s.ability;
+ let height=modeNow==='air'?2.35*Math.sin(Math.PI*Math.min(1,(SKY_AIR-s.timer+dt)/SKY_AIR)):modeNow==='earth'?-2.7*Math.min(1,(SKY_EARTH-s.timer+dt)/.19,s.timer/.18):0;
+ if(moving){const v=V(dx*Math.sin(cam.alpha)-dz*Math.cos(cam.alpha),0,-dx*Math.cos(cam.alpha)-dz*Math.sin(cam.alpha)).normalize(),speed=(modeNow==='air'?5.8:modeNow==='earth'?4.8:4.25)*power;
+  let z=clampView(before+v.z*speed*dt,-8.36,7.25);
+  const gap=skyCross(before,z,SKY_GAP),wall=skyCross(before,z,SKY_ROCK);
+  if((gap&&(modeNow!=='air'||height<.65))||(wall&&modeNow!=='earth')){
+   z=before;s.blocked++;if(notice<=0)tell(wall?'岩壁不能飞越 · 靠近后点击「遁」':'断崖不可步行 · 点击「飞」');
+  }
+  r.position.x=clampView(r.position.x+v.x*speed*dt,-1.66,1.66);r.position.z=z;r.rotation.y=Math.atan2(v.x,v.z);
+ }
+ if(modeNow==='air'&&before>SKY_GAP[0]&&r.position.z<=SKY_GAP[0]&&!s.gap){s.gap=true;collected++;s.history.push({type:'flight',height,from:before,to:r.position.z});tell('御风越过断崖！');}
+ if(modeNow==='earth'&&before>SKY_ROCK[0]&&r.position.z<=SKY_ROCK[0]&&s.gap&&!s.earth){s.earth=true;collected++;s.history.push({type:'earth',height,from:before,to:r.position.z});tell('遁地穿石 · 月心石就在前方！');}
+ if(modeNow==='ground'){r.position.y=0;hero.body.position.y=Math.max(0,Math.sin(s.clock*(moving?10:3.8)))*(moving?.24:.04);hero.body.rotation.x=0;if(skySafe(r.position.z))s.safe=[r.position.x,r.position.z];}
+ else{r.position.y=height;hero.body.position.y=0;hero.body.rotation.x=modeNow==='air'?.20:0;s.timer=Math.max(0,s.timer-dt);if(s.timer===0)skyFinishAbility(s,r);}
+ hero.body.rotation.z=Math.sin(s.clock*3)*.025;hero.tag.rotation.x=Math.sin(s.clock*6)*.18;
+ for(const a of hero.arms)a.rotation.x=s.ability==='air'?.42:.12;
+ s.trace.setEnabled(s.ability!=='ground');s.trace.position.set(r.position.x,.045,r.position.z);for(let i=0;i<s.wisps.length;i++){const a=s.clock*4+i*2*Math.PI/5;s.wisps[i].position.set(Math.cos(a)*.62,.11+Math.sin(a*2)*.06,Math.sin(a)*.62);}
+ s.pearl.rotation.y=s.clock*.85;s.pearl.position.y=1.15+.07*Math.sin(s.clock*2);
+ near=null;const btn=document.getElementById('interact');if(s.ability==='ground'&&s.gap&&r.position.z>-2.15&&r.position.z<-1.05&&!s.earth){near={id:'sky:earth',label:'遁地穿石'};btn.textContent='遁 · 穿石';}
+ else if(s.ability==='ground'&&s.earth&&!s.awakened&&Math.hypot(r.position.x-1.22,r.position.z+6.65)<1.35){near={id:'sky:moon',label:'月心石'};btn.textContent='观 · 月心石';}
+ btn.disabled=!near;if(!near)btn.textContent='观';
+ const targetZ=clampView(r.position.z-2,-5.5,5);cam.target.z+=(targetZ-cam.target.z)*Math.min(1,dt*5);cam.target.x+=(r.position.x*.22-cam.target.x)*Math.min(1,dt*5);cam.target.y+=(1.05+Math.max(0,r.position.y)*.32-cam.target.y)*Math.min(1,dt*4);
+ skyHud();
+ if(s.awakened&&s.ability==='ground'&&r.position.z<-7.95&&Math.abs(r.position.x-.35)<1.12)overlay('飞天遁地 · 云门初开','毛僵学会了御风与遁地，踏云而行，成为飞僵。\\n本次收集 '+total+' 件灵物 · 一路见闻 '+memories.size+' 篇','再走一遍','restart');
+ if(notice>0){notice-=dt;if(notice<=0)document.getElementById('toast').textContent='';}
+}
+function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled()}:null;}

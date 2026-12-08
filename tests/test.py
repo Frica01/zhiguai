@@ -15,7 +15,7 @@ with sync_playwright() as p:
   page.evaluate('([k,n])=>{qa.keys(k,true);for(let i=0;i<n;i++)qa.step(.05);qa.keys(k,false)}',[k,n])
  def move(x,z):
   for i in range(4):
-   px,_,pz=state()['player']; speed=4.25 if state()['stage']==3 else 3.9 if state()['stage']==2 else 3.35 if state()['stage'] else 2.8
+   px,_,pz=state()['player']; speed=4.25 if state()['stage']>=3 else 3.9 if state()['stage']==2 else 3.35 if state()['stage'] else 2.8
    if abs(px-x)>.12:run('d' if x>px else 'a',round(abs(px-x)/speed/.05))
    px,_,pz=state()['player'];
    if abs(pz-z)>.12:run('w' if z<pz else 's',round(abs(pz-z)/speed/.05))
@@ -119,7 +119,27 @@ with sync_playwright() as p:
  check('priest interaction',state()['near']=='priest');page.locator('#interact').click();check('all eight lore across chapters',len(state()['lore'])==9 and 'earth-guardian' in state()['lore']);page.locator('#menuOpen').click();page.locator('#lorePeek').click();check('all eight plus land selectable',page.locator('#loreList button:enabled').count()==9);page.locator('[data-lore="talisman"]').click();page.evaluate('qa.draw()');page.screenshot(path=str(root/'lore-complete.png'));page.locator('#loreClose').click();check('hair evolution',state()['stage']==3 and state()['temple']['encounter'] and state()['gateReady'] and len(state()['memories'])==7 and state()['total']==5)
  page.evaluate("document.getElementById('interact').click()");check('priest idempotent',len(state()['memories'])==7)
  advance(40);page.evaluate('qa.jump()');advance(14);check('hair jump increased',state()['height']>1.35);page.evaluate('qa.draw()');page.screenshot(path=str(root/'24-hair-evolution.png'));advance(40)
- move(.35,-8.2);check('ending',state()['mode']=='complete' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'));final=state();page.locator('#modalGo').click();check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])
+ move(.35,-8.2);check('fourth chapter ending',state()['mode']=='evolve' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'))
+ page.locator('#modalGo').click();check('cloud pass inherits hair form and original journey',state()['chapter']==5 and state()['stage']==3 and state()['total']==5 and len(state()['memories'])==7)
+ check('cloud pass budget and no grind',state()['meshes']<=700 and state()['triangles']<=50000 and state()['items']==[])
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'26-cloudpass-entry.png'))
+ move(.35,3.45);run('w',18);check('real cliff blocks walking',state()['player'][2]>=3.05 and state()['sky']['blocked']>0 and not state()['sky']['gap'])
+ # Real ability button plus deterministic movement, no teleport.
+ page.locator('#jump').click();advance(15);check('actual lift',state()['player'][1]>.65 and state()['sky']['ability']=='air')
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'27-cloudpass-flight.png'))
+ run('w',10);check('crosses gap while airborne',state()['sky']['gap'] and state()['player'][2]<=1.15 and state()['sky']['history'][0]['height']>.65)
+ advance(120);check('real landing and progress',state()['sky']['ability']=='ground' and abs(state()['player'][1])<.001 and state()['collected']==1)
+ move(.35,-1.72);run('w',18);check('stone blocks ground movement',state()['player'][2]>=-2.15 and not state()['sky']['earth'])
+ check('earth interaction ready',state()['near']=='sky:earth')
+ page.locator('#interact').click();advance(12);check('real underground pose',state()['sky']['ability']=='earth' and state()['player'][1]<-2 and state()['sky']['trace'])
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'28-cloudpass-earth.png'))
+ run('w',8);check('earth route real crossing',state()['sky']['earth'] and state()['player'][2]<=-3.25 and state()['sky']['history'][1]['height']<0)
+ advance(100);check('earth emerges',state()['sky']['ability']=='ground' and state()['player'][1]==0 and state()['collected']==2)
+ move(.35,-8.2);check('cloud gate locked until moon altar',state()['mode']=='playing' and not state()['gateReady'])
+ move(.8,-6.65);advance();check('moon altar reachable',state()['near']=='sky:moon')
+ page.locator('#interact').click();check('flying form achieved',state()['stage']==4 and state()['sky']['awakened'] and state()['gateReady'] and state()['total']==5)
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'29-cloudpass-awakening.png'))
+ move(.35,-8.2);check('fifth chapter ending',state()['mode']=='complete' and state()['chapter']==5 and state()['stage']==4);page.evaluate('qa.draw()');page.screenshot(path=str(root/'30-world5-ending.png'));final=state();page.locator('#modalGo').click();check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and state()['sky'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])
  check('no page errors',not errors)
  for w,h in [(667,375),(844,390)]:
   page.set_viewport_size({'width':w,'height':h}); page.evaluate('qa.draw()'); page.screenshot(path=str(root/f'06-mobile-{w}.png'));boxes=[page.locator(x).bounding_box() for x in ['.pad','.actions','.mission','.top > div:first-child']];check(f'{w} controls inside viewport',all(b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w+1 and b['y']+b['height']<=h+1 for b in boxes));check(f'{w} controls not overlapping',boxes[0]['x']+boxes[0]['width']<boxes[1]['x'] and boxes[3]['x']+boxes[3]['width']<boxes[2]['x'])

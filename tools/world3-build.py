@@ -248,6 +248,25 @@ rep("function step(dt){syncViewport();speechSync();soundSync();fxSync();", "func
 rep("function closeNpcDialogue(){speechCancel('npc');npcDialogue=null;", "function closeNpcDialogue(){feelRestore();speechCancel('npc');npcDialogue=null;")
 rep("inspect:()=>({speech:speechInspect(),", "inspect:()=>({feel:feelInspect(),speech:speechInspect(),")
 
+
+# WORLD V · isolated cloud pass, preserve previous chapter behavior.
+rep("function setup(k){roomBeforeSetup();wardBeforeSetup();clearView();", (root/'world5/cloudpass.js').read_text(encoding='utf-8')+"\nfunction setup(k){skyTrial=null;document.getElementById('jump').textContent=k===5?'飞':'跃';roomBeforeSetup();wardBeforeSetup();clearView();")
+rep("else if(k===4){templeScene();}", "else if(k===5){skyScene();}else if(k===4){templeScene();}")
+rep("'第四章 · 茅山斗法'][k]", "'第四章 · 茅山斗法','第五章 · 飞天遁地'][k]")
+rep("'山间道观 / 三重符阵 / 道士奇遇'][k]", "'山间道观 / 三重符阵 / 道士奇遇','云崖 / 御风越断崖 / 遁地穿山'][k]")
+rep("action==='forest'||action==='temple')", "action==='forest'||action==='temple'||action==='cloudpass')")
+rep("else if(action==='temple'){stage=2;setup(4);tell('山间道观，符光忽明忽暗。');}", "else if(action==='temple'){stage=2;setup(4);tell('山间道观，符光忽明忽暗。');}else if(action==='cloudpass'){stage=3;setup(5);tell('山门之外，天地忽然开阔。');}")
+rep("','再走一遍','restart');}}else if(notice<=0)", "','踏上云崖','cloudpass');}}else if(notice<=0)")
+rep("function hud(){if(chapter===4)", "function hud(){if(chapter===5){skyHud();return;}if(chapter===4)")
+rep("function jump(){if(mode==='playing'&&leap<=0){leap=.72;fxEmit('jump');}}", "function jump(){if(chapter===5){skyFly();return;}if(mode==='playing'&&leap<=0){leap=.72;fxEmit('jump');}}")
+rep("if(wardAdvance(dt)||roomAdvance(dt))return;elapsed+=dt;", "if(wardAdvance(dt)||roomAdvance(dt))return;if(chapter===5){skyStep(dt);return;}elapsed+=dt;")
+rep("if(observeNpc())return;", "if(chapter===5){skyObserve();return;}if(observeNpc())return;")
+rep("['#bdb8de','#d5e3d9','#95cfa7','#c2b9a8'][stage]", "['#bdb8de','#d5e3d9','#95cfa7','#c2b9a8','#c9dcea'][stage]")
+rep("stage===3?'#684f7d':stage===2", "stage===4?'#456f95':stage===3?'#684f7d':stage===2")
+rep("if(stage===3){const fur=", "if(stage>=3){const fur=")
+rep("const active=mode==='intro'||mode==='playing',key=outdoor?5:chapter;", "const active=mode==='intro'||mode==='playing',key=outdoor?5:chapter===5?3:chapter;")
+rep("inspect:()=>({feel:feelInspect(),", "inspect:()=>({sky:skyInspect(),feel:feelInspect(),")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -259,7 +278,7 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-experience-final-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-world5-cloudpass-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')
