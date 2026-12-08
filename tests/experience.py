@@ -33,5 +33,19 @@ with sync_playwright() as p:
  pg.locator('#menuOpen').click();pg.locator('#advancedToggle').click();pg.locator('#reset').click();pg.locator('#resetConfirm').click();check('confirmed restart uses original intro',state()['mode']=='intro' and state()['total']==0 and not state()['lore'] and state()['ux']['panel']=='closed')
  pg.locator('#introSkip').click();check('settings survive restart',state()['ux']['volume']==37 and state()['input']['mode']=='fixed')
  pg.reload();pg.wait_for_function('window.qa');check('settings persist locally',state()['ux']['volume']==37 and not state()['ux']['muted'] and state()['input']['mode']=='fixed')
+ # Independent physical portrait -> logical landscape. CDP touch gestures, not forced scroll.
+ pg2=b.new_page(viewport={'width':390,'height':844},has_touch=True);pg2.on('pageerror',lambda e:errors.append(str(e)));load_game(pg2);pg2.evaluate('qa.stop()');pg2.locator('#startManual').tap();pg2.locator('#modalGo').tap();pg2.locator('#introSkip').tap();pg2.locator('#menuOpen').tap()
+ cdp=pg2.context.new_cdp_session(pg2);scroll=pg2.locator('#settingsScroll')
+ def swipe():
+  r=scroll.bounding_box();y=r['y']+r['height']*.45;x=r['x']+r['width']*.20
+  cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]})
+  for i in range(1,9):cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+r['width']*.66*i/8,'y':y,'id':1}]})
+  cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+ swipe();check('rotated touch scroll',scroll.evaluate('(e)=>e.scrollTop')>0)
+ pg2.locator('#advancedToggle').tap();check('rotated advanced tap after swipe',pg2.locator('#advancedSettings').is_visible())
+ swipe();swipe();check('rotated scroll reaches bottom',scroll.evaluate('(e)=>e.scrollTop+e.clientHeight>=e.scrollHeight-3'))
+ pg2.evaluate('qa.draw()');pg2.screenshot(path=str(out/'ux-rotated-menu.png'))
+ pg2.locator('#reset').tap();check('rotated restart confirmation',pg2.locator('#resetCancel').is_visible())
+ pg2.locator('#resetCancel').tap();check('rotated cancel returns to game',pg2.evaluate('qa.inspect().mode')=='playing')
  check('no page errors',not errors);b.close()
 (out/'experience-results.json').write_text(json.dumps({'checks':checks,'errors':errors},indent=2));print(checks)

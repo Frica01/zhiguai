@@ -42,10 +42,10 @@ function initExperience(){
  uxEl('joyMode').onclick=()=>{floatModeSet(floatMode==='floating'?'fixed':'floating');uxPrefs.joystick=floatMode;uxSave();};
  uxSoundSync();
  // Logical vertical scrolling on manually rotated portrait screens.
- const scroll=uxEl('settingsScroll');let drag=null,swipe=false;
- scroll.addEventListener('pointerdown',e=>{swipe=false;if(displayRotation!==90||e.pointerType==='mouse'||e.target.closest('input'))return;drag={id:e.pointerId,y:stagePoint(e.clientX,e.clientY).y,top:scroll.scrollTop};});
- scroll.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dy=stagePoint(e.clientX,e.clientY).y-drag.y;if(Math.abs(dy)>8||swipe){swipe=true;scroll.scrollTop=drag.top-dy;e.preventDefault();try{scroll.setPointerCapture(e.pointerId);}catch(_){}}});
- for(const name of ['pointerup','pointercancel','lostpointercapture'])scroll.addEventListener(name,()=>{drag=null;});
- scroll.addEventListener('click',e=>{if(swipe){e.preventDefault();e.stopImmediatePropagation();swipe=false;}},true);
+ const scroll=uxEl('settingsScroll');let drag=null;
+ scroll.addEventListener('touchstart',e=>{if(displayRotation!==90||e.touches.length!==1||e.target.closest('input')){drag=null;return;}const t=e.changedTouches[0];drag={id:t.identifier,y:stagePoint(t.clientX,t.clientY).y,top:scroll.scrollTop,swipe:false};},{passive:true});
+ scroll.addEventListener('touchmove',e=>{if(!drag)return;const t=Array.from(e.changedTouches).find(q=>q.identifier===drag.id);if(!t)return;const dy=stagePoint(t.clientX,t.clientY).y-drag.y;if(Math.abs(dy)>8||drag.swipe){drag.swipe=true;scroll.scrollTop=drag.top-dy;if(e.cancelable)e.preventDefault();}},{passive:false});
+ scroll.addEventListener('touchend',e=>{if(!drag)return;if(drag.swipe&&e.cancelable)e.preventDefault();drag=null;},{passive:false});
+ scroll.addEventListener('touchcancel',()=>{drag=null;});
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&uxPanel!=='closed'){e.preventDefault();uxClose();}});
 }
