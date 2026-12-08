@@ -56,7 +56,7 @@ function skyHud(){
  document.getElementById('objective').textContent=s.awakened?'飞僵觉醒 · 穿过云门':!s.gap?'御风越过断崖':!s.earth?'遁地穿过岩壁':'靠近月心石 · 觉醒飞僵';
  document.getElementById('rank').textContent=stage===4?'飞僵':'毛僵';document.getElementById('count').textContent=collected+' / 3';document.getElementById('progress').style.width=collected/3*100+'%';
  document.getElementById('hint').textContent=s.ability==='air'?'御风 '+s.timer.toFixed(1)+' 秒 · 方向控制':s.ability==='earth'?'遁地 '+s.timer.toFixed(1)+' 秒 · 向前穿行':!s.gap?'靠近断崖，点击「飞」，向前移动。':(!s.earth||near?.id==='sky:earth')?'靠近岩壁，点击「遁」，向前移动。':s.awakened?'云门已开，继续向前。':'月心石在岩壁之后。';
- document.getElementById('jump').textContent=s.ability==='air'?'飞行中':s.ability==='earth'?'遁地中':'飞';
+ document.getElementById('jump').textContent=s.ability==='earth'?'遁':'飞';
 }
 function skyStep(dt){
  const s=skyTrial,r=hero.root;elapsed+=dt;t+=dt;s.clock+=dt;

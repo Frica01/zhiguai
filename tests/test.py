@@ -157,7 +157,7 @@ with sync_playwright() as p:
  move(.8,-6.65);advance();check('moon altar reachable',state()['near']=='sky:moon')
  page.locator('#interact').tap();page.wait_for_function("qa.inspect().sky.awakened",timeout=3000)
  check('flying form achieved',state()['stage']==4 and state()['sky']['awakened'] and state()['gateReady'] and state()['total']==5)
- page.evaluate('qa.draw()');page.screenshot(path=str(root/'29-cloudpass-awakening.png'))
+ advance();page.evaluate('qa.draw()');page.screenshot(path=str(root/'29-cloudpass-awakening.png'))
  move(.35,-8.2);check('fifth chapter ending',state()['mode']=='complete' and state()['chapter']==5 and state()['stage']==4);page.evaluate('qa.draw()');page.screenshot(path=str(root/'30-world5-ending.png'));final=state();page.locator('#modalGo').click();check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and state()['sky'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])
  check('no page errors',not errors)
  for w,h in [(667,375),(844,390)]:
