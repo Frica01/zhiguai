@@ -1,0 +1,34 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "license": "apache-2.0",
+  "prior": {
+    "run": 48084596076,
+    "artifact": 16178434347,
+    "zip_sha256": "c6b4f2d7737aaaea40b2359589bca074f69b99d12614c5b2e32debbb4ac84ae8"
+  },
+  "accepted": {
+    "earth-B.wav": "f935b78de0aac48b7937b354743b125f38c55a93460a9106697d6e81e34be8c1",
+    "watch-B.wav": "af1bd2e6dbbcfef26fec248732fc94f0e4c293b7d6578862c18f49d061147b36",
+    "priest-B.wav": "3261cf45fe49f65fd46945cf385d3944a1dffef708fbc248b5f212b7a481e269",
+    "guardian-B.wav": "e43e564e4274e855dfc4c13a96db09f5490a99d9a6d88ab22f7eeb400ee08ab3"
+  },
+  "rejected": {
+    "granny-A.mp3": "156012d773887298631e7d0e9ada476abcd7fbcfb7ee5dee654ebc0fff6bbfef",
+    "granny-B.wav": "ac7994c57419a3b28c3bf91cca499ffd5bfa3af0b8129574e5ad42aa2f7c32d3",
+    "granny-D.wav": "171660a7e7bd8cfbb7c15ab59b17065a10b3d4e56eaf433a7e59f3916371a57f",
+    "granny-E.wav": "ff53b0263881f17a177071903b8c7f6d71e639ab051353c7eedeb7104606a61b"
+  },
+  "line": "小家伙，帽子都歪啦！慢点跳，不着急。",
+  "styles": {
+    "G": "原创虚构年迈的女性长辈，约八十岁。朴素柔和、略带自然颤音，声量不大，有自然换气。第一句像看见孩子帽子歪了轻轻嗔怪，第二句带关怀、自然停顿，音色成熟有岁月感，不做慈祥旁白、不用气声耳语、不刻意扮老。 更像家中真实的随口说话，不像在表演。第一句只是轻轻提醒，不夸大惊讶；第二句顺势说下去，语气亲昵又平实。减少刻意停顿和颤抖，保留自然年迈的音色。",
+    "H": "原创虚构年迈的女性长辈，约八十岁。朴素柔和、略带自然颤音，声量不大，有自然换气。第一句像看见孩子帽子歪了轻轻嗔怪，第二句带关怀、自然停顿，音色成熟有岁月感，不做慈祥旁白、不用气声耳语、不刻意扮老。 像坐在院门口照看熟悉的小孩子，话语带一点自然的生活疲惫，却很疼爱孩子。声音松弛，有普通人的呼吸和自然轻重音，句尾自然收住，避免戏剧化重音、刻意老态及播音腔。"
+  },
+  "anchor": {
+    "granny-F.wav": "8c6e0817481bb2f52aa4b172e41b16ef351d7f216cd4ebf8895226bf2c727ab7"
+  },
+  "seeds": {
+    "G": 20261210,
+    "H": 20261211
+  }
+}

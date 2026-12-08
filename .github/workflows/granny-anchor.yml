@@ -1,0 +1,47 @@
+name: SOUL & VOICE V · Granny F-anchor lab
+on:
+  push:
+    branches: [experience/07-granny-anchor]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48084596076
+          name: granny-blind-audition
+          github-token: ${{ github.token }}
+          path: prior-granny
+      - run: |
+          python voice-lab/granny-anchor.py preserve
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python voice-lab/granny-anchor.py render
+      - run: |
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.14.0 huggingface-hub==0.36.2 numpy==2.5.5 transformers==4.57.3
+          python -m pip freeze > granny-anchor-evidence/dependencies.txt
+          python voice-lab/granny-anchor.py prepare
+      - run: python -u voice-lab/granny-anchor.py generate
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: granny-anchor-blind-audition
+          path: |
+            granny-anchor-evidence/*.html
+            granny-anchor-evidence/*.wav
+            granny-anchor-evidence/*.mp3
+            granny-anchor-evidence/*.json
+            granny-anchor-evidence/dependencies.txt
+            granny-anchor-evidence/prior-dependencies.txt
