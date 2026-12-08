@@ -129,7 +129,7 @@ with sync_playwright() as p:
    cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':120,'y':y,'id':1}]})
   try:
    check('cloud pass floating joystick engaged',state()['input']['active'])
-   advance(n)
+   advance(n * 2)  # Match the elapsed time of run(), using its finer step size.
   finally:
    cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
  check('cloud pass budget and no grind',state()['meshes']<=700 and state()['triangles']<=50000 and state()['items']==[])
