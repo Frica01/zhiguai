@@ -70,8 +70,8 @@ function ecoStep(dt,r){
  const tx=h.x+Math.sin(e.clock*.67)*.34,tz=h.z+Math.sin(e.clock*.54)*.68;
  const dx=h.state==='forage'?Math.max(-.45*dt,Math.min(.45*dt,tx-p.x)):0,dz=h.state==='forage'?Math.max(-.45*dt,Math.min(.45*dt,tz-p.z)):0;
  p.x+=dx;p.z+=dz;
- if(Math.hypot(dx,dz)>.0001)p.rotation.y=Math.atan2(dx,dz);
- if(h.state==='alert')p.rotation.y=Math.atan2(r.position.x-p.x,r.position.z-p.z);
+ if(Math.hypot(dx,dz)>.0001)h.root.rotation.y=Math.atan2(dx,dz);
+ if(h.state==='alert')h.root.rotation.y=Math.atan2(r.position.x-p.x,r.position.z-p.z);
  h.head.rotation.x=h.state==='forage'?.36*(1+Math.sin(e.clock*9)):.08*Math.sin(e.clock*3);h.body.rotation.x=h.state==='lay'?.15:0;
  for(let i=0;i<2;i++){h.feet[i].position.y=.11+(h.state==='forage'?Math.max(0,Math.sin(e.clock*10+i*Math.PI))*.04:0);h.wings[i].rotation.z=h.state==='alert'?(i===0?-1:1)*.20*Math.sin(e.clock*24):0;}
  if(e.clock>=e.nextLay&&h.state!=='alert'){ecoLay();e.nextLay=e.clock+4.8+ecoRandom()*3.2;}
