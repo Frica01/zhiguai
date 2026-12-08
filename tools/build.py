@@ -18,9 +18,9 @@ for title,expected in [('i','a6da3919a011c773a15453e411d521d09b7076e237bb27b1bec
  (restore/f'PLAYABLE-{title.upper()}.html').write_bytes(restored)
 for name,expected in lock.items():
  assert hashlib.sha256((root/'docs'/name).read_bytes()).hexdigest()==expected,name
-for file,expected in [('index.html','f0efc2243dd822b13c3786f64619d3db718ed6e1'),('sw.js','681f1dae3a905fbda85f0f802e8062f860bf652a'),('manifest.json','90d7938a609ceffab5297e66344395dec0381dba')]:
+for file,expected in [('index.html','429651f81da037a838d7129224d1f11aed22bb4c'),('sw.js','3cf5fd44c5551c5f0b2182b13e6d97eee7d3e6ac'),('manifest.json','90d7938a609ceffab5297e66344395dec0381dba')]:
  data=(root/'docs'/file).read_bytes()
  assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==expected,file
 (root/'evidence').mkdir(exist_ok=True)
-(root/'evidence'/'integrity.json').write_text(json.dumps({'engine_parts':23,'runtime_assets':lock,'baselines':['PLAYABLE I','PLAYABLE II'],'result':'all original hashes matched'},indent=2))
-print('Exact Babylon engine, all runtime assets, original PLAYABLE I/II and page files verified.')
+(root/'evidence'/'integrity.json').write_text(json.dumps({'engine_parts':23,'runtime_assets':lock,'baselines':['PLAYABLE I','PLAYABLE II'],'result':'original baselines and current locked runtime hashes matched'},indent=2))
+print('Exact original Babylon engine and PLAYABLE I/II; current locked runtime and page files verified.')

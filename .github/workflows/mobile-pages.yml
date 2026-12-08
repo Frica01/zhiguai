@@ -1,12 +1,12 @@
 name: MOBILE GENESIS · Verify and Pages
 on:
   push:
-    branches: [main]
+    branches: [main, diagnostic/mobile-resize]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: zhiguai-pages
+  group: zhiguai-pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   verify:
@@ -45,6 +45,7 @@ jobs:
         with:
           path: docs/
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
     permissions:
@@ -55,8 +56,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Deploy verified Pages artifact
         id: deployment
         uses: actions/deploy-pages@v4

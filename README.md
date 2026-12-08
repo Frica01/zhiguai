@@ -9,3 +9,6 @@
 
 ## 验证和发布
 GitHub Actions 构建、校验、回归测试和真实浏览器 WebGL2 / Service Worker 专项通过后部署 Pages。软件 WebGL 不等于实体手机性能。若仓库尚未启用 Pages Actions 源，需在 Settings > Pages 选择 GitHub Actions 后重跑。
+
+### MOBILE GENESIS FINAL
+独立 diagnostic/mobile-resize 分支运行同一验证作业但不部署。正式 Pages 必须在 Settings > Pages > Build and deployment > Source 选 GitHub Actions；不要使用 main/docs 静态分支发布，因为其中没有构建生成的完整 Babylon 文件。通过 verify 后只允许 main 部署 docs/ 完整构建产物。

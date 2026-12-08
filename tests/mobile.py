@@ -10,30 +10,24 @@ with sync_playwright() as p:
  if is_full:
   check('fullscreen exit label',page.locator('#full').inner_text()=='退出全屏');page.locator('#full').tap();page.wait_for_timeout(300);check('fullscreen exit',not page.evaluate('!!document.fullscreenElement'))
  page.evaluate('qa.stop()')
- # Confirm the browser actually delivers a resize before testing input release.
- # Preserve the original movement assertion and record a diagnostic even on failure.
- diag=page.evaluate("""() => {
-   const snapshot=()=>({width:innerWidth,height:innerHeight,fullscreen:!!document.fullscreenElement,player:qa.inspect().player});
-   window.__resizeProbe={before:snapshot(),events:[]};
-   window.addEventListener('resize',()=>window.__resizeProbe.events.push(snapshot()));
-   return window.__resizeProbe;
- }""")
+ page.wait_for_function('!document.fullscreenElement && innerWidth === 844 && innerHeight === 390',timeout=5000)
+ page.evaluate("window.__resizeProbe=[]; window.addEventListener('resize',()=>window.__resizeProbe.push([innerWidth,innerHeight]))")
+ pos=lambda:page.evaluate('qa.inspect().player')
+ step=lambda:page.evaluate('qa.step(.05)')
  try:
-  page.evaluate("qa.keys('w',true)")
-  before=page.evaluate('qa.inspect().player')
-  page.evaluate('qa.step(.05)')
-  check('movement active before resize',before!=page.evaluate('qa.inspect().player'))
-  page.set_viewport_size({'width':667,'height':375})
-  page.wait_for_function('window.__resizeProbe.events.length > 0 && innerWidth === 667 && innerHeight === 375',timeout=5000)
-  pos=page.evaluate('qa.inspect().player')
-  page.evaluate('qa.step(.05)')
-  check('resize releases movement',pos==page.evaluate('qa.inspect().player'))
-  check('no page errors',not errors)
+  page.keyboard.down('w');before=pos();step();check('keyboard movement active before resize',before!=pos())
+  page.set_viewport_size({'width':667,'height':375});page.wait_for_function('innerWidth === 667 && innerHeight === 375',timeout=5000)
+  before=pos();step();check('resize releases movement',before==pos());page.keyboard.up('w')
+  page.wait_for_function('window.__resizeProbe.some(s=>s[0]===667&&s[1]===375)',timeout=5000)
+  button=page.locator('[data-key=w]');box=button.bounding_box();page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2);page.mouse.down()
+  before=pos();step();check('pointer movement active before resize',before!=pos())
+  page.set_viewport_size({'width':844,'height':390});page.wait_for_function('innerWidth === 844 && innerHeight === 390',timeout=5000)
+  before=pos();step();check('resize releases held pointer',before==pos());page.mouse.up()
+  page.wait_for_function('window.__resizeProbe.some(s=>s[0]===844&&s[1]===390)',timeout=5000)
+  page.keyboard.down('w');before=pos();step();check('fresh input moves after resize',before!=pos());page.keyboard.up('w')
+  before=pos();step();check('fresh input releases normally',before==pos());check('no page errors',not errors)
  finally:
-  diag=page.evaluate("({probe:window.__resizeProbe,after:{width:innerWidth,height:innerHeight,fullscreen:!!document.fullscreenElement,player:qa.inspect().player}})")
-  diag['checks']=checks
-  diag['errors']=errors
-  (out/'mobile-resize-diagnostic.json').write_text(json.dumps(diag,ensure_ascii=False,indent=2))
-  print(json.dumps(diag,ensure_ascii=False))
-  b.close()
+  diag=page.evaluate('({events:window.__resizeProbe,width:innerWidth,height:innerHeight,fullscreen:!!document.fullscreenElement,player:qa.inspect().player})')
+  diag['checks']=checks;diag['errors']=errors
+  (out/'mobile-resize-diagnostic.json').write_text(json.dumps(diag,ensure_ascii=False,indent=2));print(diag);b.close()
 (out/'mobile-results.json').write_text(json.dumps({'checks':checks,'fullscreen_entered':is_full,'fallback':note,'mode':MODE,'errors':errors},ensure_ascii=False,indent=2));print(checks)
