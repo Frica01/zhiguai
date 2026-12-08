@@ -1,0 +1,62 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "license": "apache-2.0",
+  "model_files": 12,
+  "feedback": "土地爷2；太奶1；打更人1；小道士2；门神2；这次的基本满意",
+  "blind_page_sha256": "99a40f5447b063bd053c48c9f060a63ca0cc5fc66238f7357b48658a8945ef87",
+  "sources": {
+    "ensemble": {
+      "run": 48102082422,
+      "artifact": 16184774633,
+      "sha256": "a2d663ca6eeafb800cafd973626057bedee06d026c1b2023cca4bf608232f4e9"
+    },
+    "granny": {
+      "run": 48088309876,
+      "artifact": 16181000698,
+      "sha256": "fd0126a75ce748a329457e241c2d1953c0d8927cd292518a92bbef30b17d5e5d"
+    }
+  },
+  "roles": {
+    "earth": {
+      "variant": "B",
+      "sample": 2,
+      "line": "小家伙，莫怕。你看月亮，也在看你呢。",
+      "raw": "f935b78de0aac48b7937b354743b125f38c55a93460a9106697d6e81e34be8c1",
+      "listen": "bbf699b86cd46f24964454011c7c844d9fcb50125fbdd07628a278251bf75fb1",
+      "duration": 6.88
+    },
+    "granny": {
+      "variant": "F",
+      "sample": 1,
+      "line": "小家伙，帽子都歪啦！慢点跳，不着急。",
+      "raw": "8c6e0817481bb2f52aa4b172e41b16ef351d7f216cd4ebf8895226bf2c727ab7",
+      "listen": "f697e21443553c078e7b03e759f163cde1501a97761cbf51dc7bf562c816cb65",
+      "duration": 5.76
+    },
+    "watch": {
+      "variant": "B",
+      "sample": 1,
+      "line": "梆，梆！夜深了，谁在蹦蹦跳跳？哎呀，原来是你。",
+      "raw": "af1bd2e6dbbcfef26fec248732fc94f0e4c293b7d6578862c18f49d061147b36",
+      "listen": "5293925dd6bae59d652e6f8eac5879d88cc573ceb864bd23f27f35bb752c3ce2",
+      "duration": 6.08
+    },
+    "priest": {
+      "variant": "J",
+      "sample": 2,
+      "line": "站住！我可是……正经学过道法的！",
+      "raw": "cd28d1cba3d1817882ced83d05ed5a912d2cabca9ce935262b8c333e33e94e81",
+      "listen": "e2ed1c9a41c56b78e6d4de0595dc0984f66873ef4f2afdeb3735cc783358f358",
+      "duration": 3.92
+    },
+    "guardian": {
+      "variant": "K",
+      "sample": 2,
+      "line": "吾等镇守此门，邪祟退散！",
+      "raw": "d152ed8a4bc2cfb218605b348edc5353f494f4aeb1b8568ea483066140d096ce",
+      "listen": "5bda32216171f88d93157e11f0f8fd2b39b215ecf294b78648031b8ef1fa48c8",
+      "duration": 2.96
+    }
+  }
+}

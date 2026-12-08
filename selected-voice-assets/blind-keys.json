@@ -1,0 +1,21 @@
+{
+  "ensemble": {
+    "earth-1": "J",
+    "earth-2": "B",
+    "earth-3": "K",
+    "watch-1": "B",
+    "watch-2": "K",
+    "watch-3": "J",
+    "priest-1": "B",
+    "priest-2": "J",
+    "priest-3": "K",
+    "guardian-1": "J",
+    "guardian-2": "K",
+    "guardian-3": "B"
+  },
+  "granny": {
+    "1": "F",
+    "2": "G",
+    "3": "H"
+  }
+}
