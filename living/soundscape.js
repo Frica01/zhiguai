@@ -66,10 +66,53 @@ function soundInit(ac){
  if(soundGate?.context===ac)return;
  soundClear();soundCache.clear();soundGate=ac.createGain();soundGate.gain.value=0;soundGate.connect(uxAudioBus(ac));
 }
+let soundAttempt=0,soundStatusError='',soundPreviewEpoch=0,soundPreviewNodes=[],soundPreviewCount=0,soundPreviewTimer=null;
+function soundStatusRefresh(){
+ const el=uxEl('soundStatus'),button=uxEl('soundMode');if(!el||!button)return;
+ const available=!!(window.AudioContext||window.webkitAudioContext),running=wardAudio?.state==='running',enabled=!uxPrefs.muted;
+ let label=!available?'此浏览器不支持声音':!enabled?'已静音':uxPrefs.volume===0?'音量为 0%':running&&!soundBlocked?'音频引擎已启动':soundBlocked?'启动失败 · 点击重试':wardAudio?'等待声音解锁':'尚未启动 · 点击开启';
+ button.textContent=!enabled?'开启声音':!running||soundBlocked?'重试声音':'静音';button.setAttribute('aria-pressed',String(enabled&&running&&!soundBlocked));button.disabled=!available;
+ el.textContent=label;el.title=soundStatusError;
+ const test=uxEl('soundPreview');if(test)test.disabled=!available;
+}
+async function soundTry(){
+ if(document.hidden)return false;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC){soundBlocked=true;soundStatusError='AudioContext unavailable';soundStatusRefresh();return false;}
+ const attempt=++soundAttempt;
+ try{
+  if(!wardAudio||wardAudio.state==='closed'){
+   const ac=new AC();wardAudio=ac;ac.addEventListener('statechange',()=>{if(wardAudio===ac){if(ac.state==='running'){soundBlocked=false;soundStatusError='';soundSync();}soundStatusRefresh();}});
+  }
+  const ac=wardAudio;soundInit(ac);soundUnlocked=true;
+  if(ac.state!=='running'){
+   soundStatusRefresh();
+   // resume() must be invoked within the trusted event, not after an awaited task.
+   let timer;try{await Promise.race([ac.resume(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('音频启动超时')),1800);})]);}finally{clearTimeout(timer);}
+  }
+  if(ac!==wardAudio||document.hidden)return false;
+  if(ac.state!=='running')throw Error('音频状态 '+ac.state);
+  soundBlocked=false;soundStatusError='';soundSync();soundStatusRefresh();return !soundBlocked;
+ }catch(e){if(attempt===soundAttempt){soundBlocked=true;soundStatusError=String(e.message||e);soundStatusRefresh();}return false;}
+}
 function soundUnlock(e){
- if(!e.isTrusted||document.hidden)return;
- const AC=window.AudioContext||window.webkitAudioContext;if(!AC){soundBlocked=true;return;}
- try{const ac=wardAudio||(wardAudio=new AC());soundInit(ac);soundUnlocked=true;if(ac.state!=='running')ac.resume().then(()=>{soundBlocked=false;soundSync();}).catch(()=>{soundBlocked=true;});else soundSync();}catch(_){soundBlocked=true;}
+ if(!e.isTrusted||document.hidden||e.target?.closest?.('#soundMode,#soundPreview'))return;
+ if(!wardAudio||wardAudio.state!=='running'||soundBlocked)void soundTry();
+}
+function soundPreviewStop(){
+ soundPreviewEpoch++;clearTimeout(soundPreviewTimer);soundPreviewTimer=null;
+ for(const v of soundPreviewNodes){try{v.o.stop();}catch(_){}v.o.disconnect();v.g.disconnect();}
+ soundPreviewNodes=[];const b=uxEl('soundPreview');if(b)b.textContent='试听声音';
+}
+async function soundPreview(e){
+ if(!e.isTrusted)return;
+ soundPreviewStop();const token=soundPreviewEpoch;
+ if(uxGain()===0){uxEl('soundStatus').textContent=uxPrefs.muted?'请先开启声音':'请先调高总音量';return;}
+ if(!await soundTry()||token!==soundPreviewEpoch||uxPanel!=='menu'||uxGain()===0)return;
+ const ac=wardAudio,t=ac.currentTime+.02;uxEl('soundPreview').textContent='正在试听';soundPreviewCount++;
+ for(const [hz,delay] of [[523.25,0],[659.25,.24],[783.99,.48]]){
+  const o=ac.createOscillator(),g=ac.createGain(),at=t+delay;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.075,at+.025);g.gain.exponentialRampToValueAtTime(.0001,at+.28);o.connect(g);g.connect(uxAudioBus(ac));o.start(at);o.stop(at+.30);soundPreviewNodes.push({o,g});o.onended=()=>{o.disconnect();g.disconnect();};
+ }
+ soundPreviewTimer=setTimeout(()=>{if(token===soundPreviewEpoch)soundPreviewStop();},850);
 }
 function soundSwitch(ac,key){
  const now=ac.currentTime,fade=.9,v=soundBuffers(ac,key);
@@ -88,36 +131,37 @@ function soundSync(){
   if(soundFading&&ac.currentTime>=soundFading.end){soundStop(soundFading);soundFading=null;}
   const duck=!!ward?.active||npcOpen()||loreOpen();
   if(active!==soundAudible||duck!==soundDuck){soundGate.gain.setTargetAtTime(active?(duck?.28:1):0,ac.currentTime,.075);soundAudible=active;soundDuck=duck;}
- }catch(_){soundBlocked=true;soundClear();}
+ }catch(e){soundBlocked=true;soundStatusError=String(e.message||e);soundClear();soundStatusRefresh();}
 }
-function soundReset(){soundClear();}
+function soundReset(){soundPreviewStop();soundClear();}
 function initSound(){
- for(const ev of ['pointerdown','click','keydown'])window.addEventListener(ev,soundUnlock,{capture:true,passive:true});
- document.addEventListener('visibilitychange',()=>{const ac=wardAudio;if(!soundUnlocked||!ac)return;if(document.hidden){soundSuspended=true;ac.suspend().catch(()=>{});}else if(soundSuspended){soundSuspended=false;ac.resume().then(soundSync).catch(()=>{soundBlocked=true;});}});
- window.addEventListener('pagehide',()=>{soundClear();soundCache.clear();soundGate=null;soundUnlocked=false;});
+ for(const ev of ['pointerdown','pointerup','touchend','click','keydown'])window.addEventListener(ev,soundUnlock,{capture:true,passive:true});
+ uxEl('soundPreview').onclick=soundPreview;soundStatusRefresh();
+ document.addEventListener('visibilitychange',()=>{const ac=wardAudio;if(document.hidden){soundPreviewStop();soundAttempt++;if(ac&&ac.state!=='closed'){soundSuspended=true;ac.suspend().catch(()=>{});}soundStatusRefresh();}else if(soundSuspended){soundSuspended=false;void soundTry();}});
+ window.addEventListener('pagehide',()=>{soundAttempt++;soundPreviewStop();soundClear();soundCache.clear();soundGate=null;soundUnlocked=false;soundBlocked=false;soundStatusError='';uxMaster=null;uxBoost=null;uxLimiter=null;uxOutput=null;soundStatusRefresh();});
 }
-function soundInspect(){return {scene:soundScene,name:soundScores[soundScene]?.name??null,context:wardAudio?.state??null,unlocked:soundUnlocked,blocked:soundBlocked,starts:soundStarts,voices:(soundCurrent?.nodes.length||0)+(soundFading?.nodes.length||0),cached:soundCache.size,gate:soundGate?.gain.value??0,master:uxMaster?.gain.value??0,fade:!!soundFading};}
+function soundInspect(){return {scene:soundScene,name:soundScores[soundScene]?.name??null,context:wardAudio?.state??null,unlocked:soundUnlocked,blocked:soundBlocked,starts:soundStarts,voices:(soundCurrent?.nodes.length||0)+(soundFading?.nodes.length||0),cached:soundCache.size,gate:soundGate?.gain.value??0,master:uxMaster?.gain.value??0,fade:!!soundFading,boost:uxBoost?.gain.value??0,compression:uxLimiter?.reduction??0,previewCount:soundPreviewCount,previewVoices:soundPreviewNodes.length,status:uxEl('soundStatus')?.textContent,error:soundStatusError};}
 // QA only: offline PCM is generated through the same score and mix coefficients, no fabricated signal.
-async function soundRender(key,loops=1,muted=false){
- const p=synthSound(key),ac=new OfflineAudioContext(2,p.n*loops,SOUND_RATE),master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);
+async function soundRender(key,loops=1,muted=false,hot=false){
+ const p=synthSound(key),ac=new OfflineAudioContext(2,p.n*loops,SOUND_RATE),master=ac.createGain();master.gain.value=muted?0:1;if(hot)audioOutputChain(ac,master);else master.connect(ac.destination);
  for(const [channels,volume] of [[p.music,soundMusic],[p.air,soundAmbience]]){const buf=ac.createBuffer(2,p.n,SOUND_RATE);for(let i=0;i<2;i++)buf.copyToChannel(channels[i],i);const src=ac.createBufferSource(),g=ac.createGain();src.buffer=buf;src.loop=true;g.gain.value=volume;src.connect(g);g.connect(master);src.start();}
  const out=await ac.startRendering(),raw=new Uint8Array(44+out.length*4),d=new DataView(raw.buffer);const str=(i,s)=>{for(let j=0;j<s.length;j++)raw[i+j]=s.charCodeAt(j);};
  str(0,'RIFF');d.setUint32(4,raw.length-8,true);str(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,2,true);d.setUint32(24,SOUND_RATE,true);d.setUint32(28,SOUND_RATE*4,true);d.setUint16(32,4,true);d.setUint16(34,16,true);str(36,'data');d.setUint32(40,out.length*4,true);
  for(let i=0;i<out.length;i++)for(let ch=0;ch<2;ch++)d.setInt16(44+i*4+ch*2,Math.round(Math.max(-1,Math.min(1,out.getChannelData(ch)[i]))*32767),true);
  let b64='';for(let i=0;i<raw.length;i+=16384)b64+=String.fromCharCode(...raw.subarray(i,i+16384));return btoa(b64);
 }
-function soundProbe(){const ac=wardAudio;if(!ac||!uxMaster)return null;const a=ac.createAnalyser();a.fftSize=2048;uxMaster.connect(a);return new Promise(resolve=>setTimeout(()=>{const x=new Float32Array(a.fftSize);a.getFloatTimeDomainData(x);uxMaster.disconnect(a);a.disconnect();resolve({rms:Math.sqrt(x.reduce((s,v)=>s+v*v,0)/x.length),peak:Math.max(...x.map(Math.abs))});},120));}
+function soundProbe(){const ac=wardAudio;if(!ac||!uxMaster)return null;const a=ac.createAnalyser();a.fftSize=2048;uxOutput.connect(a);return new Promise(resolve=>setTimeout(()=>{const x=new Float32Array(a.fftSize);a.getFloatTimeDomainData(x);uxOutput.disconnect(a);a.disconnect();resolve({rms:Math.sqrt(x.reduce((s,v)=>s+v*v,0)/x.length),peak:Math.max(...x.map(Math.abs))});},120));}
 
 // QA captures actual realtime master and ambience bus sample windows; not an offline reconstruction.
 async function soundCapture(ms=600){
  const ac=wardAudio;if(!ac||!uxMaster||!soundGate)return null;
  const master=ac.createAnalyser(),bg=ac.createAnalyser();master.fftSize=bg.fftSize=2048;
- uxMaster.connect(master);soundGate.connect(bg);
+ uxOutput.connect(master);soundGate.connect(bg);
  const windows=[],start=ac.currentTime;
  try{for(let i=0;i<Math.ceil(ms/50);i++){
   await new Promise(r=>setTimeout(r,50));
   const m=new Float32Array(2048),s=new Float32Array(2048);master.getFloatTimeDomainData(m);bg.getFloatTimeDomainData(s);
   windows.push({time:ac.currentTime-start,master:Array.from(m),background:Array.from(s),gate:soundGate.gain.value});
- }}finally{uxMaster.disconnect(master);soundGate.disconnect(bg);master.disconnect();bg.disconnect();}
+ }}finally{uxOutput.disconnect(master);soundGate.disconnect(bg);master.disconnect();bg.disconnect();}
  return {rate:ac.sampleRate,windows};
 }

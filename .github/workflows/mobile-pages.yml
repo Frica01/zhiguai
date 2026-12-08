@@ -50,6 +50,7 @@ jobs:
           python tests/sound_final.py
           python tests/foley.py
           python tests/speech.py
+          python tests/audio_hotfix.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

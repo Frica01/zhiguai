@@ -1,13 +1,16 @@
 // EXPERIENCE I: DOM-only menu, reversible pause and destructive action confirmation.
-let uxPanel='closed',uxAdvanced=false,uxMaster=null;
+let uxPanel='closed',uxAdvanced=false,uxMaster=null,uxOutput=null,uxBoost=null,uxLimiter=null;
+const AUDIO_BOOST=2.8;
+// Preserve user gain semantics; independent fixed make-up gain and bounded final output.
+function audioOutputChain(ac,input,boost=AUDIO_BOOST){const pre=ac.createGain(),lim=ac.createDynamicsCompressor(),out=ac.createWaveShaper();pre.gain.value=boost;lim.threshold.value=-10;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.13;const curve=new Float32Array(4097);for(let i=0;i<curve.length;i++){const x=i/2048-1,a=Math.abs(x);curve[i]=Math.sign(x)*(a<=.80?a:.80+.12*Math.tanh((a-.80)/.12));}out.curve=curve;input.connect(pre);pre.connect(lim);lim.connect(out);out.connect(ac.destination);return {pre,lim,out};}
 const uxStoreKey='zhiguai-experience-settings-v1';
 let uxPrefs={volume:100,muted:false,joystick:null};
 try{const p=JSON.parse(localStorage.getItem(uxStoreKey)||'{}');if(Number.isFinite(p.volume))uxPrefs.volume=Math.max(0,Math.min(100,p.volume));uxPrefs.muted=p.muted===true;if(['fixed','floating'].includes(p.joystick))uxPrefs.joystick=p.joystick;}catch(_){}
 const uxEl=id=>document.getElementById(id);
 function uxSave(){try{localStorage.setItem(uxStoreKey,JSON.stringify(uxPrefs));}catch(_){}}
 function uxGain(){return uxPrefs.muted?0:uxPrefs.volume/100;}
-function uxAudioBus(ac){if(!uxMaster||uxMaster.context!==ac){uxMaster=ac.createGain();uxMaster.gain.value=uxGain();uxMaster.connect(ac.destination);}return uxMaster;}
-function uxSoundSync(){uxEl('soundMode').textContent=uxPrefs.muted?'开启声音':'静音';uxEl('soundMode').setAttribute('aria-pressed',String(!uxPrefs.muted));uxEl('masterVolume').value=String(uxPrefs.volume);uxEl('volumeValue').textContent=uxPrefs.volume+'%';if(uxMaster)uxMaster.gain.setTargetAtTime(uxGain(),uxMaster.context.currentTime,.015);}
+function uxAudioBus(ac){if(!uxMaster||uxMaster.context!==ac){uxMaster=ac.createGain();uxMaster.gain.value=uxGain();const c=audioOutputChain(ac,uxMaster);uxBoost=c.pre;uxLimiter=c.lim;uxOutput=c.out;}return uxMaster;}
+function uxSoundSync(){soundStatusRefresh();uxEl('masterVolume').value=String(uxPrefs.volume);uxEl('volumeValue').textContent=uxPrefs.volume+'%';if(uxMaster&&uxMaster.context.state!=='closed'){const t=uxMaster.context.currentTime;uxMaster.gain.cancelScheduledValues(t);uxMaster.gain.setTargetAtTime(uxGain(),t,.015);}if(uxGain()===0)soundPreviewStop();}
 function uxSetAdvanced(v){uxAdvanced=v;uxEl('advancedSettings').hidden=!v;uxEl('advancedToggle').setAttribute('aria-expanded',String(v));uxEl('advancedToggle').textContent=v?'高级设置 · 收起':'高级设置 · 展开';}
 function uxShow(panel){
  uxPanel=panel;uxEl('settingsMenu').hidden=panel!=='menu';uxEl('restartDialog').hidden=panel!=='restart';uxEl('menuOpen').setAttribute('aria-expanded',String(panel!=='closed'));
@@ -18,9 +21,9 @@ function uxOpen(){
 }
 function uxClose(){
  if(uxPanel==='closed')return;
- uxShow('closed');mode='playing';releaseMovement();uxEl('menuOpen').focus({preventScroll:true});
+ soundPreviewStop();uxShow('closed');mode='playing';releaseMovement();uxEl('menuOpen').focus({preventScroll:true});
 }
-function uxRequestRestart(){if(uxPanel!=='menu')return;releaseMovement();uxShow('restart');uxEl('resetCancel').focus({preventScroll:true});}
+function uxRequestRestart(){if(uxPanel!=='menu')return;soundPreviewStop();releaseMovement();uxShow('restart');uxEl('resetCancel').focus({preventScroll:true});}
 function uxConfirmRestart(){
  if(uxPanel!=='restart')return;
  uxShow('closed');releaseMovement();
