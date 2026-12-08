@@ -2,6 +2,7 @@ name: SOUND II · Offline voice audition
 on:
   push:
     branches: [experience/03-voices]
+    paths: ['tools/voice-audition.py', 'living/voice-lines.json']
 permissions:
   contents: read
 jobs:

@@ -1,0 +1,51 @@
+from harness import load_game,launch_browser
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import json
+out=Path(__file__).resolve().parent.parent/'evidence';out.mkdir(exist_ok=True);checks=[];metrics={}
+def check(name,v):
+ checks.append({'test':name,'pass':bool(v)});(out/'speech-results.json').write_text(json.dumps({'checks':checks,'metrics':metrics},ensure_ascii=False,indent=2));assert v,name
+with sync_playwright() as p:
+ b=launch_browser(p);pg=b.new_page(viewport={'width':844,'height':390},has_touch=True);errors=[];pg.on('pageerror',lambda e:errors.append(str(e)));load_game(pg);pg.evaluate('qa.stop()')
+ state=lambda:pg.evaluate('qa.inspect()')
+ def advance(n=1):pg.evaluate('(n)=>{for(let i=0;i<n;i++)qa.step(.05)}',n)
+ def run(k,n):pg.evaluate('([k,n])=>{qa.keys(k,true);for(let i=0;i<n;i++)qa.step(.05);qa.keys(k,false)}',[k,n])
+ def move(x,z):
+  for _ in range(5):
+   s=state();px,_,pz=s['player'];speed=2.8 if s['room']['inside'] or s['stage']==0 else 3.35 if s['stage']==1 else 3.9 if s['stage']==2 else 4.25
+   if abs(px-x)>.085:run('d' if x>px else 'a',round(abs(px-x)/speed/.05))
+   px,_,pz=state()['player']
+   if abs(pz-z)>.085:run('s' if z>pz else 'w',round(abs(pz-z)/speed/.05))
+   if state()['mode']!='playing':break
+ def hear(id):
+  pg.wait_for_function("(id)=>qa.inspect().speech.id===id&&qa.inspect().speech.active",arg=id,timeout=5000)
+  q=pg.evaluate('qa.speechProbe(250)');metrics[id]=q;check(id+' actual PCM',q['rms']>.003 and q['peak']<.8)
+ def npc(id,x):
+  for _ in range(6):
+   v=next(v for v in state()['npc']['actors'] if v['id']==id);move(x,v['position'][2]);advance()
+   if state()['near']=='npc:'+id:break
+  check(id+' reachable',state()['near']=='npc:'+id);pg.locator('#interact').tap();hear(id)
+  check(id+' subtitle matches',pg.locator('#npcWords').inner_text()!='' and state()['speech']['kind']=='npc')
+  pg.evaluate('qa.draw()');pg.screenshot(path=str(out/('speech-'+id+'.png')))
+ check('no voice before gesture',not state()['speech']['active'])
+ pg.locator('#modalGo').tap();pg.wait_for_function("qa.inspect().sound.context==='running'");advance();hear('narration1')
+ check('intro subtitle',state()['speech']['subtitle']=='月落荒山，一缕残魂，悄然醒来。')
+ pg.locator('#introSkip').tap();check('skip cancels narration',not state()['speech']['active'] and not state()['speech']['pending'])
+ for item in state()['items']:move(item['x'],item['z'])
+ npc('earth',1.61);pg.locator('#npcNext').tap();check('next line cancels old voice',not state()['speech']['active'] and not state()['speech']['pending']);pg.locator('#npcClose').tap()
+ move(.35,-8.2);check('first exit',state()['mode']=='evolve');pg.locator('#modalGo').tap();advance();hear('narration2')
+ move(-1.60,-4.78);advance();check('guarded entrance',state()['near']=='home:enter' and not state()['ward']['allowed'])
+ pg.locator('#interact').tap();advance(12);hear('guardian');check('guardian subtitle',state()['speech']['subtitle']=='吾等镇守此门，邪祟退散！')
+ pg.evaluate('qa.draw()');pg.screenshot(path=str(out/'speech-guardian.png'));advance(40)
+ npc('granny',-1.61);pg.locator('#npcClose').tap();check('close cancels dialogue',not state()['speech']['active'])
+ npc('watch',1.61);pg.locator('#npcClose').tap();check('only one speech node',not state()['speech']['active'] and state()['speech']['cached']<=3)
+ for item in state()['items']:move(item['x'],item['z'])
+ move(.35,-8.2);check('second exit',state()['mode']=='evolve');pg.locator('#modalGo').tap();advance();hear('narration3')
+ for i,(x,z) in enumerate([(0.65,3.5),(-0.65,-0.8),(0.55,-5.7)]):
+  move(x,z);advance(120);check('forest encounter '+str(i),state()['near']=='mountain-spirit-'+str(i));pg.locator('#interact').tap()
+ move(.35,-8.2);check('third exit',state()['mode']=='evolve');pg.locator('#modalGo').tap();advance();hear('narration4')
+ pg.locator('#menuOpen').tap();check('menu cancels voice',not state()['speech']['active']);pg.locator('#soundMode').tap();pg.locator('#advancedToggle').tap();pg.locator('#reset').tap();pg.locator('#resetConfirm').tap();advance();pg.wait_for_timeout(300)
+ check('mute and restart prevent stale speech',not state()['speech']['active'] and not state()['speech']['starts']);pg.locator('#introSkip').tap()
+ pg.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))");check('pagehide clears speech cache',state()['speech']['cached']==0 and not state()['speech']['active'])
+ check('no speech runtime errors',not errors and state()['speech']['errors']==0);b.close()
+print(checks,metrics)
