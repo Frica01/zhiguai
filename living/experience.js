@@ -2,7 +2,7 @@
 let uxPanel='closed',uxAdvanced=false,uxMaster=null,uxOutput=null,uxBoost=null,uxLimiter=null;
 const AUDIO_BOOST=2.8;
 // Preserve user gain semantics; independent fixed make-up gain and bounded final output.
-function audioOutputChain(ac,input,boost=AUDIO_BOOST){const pre=ac.createGain(),lim=ac.createDynamicsCompressor(),out=ac.createWaveShaper();pre.gain.value=boost;lim.threshold.value=-10;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.13;const curve=new Float32Array(4097);for(let i=0;i<curve.length;i++){const x=i/2048-1,a=Math.abs(x);curve[i]=Math.sign(x)*(a<=.80?a:.80+.12*Math.tanh((a-.80)/.12));}out.curve=curve;input.connect(pre);pre.connect(lim);lim.connect(out);out.connect(ac.destination);return {pre,lim,out};}
+function audioOutputChain(ac,input,boost=AUDIO_BOOST){const pre=ac.createGain(),lim=ac.createDynamicsCompressor(),out=ac.createWaveShaper();pre.gain.value=boost;lim.threshold.value=-10;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.13;const curve=new Float32Array(4097);for(let i=0;i<curve.length;i++){const x=i/2048-1,a=Math.abs(x);curve[i]=Math.sign(x)*(a<=.80?a:.80+.12*Math.tanh((a-.80)/.12));}out.curve=curve;input.connect(pre);pre.connect(lim);const trim=ac.createGain();trim.gain.value=.66;lim.connect(trim);trim.connect(out);out.connect(ac.destination);return {pre,lim,out};}
 const uxStoreKey='zhiguai-experience-settings-v1';
 let uxPrefs={volume:100,muted:false,joystick:null};
 try{const p=JSON.parse(localStorage.getItem(uxStoreKey)||'{}');if(Number.isFinite(p.volume))uxPrefs.volume=Math.max(0,Math.min(100,p.volume));uxPrefs.muted=p.muted===true;if(['fixed','floating'].includes(p.joystick))uxPrefs.joystick=p.joystick;}catch(_){}
