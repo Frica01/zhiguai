@@ -42,10 +42,22 @@ with sync_playwright() as p:
  move(-1.60,-4.78);advance();check('guarded entrance',state()['near']=='home:enter' and not state()['ward']['allowed'])
  before=capture('village-before-ward');pg.locator('#interact').tap();advance(12)
  check('actual ward sound scheduled',state()['ward']['active'] and state()['ward']['sounds']==1)
+ pg.wait_for_function("qa.inspect().speech.id==='guardian' && qa.inspect().speech.active",timeout=5000)
+ check('actual guardian voice starts once',state()['speech']['starts'].get('guardian')==1)
  ward=capture('ward-mix',800)
  check('ward mix audible and unclipped',ward['rms']>.005 and ward['peak']<.95)
  check('ward background ducking',ward['gate']<.40)
- advance(40);advance();pg.wait_for_timeout(650);restored=capture('ward-restored')
+ advance(40);advance();pg.wait_for_timeout(650)
+ # The approved 2.96-second voice may outlast the visual apparition. Real audio time is
+ # independent of deterministic game steps. Keep the same gate and PCM requirements.
+ check('ward visual handoff complete',not state()['ward']['active'])
+ if state()['speech']['active']:
+  check('voice continues ducking after visual handoff',state()['speech']['id']=='guardian' and state()['sound']['gate']<.40)
+ pg.wait_for_function("!qa.inspect().speech.active && !qa.inspect().speech.pending",timeout=6000)
+ check('guardian natural end without replay',state()['speech']['starts'].get('guardian')==1)
+ advance()
+ pg.wait_for_function("qa.inspect().sound.gate>.95",timeout=2000)
+ restored=capture('ward-restored')
  check('ward recovery',not state()['ward']['active'] and restored['gate']>.95 and restored['rms']>.002)
  # Real jade route, then enter and leave home twice.
  for _ in range(6):

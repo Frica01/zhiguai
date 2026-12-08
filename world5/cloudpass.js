@@ -1,6 +1,6 @@
 // WORLD V · fictional Cloud Pass. Two genuine movement abilities, no loot grind.
 let skyTrial=null;
-const SKY_GAP=[1.15,3.05],SKY_ROCK=[-3.25,-2.15],SKY_AIR=2.6,SKY_EARTH=1.65;
+const SKY_GAP=[1.15,3.05],SKY_ROCK=[-3.25,-2.15],SKY_AIR=2.6,SKY_EARTH=1.65,SKY_CRUISE_HEIGHT=1.8,SKY_RISE=.5,SKY_LAND=.5;
 function skySlab(z,len){
  const slate=mat('sky slate','#6f8798'),grass=mat('sky jade floor','#a0b6ac'),edge=mat('sky edge','#547582');
  box('cloud island walkable stone',0,-.10,z,4.6,.20,len,grass);
@@ -30,14 +30,23 @@ function skyScene(){
  const trace=group('cloud ability surface trace',0,.04,0);const ring=cyl('ability luminous ground seal',0,0,0,.86,.86,.025,jade,trace,20);shadow.removeShadowCaster(ring);
  const wisps=[];for(let i=0;i<5;i++){const q=sph('ability orbit mote',0,0,0,.14,.14,.14,jade,trace,5);shadow.removeShadowCaster(q);wisps.push(q);}
  trace.setEnabled(false);hero=heroModel(.3,6.1,3);
- skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,finished:false,blocked:0,recoveries:0,launches:0,burrows:0,trace,wisps,pearl,history:[]};
+ skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,finished:false,blocked:0,recoveries:0,launches:0,burrows:0,cruiseAge:0,landing:null,landings:0,deniedLandings:0,trace,wisps,pearl,history:[]};
 }
 function skyInside(z,range){return z>range[0]&&z<range[1];}
 function skyCross(a,b,range){return Math.max(a,b)>range[0]&&Math.min(a,b)<range[1];}
 function skySafe(z){return !skyInside(z,SKY_GAP)&&!skyInside(z,SKY_ROCK);}
+// Only after completing the original trial: no countdown, deliberate landing on clear stone.
+function skyCanLand(z){const m=.15;return !skyInside(z,[SKY_GAP[0]-m,SKY_GAP[1]+m])&&!skyInside(z,[SKY_ROCK[0]-m,SKY_ROCK[1]+m]);}
+function skyEase(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
 function skyFly(){
- const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen()||s.ability!=='ground')return;
- s.ability='air';s.timer=SKY_AIR;s.launches++;s.safe=[hero.root.position.x,hero.root.position.z];fxEmit('jump');tell('御风而起 · 控制方向飞过断崖');
+ const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen())return;
+ if(s.finished&&s.ability==='air'){
+  if(s.landing)return;
+  if(!skyCanLand(hero.root.position.z)){s.deniedLandings++;tell('此处不可降落 · 请飞到平坦石台');return;}
+  s.landing={from:hero.root.position.y,elapsed:0};releaseMovement();tell('收风落地');return;
+ }
+ if(s.ability!=='ground')return;
+ s.ability='air';s.timer=s.finished?0:SKY_AIR;s.cruiseAge=0;s.landing=null;s.launches++;s.safe=[hero.root.position.x,hero.root.position.z];fxEmit('jump');tell(s.finished?'御风云游 · 点击「落」回到地面':'御风而起 · 控制方向飞过断崖');skyHud();
 }
 function skyObserve(){
  const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen()||s.ability!=='ground'||!near)return;
@@ -49,20 +58,22 @@ function skyObserve(){
 }
 function skyFinishAbility(s,r){
  if(!skySafe(r.position.z)){r.position.x=s.safe[0];r.position.z=s.safe[1];s.recoveries++;tell('回到安全处 · 再试一次就好');}
- s.ability='ground';s.timer=0;r.position.y=0;hero.body.rotation.x=0;hero.body.position.y=0;s.trace.setEnabled(false);fxEmit('land');
+ s.ability='ground';s.timer=0;s.cruiseAge=0;s.landing=null;r.position.y=0;hero.body.rotation.x=0;hero.body.position.y=0;s.trace.setEnabled(false);fxEmit('land');
 }
 function skyHud(){
  const s=skyTrial;if(!s)return;
  document.getElementById('objective').textContent=s.finished?'云崖试炼 · 已完成':s.awakened?'飞僵觉醒 · 穿过云门':!s.gap?'御风越过断崖':!s.earth?'遁地穿过岩壁':'靠近月心石 · 觉醒飞僵';
  document.getElementById('rank').textContent=stage===4?'飞僵':'毛僵';document.getElementById('count').textContent=collected+' / 3';document.getElementById('progress').style.width=collected/3*100+'%';
- document.getElementById('hint').textContent=s.ability==='air'?'御风 '+s.timer.toFixed(1)+' 秒 · 方向控制':s.ability==='earth'?'遁地 '+s.timer.toFixed(1)+(s.awakened?' 秒 · 方向控制':' 秒 · 向前穿行'):!s.gap?'靠近断崖，点击「飞」，向前移动。':(!s.earth||near?.id==='sky:earth')?'靠近岩壁，点击「遁」，向前移动。':s.finished?'自由云游 · 御风、遁地可往返。':s.awakened?'云门已开，继续向前。':'月心石在岩壁之后。';
- document.getElementById('jump').textContent=s.ability==='earth'?'遁':'飞';
+ document.getElementById('hint').textContent=s.ability==='air'?(s.finished?(s.landing?'正在降落 · 稍候':'御风云游 · 点击「落」降到石台'):'御风 '+s.timer.toFixed(1)+' 秒 · 方向控制'):s.ability==='earth'?'遁地 '+s.timer.toFixed(1)+(s.awakened?' 秒 · 方向控制':' 秒 · 向前穿行'):!s.gap?'靠近断崖，点击「飞」，向前移动。':(!s.earth||near?.id==='sky:earth')?(s.awakened?'靠近岩壁，点击「遁」，控制方向穿行。':'靠近岩壁，点击「遁」，向前移动。'):s.finished?'自由云游 · 点击「飞」持续御风。':s.awakened?'云门已开，继续向前。':'月心石在岩壁之后。';
+ document.getElementById('jump').textContent=s.ability==='earth'?'遁':s.finished&&s.ability==='air'?'落':'飞';
 }
 function skyStep(dt){
  const s=skyTrial,r=hero.root;elapsed+=dt;t+=dt;s.clock+=dt;
- const [dx,dz,power]=moveAxes(),before=r.position.z;moving=!!(dx||dz);
+ const [dx,dz,power]=moveAxes(),before=r.position.z;moving=!s.landing&&!!(dx||dz);
  const modeNow=s.ability;
- let height=modeNow==='air'?2.35*Math.sin(Math.PI*Math.min(1,(SKY_AIR-s.timer+dt)/SKY_AIR)):modeNow==='earth'?-2.7*Math.min(1,(SKY_EARTH-s.timer+dt)/.19,s.timer/.18):0;
+ const cruising=modeNow==='air'&&s.finished;
+ if(cruising){if(s.landing)s.landing.elapsed+=dt;else s.cruiseAge+=dt;}
+ let height=modeNow==='air'?(cruising?(s.landing?s.landing.from*(1-skyEase(s.landing.elapsed/SKY_LAND)):SKY_CRUISE_HEIGHT*skyEase(s.cruiseAge/SKY_RISE)):2.35*Math.sin(Math.PI*Math.min(1,(SKY_AIR-s.timer+dt)/SKY_AIR))):modeNow==='earth'?-2.7*Math.min(1,(SKY_EARTH-s.timer+dt)/.19,s.timer/.18):0;
  if(moving){const v=V(dx*Math.sin(cam.alpha)-dz*Math.cos(cam.alpha),0,-dx*Math.cos(cam.alpha)-dz*Math.sin(cam.alpha)).normalize(),speed=(modeNow==='air'?5.8:modeNow==='earth'?4.8:4.25)*power;
   let z=clampView(before+v.z*speed*dt,-8.36,7.25);
   const gap=skyCross(before,z,SKY_GAP),wall=skyCross(before,z,SKY_ROCK);
@@ -74,7 +85,7 @@ function skyStep(dt){
  if(modeNow==='air'&&before>SKY_GAP[0]&&r.position.z<=SKY_GAP[0]&&!s.gap){s.gap=true;collected++;s.history.push({type:'flight',height,from:before,to:r.position.z});tell('御风越过断崖！');}
  if(modeNow==='earth'&&before>SKY_ROCK[0]&&r.position.z<=SKY_ROCK[0]&&s.gap&&!s.earth){s.earth=true;collected++;s.history.push({type:'earth',height,from:before,to:r.position.z});tell('遁地穿石 · 月心石就在前方！');}
  if(modeNow==='ground'){r.position.y=0;hero.body.position.y=Math.max(0,Math.sin(s.clock*(moving?10:3.8)))*(moving?.24:.04);hero.body.rotation.x=0;if(skySafe(r.position.z))s.safe=[r.position.x,r.position.z];}
- else{r.position.y=height;hero.body.position.y=0;hero.body.rotation.x=modeNow==='air'?.20:0;s.timer=Math.max(0,s.timer-dt);if(s.timer===0)skyFinishAbility(s,r);}
+ else{r.position.y=height;hero.body.position.y=0;hero.body.rotation.x=modeNow==='air'?(cruising?(moving?.20:.06):.20):0;if(cruising){if(s.landing&&s.landing.elapsed>=SKY_LAND){s.landings++;skyFinishAbility(s,r);}}else{s.timer=Math.max(0,s.timer-dt);if(s.timer===0)skyFinishAbility(s,r);}}
  hero.body.rotation.z=Math.sin(s.clock*3)*.025;hero.tag.rotation.x=Math.sin(s.clock*6)*.18;
  for(const a of hero.arms)a.rotation.x=s.ability==='air'?.42:.12;
  s.trace.setEnabled(s.ability!=='ground');s.trace.position.set(r.position.x,.045,r.position.z);for(let i=0;i<s.wisps.length;i++){const a=s.clock*4+i*2*Math.PI/5;s.wisps[i].position.set(Math.cos(a)*.62,.11+Math.sin(a*2)*.06,Math.sin(a)*.62);}
@@ -87,4 +98,4 @@ function skyStep(dt){
  if(!s.finished&&s.awakened&&s.ability==='ground'&&r.position.z<-7.95&&Math.abs(r.position.x-.35)<1.12){s.finished=true;skyHud();chapterNotice('飞天遁地 · 云门初开','毛僵学会了御风与遁地，踏云而行，成为飞僵。\n本次收集 '+total+' 件灵物 · 一路见闻 '+memories.size+' 篇','再走一遍','restart');}
  if(notice>0){notice-=dt;if(notice<=0)document.getElementById('toast').textContent='';}
 }
-function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,finished:s.finished,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled()}:null;}
+function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,finished:s.finished,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,cruising:s.finished&&s.ability==='air',cruiseAge:s.cruiseAge,landing:s.landing?{...s.landing}:null,landings:s.landings,deniedLandings:s.deniedLandings,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled()}:null;}
