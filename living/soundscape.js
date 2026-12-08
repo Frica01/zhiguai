@@ -107,3 +107,17 @@ async function soundRender(key,loops=1,muted=false){
  let b64='';for(let i=0;i<raw.length;i+=16384)b64+=String.fromCharCode(...raw.subarray(i,i+16384));return btoa(b64);
 }
 function soundProbe(){const ac=wardAudio;if(!ac||!uxMaster)return null;const a=ac.createAnalyser();a.fftSize=2048;uxMaster.connect(a);return new Promise(resolve=>setTimeout(()=>{const x=new Float32Array(a.fftSize);a.getFloatTimeDomainData(x);uxMaster.disconnect(a);a.disconnect();resolve({rms:Math.sqrt(x.reduce((s,v)=>s+v*v,0)/x.length),peak:Math.max(...x.map(Math.abs))});},120));}
+
+// QA captures actual realtime master and ambience bus sample windows; not an offline reconstruction.
+async function soundCapture(ms=600){
+ const ac=wardAudio;if(!ac||!uxMaster||!soundGate)return null;
+ const master=ac.createAnalyser(),bg=ac.createAnalyser();master.fftSize=bg.fftSize=2048;
+ uxMaster.connect(master);soundGate.connect(bg);
+ const windows=[],start=ac.currentTime;
+ try{for(let i=0;i<Math.ceil(ms/50);i++){
+  await new Promise(r=>setTimeout(r,50));
+  const m=new Float32Array(2048),s=new Float32Array(2048);master.getFloatTimeDomainData(m);bg.getFloatTimeDomainData(s);
+  windows.push({time:ac.currentTime-start,master:Array.from(m),background:Array.from(s),gate:soundGate.gain.value});
+ }}finally{uxMaster.disconnect(master);soundGate.disconnect(bg);master.disconnect();bg.disconnect();}
+ return {rate:ac.sampleRate,windows};
+}

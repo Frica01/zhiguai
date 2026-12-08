@@ -22,7 +22,7 @@ jobs:
           node --check docs/assets/game.*.js
       - run: python -m pip install playwright==1.57.0
       - run: python -m playwright install --with-deps chromium
-      - run: python tests/sound.py
+      - run: python tests/sound_final.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

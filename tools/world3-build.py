@@ -195,7 +195,7 @@ rep("const pointerSets=[];", (root/'living/soundscape.js').read_text(encoding='u
 rep("initExperience();engine.runRenderLoop(update);", "initExperience();initSound();engine.runRenderLoop(update);")
 rep("function step(dt){syncViewport();", "function step(dt){syncViewport();soundSync();")
 rep("wardReset();setup(1);", "wardReset();soundReset();setup(1);")
-rep("inspect:()=>({ux:", "soundRender,soundProbe,inspect:()=>({sound:soundInspect(),ux:")
+rep("inspect:()=>({ux:", "soundRender,soundProbe,soundCapture,inspect:()=>({sound:soundInspect(),ux:")
 
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
