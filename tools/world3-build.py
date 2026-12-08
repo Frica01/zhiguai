@@ -92,6 +92,16 @@ rep("function syncViewport(){const now=viewportStamp();", "function syncFullscre
 rep("await document.exitFullscreen();return;", "await document.exitFullscreen();syncFullscreenLabels();return;")
 rep("await document.documentElement.requestFullscreen();if(screen.orientation", "await document.documentElement.requestFullscreen();syncFullscreenLabels();if(screen.orientation")
 
+
+# LIVING II: optional cultural observations, separate from story memories and progression.
+rep("function observe(){if(chapter===4)", "function observe(){if(mode==='playing'&&!loreOpen()&&observeLoreSite())return;if(loreOpen())return;if(chapter===4)")
+rep("lifeSetup(k);", "lifeSetup(k);loreSetup(k);")
+rep("if(chapter===4)templeStep(dt,r,height,previousZ);", "if(chapter===4)templeStep(dt,r,height,previousZ);loreStep(r);")
+rep("if(mode!=='playing')return;elapsed+=dt;", "if(mode!=='playing'||loreOpen())return;elapsed+=dt;")
+rep("memories.add(near.id);tell(spiritStories[i]);", "memories.add(near.id);discoverLore('mountain-spirit');tell(spiritStories[i]);")
+rep("memories.add('priest');near=null;", "memories.add('priest');discoverLore('talisman');near=null;")
+rep("lore:[...discoveredLore],interactables:", "lore:[...discoveredLore],loreSites:loreInspectSites(),interactables:")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -103,7 +113,7 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living1-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living2-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')
@@ -112,6 +122,10 @@ for name in ['index.html','sw.js']:
 
   s=s.replace('</body>','<div id="introUi" hidden><span id="introCaption" aria-live="polite"></span><button id="introSkip">跳过开场</button></div><button id="lorePeek" hidden>志怪见闻</button><aside id="loreCard" hidden role="region" aria-label="志怪见闻"><strong id="loreTitle"></strong><small id="loreKind"></small><p id="loreBody"></p><button id="loreClose">收起</button></aside></body>')
   s=s.replace('</style>', '.awakening .bottom{visibility:hidden}.awakening #pause,.awakening #viewReset{visibility:hidden}.awakening .mission #objective,.awakening .mission #count,.awakening .mission .meter{visibility:hidden}#introUi{position:absolute;inset:auto 0 max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;background:linear-gradient(transparent,#131c2cc9);z-index:2}#introCaption{text-align:center;font-size:clamp(13px,2.3vw,18px);text-shadow:0 2px 7px #121a26}#introSkip{flex:none;font-size:12px}#lorePeek{position:absolute;left:max(12px,env(safe-area-inset-left));top:32%;font-size:12px;background:#38485eea;z-index:2}#loreCard{position:absolute;left:max(12px,env(safe-area-inset-left));top:22%;width:min(260px,55vw);padding:12px;border:1px solid #e6d3a65c;background:#202b41f2;border-radius:12px;z-index:2;font-size:12px}#loreCard strong,#loreCard small{display:block}#loreCard small{color:#edc98a;margin-top:5px}#loreCard p{line-height:1.65;margin:7px 0}#introUi[hidden],#loreCard[hidden],#lorePeek[hidden]{display:none}@media(max-height:450px){#loreCard{top:18%;width:min(250px,45vw);padding:8px}#loreCard p{font-size:11px;line-height:1.45}}</style>')
+
+  s=s.replace('<strong id="loreTitle"></strong>','<header class="lore-head"><b>华夏志怪录</b><span id="loreCount"></span></header><div class="lore-layout"><nav id="loreList" aria-label="见闻目录"></nav><section class="lore-page"><strong id="loreTitle"></strong>')
+  s=s.replace('<button id="loreClose">收起</button>','<div id="loreSource"></div></section></div><button id="loreClose">收起</button>')
+  s=s.replace('</style>', '#loreCard{left:50%;top:50%;transform:translate(-50%,-50%);width:min(650px,92vw);max-height:86dvh;overflow:auto;padding:12px 14px;background:#1b273aF8;box-shadow:0 12px 50px #101b2bd9}.lore-head{display:flex;justify-content:space-between;align-items:center;color:#f4d697;font-size:16px;border-bottom:1px solid #cba76755;padding-bottom:7px;margin-bottom:8px}.lore-head span{font-size:12px}.lore-layout{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:10px}#loreList{display:grid;gap:4px;align-content:start;overflow:auto;max-height:52dvh}#loreList button{padding:7px 6px;font-size:12px;text-align:left;touch-action:pan-y}#loreList button[aria-pressed=true]{background:#695935;color:#ffecbc}#loreList button:disabled{opacity:.4}.lore-page{padding:5px 7px;color:#f3e7d0}#loreTitle{font-size:19px}#loreBody{font-size:14px!important;line-height:1.65!important}#loreSource{font-size:11px;color:#c5c9c4;overflow-wrap:anywhere}#loreSource a{color:#f1ce86}#loreClose{margin-top:8px;float:right}#lorePeek{top:30%;padding:8px 10px}@media(max-height:450px){#loreCard{top:50%;width:min(610px,92vw);padding:8px 12px}#loreList{max-height:48dvh}#loreBody{font-size:13px!important;line-height:1.5!important}#loreTitle{font-size:17px}}@media(max-width:420px){.lore-layout{grid-template-columns:1fr}#loreList{grid-template-columns:1fr 1fr;max-height:25dvh}#loreCard{max-height:88dvh}}</style>')
 
  p.write_text(s,encoding='utf-8')
 report={'source_base':'fc79067358ab404c366dc7dfeafba110fb2f44ab','derived_game':new,'runtime_assets':lock,'pages':{p:hashlib.sha256((docs/p).read_bytes()).hexdigest() for p in ['index.html','sw.js','manifest.json']}}

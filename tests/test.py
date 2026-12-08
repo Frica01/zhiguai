@@ -22,6 +22,16 @@ with sync_playwright() as p:
    if state()['mode']!='playing':break
  check('title',state()['mode']=='title');page.locator('#modalGo').click();check('intro entered',state()['mode']=='intro');page.evaluate('for(let i=0;i<130;i++)qa.step(.05)');check('start',state()['chapter']==1 and state()['mode']=='playing')
  move(-1.42,5.7);page.evaluate('qa.step(.05)');check('coffin observation range',state()['near']=='coffin');page.locator('#interact').click();check('coffin memory recorded',state()['memories']==['coffin']);page.locator('#interact').click();check('memory idempotent',len(state()['memories'])==1)
+ check('coffin lore',state()['lore']==['coffin-custom'])
+ def optional_site(id):
+  for j in range(6):
+   a=next(s for s in state()['loreSites'] if s['id']=='lore:'+id);x,_,z=a['position'];move(max(-1.58,min(1.58,x)),z);page.evaluate('qa.step(.05)')
+   if state()['near']=='lore:'+id:
+    before=state();page.locator('#interact').click();after=state();check('optional lore '+id,id in after['lore'] and before['memories']==after['memories'] and before['total']==after['total'] and before['collected']==after['collected']);return
+  raise AssertionError('unreachable lore '+id)
+ optional_site('foxfire');optional_site('rooster')
+ page.locator('#lorePeek').click();check('book three unlocked',page.locator('#loreCount').inner_text()=='3 / 8 篇' and page.locator('#loreList button:enabled').count()==3);page.locator('[data-lore="coffin-custom"]').click();check('prior entry and source',page.locator('#loreTitle').inner_text()=='棺与葬俗' and page.locator('#loreSource a').count()==1)
+ before=state()['player'];run('w',20);check('reading freezes gameplay',state()['player']==before);page.evaluate('qa.draw()');page.screenshot(path=str(root/'lore-graveyard.png'));page.locator('#loreClose').click()
  old=state()['living'];page.evaluate('for(let i=0;i<20;i++)qa.step(.05)');check('spirit movement',old!=state()['living']);page.evaluate('qa.draw()');page.screenshot(path=str(root/'08-coffin.png'))
  move(1.55,-8.2);move(.3,-8.2);check('gate locked without all essences',state()['chapter']==1 and state()['mode']=='playing' and not state()['gateReady'])
  for item in state()['items']:
@@ -30,7 +40,7 @@ with sync_playwright() as p:
  page.evaluate('qa.jump(); for(let i=0;i<7;i++)qa.step(.05)'); check('jump airborne',state()['height']>.7);page.evaluate('for(let i=0;i<15;i++)qa.step(.05)')
  move(.35,-8.2);check('evolve modal',state()['mode']=='evolve' and state()['stage']==1);page.evaluate('qa.draw()');page.screenshot(path=str(root/'03-evolution.png'))
  page.locator('#modalGo').click();check('village start',state()['chapter']==2 and state()['stage']==1 and state()['total']==3 and state()['collected']==0)
- move(-1.42,5.5);page.evaluate('qa.step(.05)');check('well observation range',state()['near']=='well');page.locator('#interact').click();check('memory across chapters',len(state()['memories'])==2);move(1.42,.34);page.evaluate('qa.step(.05)');check('lamp range',state()['near']=='lamp');page.locator('#interact').click();check('all memories',len(state()['memories'])==3)
+ move(-1.42,5.5);page.evaluate('qa.step(.05)');check('well observation range',state()['near']=='well');page.locator('#interact').click();check('memory across chapters',len(state()['memories'])==2);move(1.42,.34);page.evaluate('qa.step(.05)');check('lamp range',state()['near']=='lamp');page.locator('#interact').click();check('all memories',len(state()['memories'])==3);check('village lore',{'well','lamp'}.issubset(state()['lore']))
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'04-village.png'))
  page.locator('#pause').click();before=state()['player'];run('w',20);check('pause freezes movement',state()['player']==before);page.locator('#modalGo').click();check('resume',state()['mode']=='playing')
  for item in state()['items']:move(item['x'],item['z'])
@@ -47,7 +57,7 @@ with sync_playwright() as p:
   page.locator('#interact').click();check('one encounter only '+str(i),state()['collected']==i+1 and len(state()['forest']['journey'])==i+1)
   page.evaluate("document.getElementById('interact').click()");check('encounter idempotent '+str(i),state()['collected']==i+1)
   if i<2:check('no premature evolution '+str(i),state()['stage']==1 and not state()['gateReady'])
- check('green evolution',state()['stage']==2 and state()['gateReady'] and state()['forest']['state']=='departed' and len(state()['memories'])==6 and state()['total']==5)
+ optional_site('bamboo');check('forest lore',{'bamboo','mountain-spirit'}.issubset(state()['lore']));check('green evolution',state()['stage']==2 and state()['gateReady'] and state()['forest']['state']=='departed' and len(state()['memories'])==6 and state()['total']==5)
  page.evaluate('qa.jump();for(let i=0;i<7;i++)qa.step(.05)');check('green jump increased',state()['height']>1.10);page.evaluate('qa.draw()');page.screenshot(path=str(root/'16-green-evolution.png'));page.evaluate('for(let i=0;i<15;i++)qa.step(.05)')
  move(.35,-8.2);check('forest exit',state()['mode']=='evolve' and state()['chapter']==3 and state()['stage']==2);page.evaluate('qa.draw()');page.screenshot(path=str(root/'17-world3-ending.png'))
  page.locator('#modalGo').click();check('temple starts green',state()['chapter']==4 and state()['stage']==2 and state()['total']==5 and len(state()['memories'])==6)
@@ -78,10 +88,10 @@ with sync_playwright() as p:
  move(.35,-8.2);check('temple gate locked before dialogue',state()['mode']=='playing' and not state()['gateReady'])
  move(.35,-5.55);page.evaluate('qa.jump()');advance(12);check('priest startled',state()['temple']['state']=='startled' and state()['temple']['startled'])
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'23-priest-startled.png'))
- check('priest interaction',state()['near']=='priest');page.locator('#interact').click();check('hair evolution',state()['stage']==3 and state()['temple']['encounter'] and state()['gateReady'] and len(state()['memories'])==7 and state()['total']==5)
+ check('priest interaction',state()['near']=='priest');page.locator('#interact').click();check('all eight lore across chapters',len(state()['lore'])==8);page.locator('#lorePeek').click();check('all eight selectable',page.locator('#loreList button:enabled').count()==8);page.locator('[data-lore="talisman"]').click();page.evaluate('qa.draw()');page.screenshot(path=str(root/'lore-complete.png'));page.locator('#loreClose').click();check('hair evolution',state()['stage']==3 and state()['temple']['encounter'] and state()['gateReady'] and len(state()['memories'])==7 and state()['total']==5)
  page.evaluate("document.getElementById('interact').click()");check('priest idempotent',len(state()['memories'])==7)
  advance(40);page.evaluate('qa.jump()');advance(14);check('hair jump increased',state()['height']>1.35);page.evaluate('qa.draw()');page.screenshot(path=str(root/'24-hair-evolution.png'));advance(40)
- move(.35,-8.2);check('ending',state()['mode']=='complete' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'));final=state();page.locator('#modalGo').click();check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None)
+ move(.35,-8.2);check('ending',state()['mode']=='complete' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'));final=state();page.locator('#modalGo').click();check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and not state()['lore'])
  check('no page errors',not errors)
  for w,h in [(667,375),(844,390)]:
   page.set_viewport_size({'width':w,'height':h}); page.evaluate('qa.draw()'); page.screenshot(path=str(root/f'06-mobile-{w}.png'));boxes=[page.locator(x).bounding_box() for x in ['.pad','.actions','.mission','.top > div:first-child']];check(f'{w} controls inside viewport',all(b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w+1 and b['y']+b['height']<=h+1 for b in boxes));check(f'{w} controls not overlapping',boxes[0]['x']+boxes[0]['width']<boxes[1]['x'] and boxes[3]['x']+boxes[3]['width']<boxes[2]['x'])
