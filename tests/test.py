@@ -235,14 +235,25 @@ with sync_playwright() as p:
   # Compare the state at confirmed menu-open with the state after 60 game steps.
   # A delayed or missing trusted tap must not be mistaken for pause advancement.
   before_pause=state()
+  page.evaluate("""() => {
+    window.__resonanceMenuEvents=[];
+    for(const type of ['pointerdown','pointerup','pointercancel','click']){
+      document.addEventListener(type,e=>{
+        const b=document.getElementById('menuOpen'),hit=document.elementFromPoint(e.clientX,e.clientY);
+        if(b.contains(e.target)||b.contains(hit)){
+          window.__resonanceMenuEvents.push({type, trusted:e.isTrusted, pointerType:e.pointerType??null, target:e.target.id, hit:hit?.id??null, mode:qa.inspect().mode});
+        }
+      },true);
+    }
+  }""")
   page.locator('#menuOpen').tap()
   try:page.wait_for_function("qa.inspect().mode==='menu' && qa.inspect().ux.panel==='menu'",timeout=3000)
   except Exception:
-   (root/'resonance-pause.json').write_text(json.dumps({'before':before_pause,'afterTap':state()},ensure_ascii=False,indent=2));raise
+   (root/'resonance-pause.json').write_text(json.dumps({'before':before_pause,'afterTap':state(),'events':page.evaluate('window.__resonanceMenuEvents')},ensure_ascii=False,indent=2));raise
   paused=state();check('resonance menu actually opened',paused['mode']=='menu' and paused['ux']['panel']=='menu' and 0<paused['sky']['resonance']['hold']<.9)
   check('menu opening does not change partial hold',paused['sky']['resonance']['hold']==before_pause['sky']['resonance']['hold'])
   advance(60);after_pause=state()
-  (root/'resonance-pause.json').write_text(json.dumps({'before':before_pause,'paused':paused,'after60Steps':after_pause},ensure_ascii=False,indent=2))
+  (root/'resonance-pause.json').write_text(json.dumps({'before':before_pause,'paused':paused,'after60Steps':after_pause,'events':page.evaluate('window.__resonanceMenuEvents')},ensure_ascii=False,indent=2))
   check('paused hover preserves progress',after_pause['mode']=='menu' and after_pause['sky']['resonance']['hold']==paused['sky']['resonance']['hold'] and after_pause['player']==paused['player'] and after_pause['sky']['cruiseAge']==paused['sky']['cruiseAge'])
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'42-resonance-paused.png'))
   page.locator('#menuClose').tap();page.wait_for_function("qa.inspect().mode==='playing' && qa.inspect().ux.panel==='closed'",timeout=3000)

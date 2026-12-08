@@ -39,7 +39,14 @@ function initExperience(){
  uxEl('reset').textContent='重新开始';uxEl('reset').onclick=uxRequestRestart;
  const pause=uxEl('pause').onclick;uxEl('pause').onclick=()=>{uxClose();pause();};
  const lore=uxEl('lorePeek').onclick;uxEl('lorePeek').onclick=()=>{uxClose();lore();};
- uxEl('menuOpen').onclick=uxOpen;uxEl('menuClose').onclick=uxClose;uxEl('resetCancel').onclick=uxClose;uxEl('resetConfirm').onclick=uxConfirmRestart;
+ uxEl('menuOpen').onclick=uxOpen;uxEl('menuClose').onclick=uxClose;
+ // Cloud-pass touch interactions may receive a trusted pointerup without a synthetic click.
+ // Same hit-test pattern as the established fifth-chapter interact button; uxOpen's mode
+ // guard prevents a following click from opening a second time. Keyboard/mouse stay unchanged.
+ const menuButton=uxEl('menuOpen');
+ menuButton.addEventListener('pointerup',e=>{
+  if(chapter===5&&e.isTrusted&&e.pointerType==='touch'&&menuButton.contains(document.elementFromPoint(e.clientX,e.clientY)))uxOpen();
+ });uxEl('resetCancel').onclick=uxClose;uxEl('resetConfirm').onclick=uxConfirmRestart;
  uxEl('advancedToggle').onclick=()=>uxSetAdvanced(!uxAdvanced);
  uxEl('chapterPrompts').onclick=()=>{uxPrefs.chapterPrompts=!uxPrefs.chapterPrompts;uxChapterRefresh();uxSave();};uxChapterRefresh();
  uxEl('soundMode').onclick=()=>{uxPrefs.muted=!uxPrefs.muted;uxSoundSync();uxSave();};
