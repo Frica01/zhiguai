@@ -40,7 +40,7 @@ with sync_playwright() as p:
    shots.add('flight');pg.evaluate('qa.draw()');pg.screenshot(path=str(out/'ecology-flight.png'))
  check('rooster lift and flap',max(q['y'] for q in flights)>.4 and max(abs(q['wing']) for q in flights)>.7 and s['ecology']['counts']['flights']>0)
  pg.evaluate("qa.keys('w',false);qa.keys('s',false);qa.keys('d',false)")
- pg.locator('#reset').click();pg.locator('#modalGo').click();pg.locator('#introSkip').click();q=pg.evaluate('qa.inspect()')
+ pg.locator('#menuOpen').click();pg.locator('#advancedToggle').click();pg.locator('#reset').click();pg.locator('#resetConfirm').click();pg.locator('#introSkip').click();q=pg.evaluate('qa.inspect()')
  check('replay clears ecology',q['ecology']['counts']=={'white':0,'black':0,'hatched':0,'cracked':0,'expired':0,'flights':0} and q['ecology']['seed']==start['ecology']['seed'])
  check('no errors',not errors);b.close()
 (out/'ecology-results.json').write_text(json.dumps({'checks':checks,'trace':trace,'flights':flights,'shots':sorted(shots),'errors':errors},indent=2));print(checks)

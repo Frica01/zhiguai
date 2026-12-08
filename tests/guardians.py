@@ -36,6 +36,6 @@ with sync_playwright() as p:
  check('jade grants permission',state()['ward']['allowed'] and state()['npc']['opened'] and not state()['ward']['permit'])
  move(-1.60,-4.78);advance(1);pg.locator('#interact').click();advance(14);check('jade allows room',state()['room']['inside'] and state()['ward']['blocks']==1 and state()['npc']['opened'])
  pg.locator('#roomReturn').click();check('return retains jade',state()['ward']['allowed'] and state()['room']['sceneCount']==1)
- pg.locator('#reset').click();pg.locator('#modalGo').click();pg.locator('#introSkip').click();check('replay clears permission',not state()['ward']['allowed'] and not state()['ward']['permit'] and state()['ward']['blocks']==0)
+ pg.locator('#menuOpen').click();pg.locator('#advancedToggle').click();pg.locator('#reset').click();pg.locator('#resetConfirm').click();pg.locator('#introSkip').click();check('replay clears permission',not state()['ward']['allowed'] and not state()['ward']['permit'] and state()['ward']['blocks']==0)
  check('no page errors',not errors);b.close()
 (out/'guardian-results.json').write_text(json.dumps({'checks':checks,'errors':errors},indent=2));print(checks)
