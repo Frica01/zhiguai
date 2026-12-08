@@ -102,6 +102,18 @@ rep("memories.add(near.id);tell(spiritStories[i]);", "memories.add(near.id);disc
 rep("memories.add('priest');near=null;", "memories.add('priest');discoverLore('talisman');near=null;")
 rep("lore:[...discoveredLore],interactables:", "lore:[...discoveredLore],loreSites:loreInspectSites(),interactables:")
 
+
+# LIVING III: add scene-local actors without changing existing progression or input.
+rep("function setup(k){clearView();forest=null;temple=null;awakening=null;", (root/'living/npcs.js').read_text(encoding='utf-8')+"\nfunction setup(k){clearView();forest=null;temple=null;awakening=null;")
+rep("lifeSetup(k);loreSetup(k);", "lifeSetup(k);loreSetup(k);npcSetup(k);")
+rep("memories.clear();resetLore();setup(1);", "memories.clear();resetLore();resetNpcProgress();setup(1);")
+rep("function observe(){if(mode==='playing'&&!loreOpen()&&observeLoreSite())return;", "function observe(){if(mode!=='playing'||loreOpen()||npcOpen())return;if(observeNpc())return;if(observeLoreSite())return;")
+rep("if(mode!=='playing'||loreOpen())return;elapsed+=dt;", "if(mode!=='playing'||loreOpen()||npcOpen())return;elapsed+=dt;")
+rep("loreStep(r);", "loreStep(r);npcStep(dt,r);")
+rep("function openLore(){if(!discoveredLore.size||mode!=='playing')return;", "function openLore(){if(!discoveredLore.size||mode!=='playing'||npcOpen())return;")
+rep("function overlay(title,body,button,action){clearView();mode=", "function overlay(title,body,button,action){clearView();closeNpcDialogue();closeLore();mode=")
+rep("inspect:()=>({intro:", "inspect:()=>({npc:npcInspect(),intro:")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -113,7 +125,7 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living2-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living3-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')
@@ -126,6 +138,9 @@ for name in ['index.html','sw.js']:
   s=s.replace('<strong id="loreTitle"></strong>','<header class="lore-head"><b>华夏志怪录</b><span id="loreCount"></span></header><div class="lore-layout"><nav id="loreList" aria-label="见闻目录"></nav><section class="lore-page"><strong id="loreTitle"></strong>')
   s=s.replace('<button id="loreClose">收起</button>','<div id="loreSource"></div></section></div><button id="loreClose">收起</button>')
   s=s.replace('</style>', '#loreCard{left:50%;top:50%;transform:translate(-50%,-50%);width:min(650px,92vw);max-height:86dvh;overflow:auto;padding:12px 14px;background:#1b273aF8;box-shadow:0 12px 50px #101b2bd9}.lore-head{display:flex;justify-content:space-between;align-items:center;color:#f4d697;font-size:16px;border-bottom:1px solid #cba76755;padding-bottom:7px;margin-bottom:8px}.lore-head span{font-size:12px}.lore-layout{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:10px}#loreList{display:grid;gap:4px;align-content:start;overflow:auto;max-height:52dvh}#loreList button{padding:7px 6px;font-size:12px;text-align:left;touch-action:pan-y}#loreList button[aria-pressed=true]{background:#695935;color:#ffecbc}#loreList button:disabled{opacity:.4}.lore-page{padding:5px 7px;color:#f3e7d0}#loreTitle{font-size:19px}#loreBody{font-size:14px!important;line-height:1.65!important}#loreSource{font-size:11px;color:#c5c9c4;overflow-wrap:anywhere}#loreSource a{color:#f1ce86}#loreClose{margin-top:8px;float:right}#lorePeek{top:30%;padding:8px 10px}@media(max-height:450px){#loreCard{top:50%;width:min(610px,92vw);padding:8px 12px}#loreList{max-height:48dvh}#loreBody{font-size:13px!important;line-height:1.5!important}#loreTitle{font-size:17px}}@media(max-width:420px){.lore-layout{grid-template-columns:1fr}#loreList{grid-template-columns:1fr 1fr;max-height:25dvh}#loreCard{max-height:88dvh}}</style>')
+
+  s=s.replace('</body>','<button id="npcKey" hidden disabled></button><aside id="npcTalk" role="dialog" aria-label="人物对话" hidden><header><strong id="npcSpeaker"></strong><span id="npcPage"></span></header><p id="npcWords" aria-live="polite"></p><footer><button id="npcClose">暂别</button><button id="npcNext">继续</button></footer></aside></body>')
+  s=s.replace('</style>', '#npcTalk{position:absolute;z-index:2;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(540px,88vw);padding:14px 18px;border:1px solid #d9b67788;background:#202a3df5;border-radius:14px;box-shadow:0 8px 28px #101b2d99;color:#f5ead6}#npcTalk header,#npcTalk footer{display:flex;justify-content:space-between;align-items:center;gap:8px}#npcTalk header strong{font-size:17px;color:#f4d38a}#npcTalk header span{font-size:12px;color:#bfc4c3}#npcWords{font-size:15px;line-height:1.65;margin:8px 0 10px;min-height:2.8em}#npcNext{background:#d5b373;color:#263345;min-width:80px}#npcKey{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(30% + 42px);z-index:1;opacity:1!important;color:#f4db9f;font-size:11px;pointer-events:none;padding:6px 8px}#npcTalk[hidden],#npcKey[hidden]{display:none}@media(max-height:450px){#npcTalk{width:min(510px,70vw);padding:8px 12px;bottom:8px}#npcWords{font-size:13px;margin:5px 0;min-height:2em}#npcTalk header strong{font-size:15px}#npcTalk button{padding:7px 12px}}@media(orientation:portrait){#npcTalk{bottom:18%;width:90vw}}</style>')
 
  p.write_text(s,encoding='utf-8')
 report={'source_base':'fc79067358ab404c366dc7dfeafba110fb2f44ab','derived_game':new,'runtime_assets':lock,'pages':{p:hashlib.sha256((docs/p).read_bytes()).hexdigest() for p in ['index.html','sw.js','manifest.json']}}

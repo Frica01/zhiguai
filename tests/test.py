@@ -29,6 +29,23 @@ with sync_playwright() as p:
    if state()['near']=='lore:'+id:
     before=state();page.locator('#interact').click();after=state();check('optional lore '+id,id in after['lore'] and before['memories']==after['memories'] and before['total']==after['total'] and before['collected']==after['collected']);return
   raise AssertionError('unreachable lore '+id)
+ # Optional NPC journey, with actual key navigation and no coordinate injection.
+ def npc_at(id):
+  return next(v for v in state()['npc']['actors'] if v['id']==id)
+ def visit_npc(id):
+  for _ in range(5):
+   x,_,z=npc_at(id)['position'];move(math.copysign(1.61,x),z);page.evaluate('qa.step(.05)')
+   if state()['near']=='npc:'+id:return
+  raise AssertionError('NPC not reachable: '+id)
+ def talk_npc(id):
+  visit_npc(id);before=state();page.locator('#interact').click();check('dialogue opens '+id,state()['npc']['dialogue']['id']==id)
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/('npc-'+id+'.png')))
+  run('w',20);check('dialogue input isolated '+id,state()['player']==before['player'] and state()['elapsed']==before['elapsed'])
+  for _ in range(4):
+   if not state()['npc']['dialogue']:break
+   page.locator('#npcNext').click()
+  after=state();check('dialogue closes '+id,after['npc']['dialogue'] is None and after['npc']['talks'][id]>=1 and after['memories']==before['memories'] and after['total']==before['total'])
+
  optional_site('foxfire');optional_site('rooster')
  page.locator('#lorePeek').click();check('book three unlocked',page.locator('#loreCount').inner_text()=='3 / 8 篇' and page.locator('#loreList button:enabled').count()==3);page.locator('[data-lore="coffin-custom"]').click();check('prior entry and source',page.locator('#loreTitle').inner_text()=='棺与葬俗' and page.locator('#loreSource a').count()==1)
  before=state()['player'];run('w',20);check('reading freezes gameplay',state()['player']==before);page.evaluate('qa.draw()');page.screenshot(path=str(root/'lore-graveyard.png'));page.locator('#loreClose').click()
@@ -36,11 +53,22 @@ with sync_playwright() as p:
  move(1.55,-8.2);move(.3,-8.2);check('gate locked without all essences',state()['chapter']==1 and state()['mode']=='playing' and not state()['gateReady'])
  for item in state()['items']:
   if not item['taken']:move(item['x'],item['z'])
- check('three essence',state()['collected']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'02-graveyard.png'))
+ check('three essence',state()['collected']==3);check('graveyard npc budget',state()['meshes']<=700 and state()['triangles']<=50000);talk_npc('earth');page.evaluate('qa.draw()');page.screenshot(path=str(root/'02-graveyard.png'))
  page.evaluate('qa.jump(); for(let i=0;i<7;i++)qa.step(.05)'); check('jump airborne',state()['height']>.7);page.evaluate('for(let i=0;i<15;i++)qa.step(.05)')
  move(.35,-8.2);check('evolve modal',state()['mode']=='evolve' and state()['stage']==1);page.evaluate('qa.draw()');page.screenshot(path=str(root/'03-evolution.png'))
  page.locator('#modalGo').click();check('village start',state()['chapter']==2 and state()['stage']==1 and state()['total']==3 and state()['collected']==0)
  move(-1.42,5.5);page.evaluate('qa.step(.05)');check('well observation range',state()['near']=='well');page.locator('#interact').click();check('memory across chapters',len(state()['memories'])==2);move(1.42,.34);page.evaluate('qa.step(.05)');check('lamp range',state()['near']=='lamp');page.locator('#interact').click();check('all memories',len(state()['memories'])==3);check('village lore',{'well','lamp'}.issubset(state()['lore']))
+
+ check('village npc budget',state()['meshes']<=700 and state()['triangles']<=50000)
+ old_watch=npc_at('watch')['position'];page.evaluate('for(let i=0;i<30;i++)qa.step(.05)');check('watchman autonomous patrol',npc_at('watch')['position']!=old_watch)
+ # Locked chest first, then optional NPC conversations and a one-time gift.
+ move(-1.61,-6.45);page.evaluate('qa.step(.05)');check('secret chest reachable',state()['near']=='npc:chest');page.locator('#interact').click();check('chest locked without key',not state()['npc']['key'] and not state()['npc']['opened']);page.locator('#npcNext').click()
+ talk_npc('granny');talk_npc('watch');check('unique key granted',state()['npc']['key'] and not state()['npc']['opened'])
+ talk_npc('watch');check('repeat dialogue no duplicate key',state()['npc']['key'] and state()['npc']['talks']['watch']==2)
+ move(-1.61,-6.45);page.evaluate('qa.step(.05)');page.locator('#interact').click();check('chest consumes key once',not state()['npc']['key'] and state()['npc']['opened']);page.locator('#npcNext').click();page.locator('#npcNext').click()
+ page.evaluate('for(let i=0;i<30;i++)qa.step(.05)');check('actual chest opens and reveals gift',state()['npc']['chest']['angle']>1.2 and state()['npc']['chest']['gift']);page.evaluate('qa.draw()');page.screenshot(path=str(root/'npc-secret-gift.png'))
+ page.locator('#interact').click();page.locator('#npcNext').click();check('gift idempotent',state()['npc']['opened'] and not state()['npc']['key'])
+
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'04-village.png'))
  page.locator('#pause').click();before=state()['player'];run('w',20);check('pause freezes movement',state()['player']==before);page.locator('#modalGo').click();check('resume',state()['mode']=='playing')
  for item in state()['items']:move(item['x'],item['z'])
@@ -91,7 +119,7 @@ with sync_playwright() as p:
  check('priest interaction',state()['near']=='priest');page.locator('#interact').click();check('all eight lore across chapters',len(state()['lore'])==8);page.locator('#lorePeek').click();check('all eight selectable',page.locator('#loreList button:enabled').count()==8);page.locator('[data-lore="talisman"]').click();page.evaluate('qa.draw()');page.screenshot(path=str(root/'lore-complete.png'));page.locator('#loreClose').click();check('hair evolution',state()['stage']==3 and state()['temple']['encounter'] and state()['gateReady'] and len(state()['memories'])==7 and state()['total']==5)
  page.evaluate("document.getElementById('interact').click()");check('priest idempotent',len(state()['memories'])==7)
  advance(40);page.evaluate('qa.jump()');advance(14);check('hair jump increased',state()['height']>1.35);page.evaluate('qa.draw()');page.screenshot(path=str(root/'24-hair-evolution.png'));advance(40)
- move(.35,-8.2);check('ending',state()['mode']=='complete' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'));final=state();page.locator('#modalGo').click();check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and not state()['lore'])
+ move(.35,-8.2);check('ending',state()['mode']=='complete' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'));final=state();page.locator('#modalGo').click();check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])
  check('no page errors',not errors)
  for w,h in [(667,375),(844,390)]:
   page.set_viewport_size({'width':w,'height':h}); page.evaluate('qa.draw()'); page.screenshot(path=str(root/f'06-mobile-{w}.png'));boxes=[page.locator(x).bounding_box() for x in ['.pad','.actions','.mission','.top > div:first-child']];check(f'{w} controls inside viewport',all(b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w+1 and b['y']+b['height']<=h+1 for b in boxes));check(f'{w} controls not overlapping',boxes[0]['x']+boxes[0]['width']<boxes[1]['x'] and boxes[3]['x']+boxes[3]['width']<boxes[2]['x'])
