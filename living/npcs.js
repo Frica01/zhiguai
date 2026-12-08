@@ -19,37 +19,39 @@ function npcModel(id,x,z){
  const r=group('ZH-NPC-'+id,x,0,z),b=group('npc body',0,0,0,r);
  const pal={earth:['#777f65','#e5ce99','#f2d9ad'],granny:['#976477','#e5ba9d','#f0d9bd'],watch:['#567483','#d3ac63','#e8be96']}[id];
  const cloth=mat('npc cloth '+id,pal[0]),trim=mat('npc trim '+id,pal[1]),skin=mat('npc skin '+id,pal[2]),dark=mat('npc shoes','#34394a'),hair=mat('npc hair '+id,id==='watch'?'#3b3c45':'#e2ddd3'),ink=mat('npc eye','#353646');
+ // Separate budget by scene: first chapter has only 1,988 triangles left.
+ const rounded=(n,x,y,z,sx,sy,sz,material,parent,segments)=>sph(n,x,y,z,sx,sy,sz,material,parent,id==='earth'?(segments>=10?4:segments>=8?3:2):(segments>=10?6:segments>=8?5:3));
  const feet=[],arms=[];
  for(const s of [-1,1]){
-  let a=group('npc foot',s*.16,.15,.02,b);sph('npc shoe',0,-.04,.06,.29,.21,.39,dark,a,6);feet.push(a);
-  a=group('npc arm',s*.33,.93,0,b);sph('npc sleeve',s*.05,-.13,.06,.26,.41,.31,cloth,a,6);sph('npc palm',s*.08,-.28,.11,.18,.19,.19,skin,a,6);arms.push(a);
+  let a=group('npc foot',s*.16,.15,.02,b);rounded('npc shoe',0,-.04,.06,.29,.21,.39,dark,a,6);feet.push(a);
+  a=group('npc arm',s*.33,.93,0,b);rounded('npc sleeve',s*.05,-.13,.06,.26,.41,.31,cloth,a,6);rounded('npc palm',s*.08,-.28,.11,.18,.19,.19,skin,a,6);arms.push(a);
  }
- sph('npc coat',0,.70,0,.79,.92,.63,cloth,b,10);
- sph('npc collar',0,1.03,.15,.45,.19,.41,trim,b,6);
+ rounded('npc coat',0,.70,0,.79,.92,.63,cloth,b,10);
+ rounded('npc collar',0,1.03,.15,.45,.19,.41,trim,b,6);
  box('npc sash',0,.67,.30,.57,.12,.045,trim,b);
  const h=group('npc head',0,1.43,0,b);
- sph('npc head round',0,0,0,.81,.74,.72,skin,h,12);
- sph('npc hair cap',0,.21,-.08,.82,.40,.69,hair,h,8);
+ rounded('npc head round',0,0,0,.81,.74,.72,skin,h,12);
+ rounded('npc hair cap',0,.21,-.08,.82,.40,.69,hair,h,8);
  for(const s of [-1,1]){
-  sph('npc ear',s*.39,0,0,.15,.22,.16,skin,h,6);
-  sph('npc eye',s*.16,.015,.338,.092,.11,.047,ink,h,6);
+  rounded('npc ear',s*.39,0,0,.15,.22,.16,skin,h,6);
+  rounded('npc eye',s*.16,.015,.338,.092,.11,.047,ink,h,6);
   box('npc brow',s*.16,.13,.339,.16,.038,.03,hair,h).rotation.z=s*.1;
-  sph('npc cheek',s*.25,-.10,.30,.12,.07,.04,mat('npc cheek','#dc9c88'),h,5);
+  rounded('npc cheek',s*.25,-.10,.30,.12,.07,.04,mat('npc cheek','#dc9c88'),h,5);
  }
- sph('npc smile',0,-.14,.337,.13,.035,.04,ink,h,5);
+ rounded('npc smile',0,-.14,.337,.13,.035,.04,ink,h,5);
  let prop=null;
  if(id==='granny'){
-  sph('granny bun',0,.37,-.11,.31,.31,.32,hair,h,8);
+  rounded('granny bun',0,.37,-.11,.31,.31,.32,hair,h,8);
   box('granny shawl',0,1.02,-.17,.64,.22,.37,trim,b);
-  prop=group('granny cane',.44,.40,.19,b);cyl('cane shaft',0,.09,0,.064,.07,.88,mat('npc wood','#826247'),prop,6);sph('cane handle',-.06,.55,0,.23,.12,.10,mat('npc wood','#826247'),prop,6);
+  prop=group('granny cane',.44,.40,.19,b);cyl('cane shaft',0,.09,0,.064,.07,.88,mat('npc wood','#826247'),prop,6);rounded('cane handle',-.06,.55,0,.23,.12,.10,mat('npc wood','#826247'),prop,6);
  }else if(id==='earth'){
-  sph('earth beard',0,-.25,.28,.43,.39,.23,hair,h,8);
-  for(const s of [-1,1])sph('earth moustache',s*.11,-.11,.35,.23,.095,.07,hair,h,6).rotation.z=s*.26;
-  cyl('earth cap brim',0,.31,0,.84,.92,.08,cloth,h,10);sph('earth cap crown',0,.39,0,.65,.23,.62,cloth,h,8);
-  prop=group('earth staff',-.47,.55,.13,b);cyl('staff',0,0,0,.065,.08,1.10,mat('npc wood','#826247'),prop,6);sph('staff tip',0,.58,0,.19,.22,.19,trim,prop,6);
+  rounded('earth beard',0,-.25,.28,.43,.39,.23,hair,h,8);
+  for(const s of [-1,1])rounded('earth moustache',s*.11,-.11,.35,.23,.095,.07,hair,h,6).rotation.z=s*.26;
+  cyl('earth cap brim',0,.31,0,.84,.92,.08,cloth,h,10);rounded('earth cap crown',0,.39,0,.65,.23,.62,cloth,h,8);
+  prop=group('earth staff',-.47,.55,.13,b);cyl('staff',0,0,0,.065,.08,1.10,mat('npc wood','#826247'),prop,6);rounded('staff tip',0,.58,0,.19,.22,.19,trim,prop,6);
  }else{
-  sph('watch cap',0,.31,0,.81,.28,.72,cloth,h,8);box('watch hat band',0,.24,.35,.54,.08,.06,trim,h);
-  prop=group('watch lantern',.47,.55,.20,b);cyl('lantern handle',0,.24,0,.07,.07,.34,dark,prop,6);sph('watch lamp',0,-.05,0,.26,.34,.26,mat('npc amber','#ffd077',.65),prop,7);for(const yy of [-.24,.13])cyl('watch lamp rim',0,yy,0,.26,.26,.055,dark,prop,8);
+  rounded('watch cap',0,.31,0,.81,.28,.72,cloth,h,8);box('watch hat band',0,.24,.35,.54,.08,.06,trim,h);
+  prop=group('watch lantern',.47,.55,.20,b);cyl('lantern handle',0,.24,0,.07,.07,.34,dark,prop,6);rounded('watch lamp',0,-.05,0,.26,.34,.26,mat('npc amber','#ffd077',.65),prop,7);for(const yy of [-.24,.13])cyl('watch lamp rim',0,yy,0,.26,.26,.055,dark,prop,8);
   box('watch clapper',-.44,.63,.26,.09,.34,.07,mat('npc wood','#826247'),b);
  }
  return {root:r,body:b,head:h,arms,feet,prop};
