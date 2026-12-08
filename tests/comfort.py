@@ -10,7 +10,7 @@ with sync_playwright() as p:
  b=launch_browser(p);page=b.new_page(viewport={'width':844,'height':390},has_touch=True,device_scale_factor=2)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  load_game(page);check('title fullscreen affordance',page.locator('#modalFull').is_visible())
- page.locator('#modalGo').tap();page.evaluate('qa.stop()')
+ page.locator('#modalGo').tap();page.locator('#introSkip').click();page.evaluate('qa.stop()')
  state=lambda:page.evaluate('qa.inspect()')
  check('rounded hero active',state()['heroStyle']=='rounded-q')
  before=state()

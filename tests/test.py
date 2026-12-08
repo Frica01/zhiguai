@@ -20,7 +20,7 @@ with sync_playwright() as p:
    px,_,pz=state()['player'];
    if abs(pz-z)>.12:run('w' if z<pz else 's',round(abs(pz-z)/speed/.05))
    if state()['mode']!='playing':break
- check('title',state()['mode']=='title');page.locator('#modalGo').click();check('start',state()['chapter']==1 and state()['mode']=='playing')
+ check('title',state()['mode']=='title');page.locator('#modalGo').click();check('intro entered',state()['mode']=='intro');page.evaluate('for(let i=0;i<130;i++)qa.step(.05)');check('start',state()['chapter']==1 and state()['mode']=='playing')
  move(-1.42,5.7);page.evaluate('qa.step(.05)');check('coffin observation range',state()['near']=='coffin');page.locator('#interact').click();check('coffin memory recorded',state()['memories']==['coffin']);page.locator('#interact').click();check('memory idempotent',len(state()['memories'])==1)
  old=state()['living'];page.evaluate('for(let i=0;i<20;i++)qa.step(.05)');check('spirit movement',old!=state()['living']);page.evaluate('qa.draw()');page.screenshot(path=str(root/'08-coffin.png'))
  move(1.55,-8.2);move(.3,-8.2);check('gate locked without all essences',state()['chapter']==1 and state()['mode']=='playing' and not state()['gateReady'])
@@ -81,7 +81,7 @@ with sync_playwright() as p:
  check('priest interaction',state()['near']=='priest');page.locator('#interact').click();check('hair evolution',state()['stage']==3 and state()['temple']['encounter'] and state()['gateReady'] and len(state()['memories'])==7 and state()['total']==5)
  page.evaluate("document.getElementById('interact').click()");check('priest idempotent',len(state()['memories'])==7)
  advance(40);page.evaluate('qa.jump()');advance(14);check('hair jump increased',state()['height']>1.35);page.evaluate('qa.draw()');page.screenshot(path=str(root/'24-hair-evolution.png'));advance(40)
- move(.35,-8.2);check('ending',state()['mode']=='complete' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'));final=state();page.locator('#modalGo').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None)
+ move(.35,-8.2);check('ending',state()['mode']=='complete' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'));final=state();page.locator('#modalGo').click();check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None)
  check('no page errors',not errors)
  for w,h in [(667,375),(844,390)]:
   page.set_viewport_size({'width':w,'height':h}); page.evaluate('qa.draw()'); page.screenshot(path=str(root/f'06-mobile-{w}.png'));boxes=[page.locator(x).bounding_box() for x in ['.pad','.actions','.mission','.top > div:first-child']];check(f'{w} controls inside viewport',all(b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w+1 and b['y']+b['height']<=h+1 for b in boxes));check(f'{w} controls not overlapping',boxes[0]['x']+boxes[0]['width']<boxes[1]['x'] and boxes[3]['x']+boxes[3]['width']<boxes[2]['x'])

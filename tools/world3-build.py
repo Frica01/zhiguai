@@ -76,6 +76,16 @@ rep("['#bdb8de','#d5e3d9','#95cfa7'][stage]", "['#bdb8de','#d5e3d9','#95cfa7','#
 rep("stage===2?'#36737a':'#405e99'", "stage===3?'#684f7d':stage===2?'#36737a':'#405e99'")
 rep("const tag=group('talisman',0,2.09,.58,body);", "if(stage===3){const fur=mat('soft fur','#c4b9b0');for(const s of [-1,1])for(let j=0;j<3;j++){const o=sph('soft cheek tuft',s*(.47+j*.025),1.47+j*.085,-.02,.19,.22,.21,fur,body,7);o.rotation.z=s*.35;}for(const s of [-1,1])sph('soft fur cuff',s*.22,.54,0,.20,.19,.30,fur,body,7);}const tag=group('talisman',0,2.09,.58,body);")
 
+
+# LIVING I. Intro owns only chapter-one start/replay; existing worlds remain unchanged.
+rep('function setup(k){clearView();forest=null;temple=null;', (root/'living/intro.js').read_text(encoding='utf-8')+'\nfunction setup(k){clearView();forest=null;temple=null;awakening=null;awakeCoffin=null;interactables.clear();closeLore();')
+rep("coffin(-2.8,5.7,-.2,true);", "awakeCoffin=makeAwakeCoffin();")
+rep("function step(dt){syncViewport();if(mode!=='playing')return;", "function step(dt){syncViewport();if(mode==='intro'){awakeStep(dt);return;}if(mode!=='playing')return;")
+rep("memories.clear();setup(1);tell('醒来吧，小僵尸！沿着月光去往山门。');", "memories.clear();resetLore();setup(1);beginAwakening();return;")
+rep("const coff=scene.transformNodes.find(n=>n.name==='coffin');", "const coff=scene.transformNodes.find(n=>n.name==='coffin');if(coff)registerInteractable({id:'coffin',onObserve:()=>discoverLore('coffin-custom')});")
+rep("memories.add(near.id);tell(near.story);", "memories.add(near.id);interactables.get(near.id)?.onObserve();tell(near.story);")
+rep("inspect:()=>({temple:", "inspect:()=>({intro:awakeInspect(),lore:[...discoveredLore],interactables:[...interactables.keys()],temple:")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -87,12 +97,15 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-world4-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living1-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')
   s=s.replace('<button id="modalGo"></button>','<button id="modalGo"></button><button id="modalFull" type="button">横屏全屏</button>')
   s=s.replace('</style>', '#rotateHint{pointer-events:auto;cursor:pointer;white-space:normal;max-width:85%}#viewReset{padding:9px 7px}.mission button{margin-left:2px}#modalFull{margin-left:7px;background:#43566b;color:#fff3d4;padding:9px 13px}.top{padding-right:max(12px,env(safe-area-inset-right));padding-left:max(12px,env(safe-area-inset-left))}@media(max-height:450px){.mission button{padding:7px 7px}.mission{min-width:145px}}@media(orientation:portrait){.mission button{padding:7px 5px}}canvas:active{cursor:grabbing}</style>')
+
+  s=s.replace('</body>','<div id="introUi" hidden><span id="introCaption" aria-live="polite"></span><button id="introSkip">跳过开场</button></div><button id="lorePeek" hidden>志怪见闻</button><aside id="loreCard" hidden role="region" aria-label="志怪见闻"><strong id="loreTitle"></strong><small id="loreKind"></small><p id="loreBody"></p><button id="loreClose">收起</button></aside></body>')
+  s=s.replace('</style>', '.awakening .bottom{visibility:hidden}.awakening #pause,.awakening #viewReset{visibility:hidden}.awakening .mission #objective,.awakening .mission #count,.awakening .mission .meter{visibility:hidden}#introUi{position:absolute;inset:auto 0 max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;background:linear-gradient(transparent,#131c2cc9);z-index:2}#introCaption{text-align:center;font-size:clamp(13px,2.3vw,18px);text-shadow:0 2px 7px #121a26}#introSkip{flex:none;font-size:12px}#lorePeek{position:absolute;left:max(12px,env(safe-area-inset-left));top:32%;font-size:12px;background:#38485eea;z-index:2}#loreCard{position:absolute;left:max(12px,env(safe-area-inset-left));top:22%;width:min(260px,55vw);padding:12px;border:1px solid #e6d3a65c;background:#202b41f2;border-radius:12px;z-index:2;font-size:12px}#loreCard strong,#loreCard small{display:block}#loreCard small{color:#edc98a;margin-top:5px}#loreCard p{line-height:1.65;margin:7px 0}#introUi[hidden],#loreCard[hidden],#lorePeek[hidden]{display:none}@media(max-height:450px){#loreCard{top:18%;width:min(250px,45vw);padding:8px}#loreCard p{font-size:11px;line-height:1.45}}</style>')
 
  p.write_text(s,encoding='utf-8')
 report={'source_base':'fc79067358ab404c366dc7dfeafba110fb2f44ab','derived_game':new,'runtime_assets':lock,'pages':{p:hashlib.sha256((docs/p).read_bytes()).hexdigest() for p in ['index.html','sw.js','manifest.json']}}
