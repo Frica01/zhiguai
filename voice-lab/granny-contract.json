@@ -1,0 +1,26 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "license": "apache-2.0",
+  "prior": {
+    "run": 48080019854,
+    "artifact": 16175299178,
+    "zip_sha256": "d6d4c7577017503a3248561d8725c6a6edcb7dfb3bcc4d30e5024b4fe807d695"
+  },
+  "accepted": {
+    "earth-B.wav": "f935b78de0aac48b7937b354743b125f38c55a93460a9106697d6e81e34be8c1",
+    "watch-B.wav": "af1bd2e6dbbcfef26fec248732fc94f0e4c293b7d6578862c18f49d061147b36",
+    "priest-B.wav": "3261cf45fe49f65fd46945cf385d3944a1dffef708fbc248b5f212b7a481e269",
+    "guardian-B.wav": "e43e564e4274e855dfc4c13a96db09f5490a99d9a6d88ab22f7eeb400ee08ab3"
+  },
+  "rejected": {
+    "granny-A.mp3": "156012d773887298631e7d0e9ada476abcd7fbcfb7ee5dee654ebc0fff6bbfef",
+    "granny-B.wav": "ac7994c57419a3b28c3bf91cca499ffd5bfa3af0b8129574e5ad42aa2f7c32d3"
+  },
+  "line": "小家伙，帽子都歪啦！慢点跳，不着急。",
+  "styles": {
+    "D": "原创虚构中国乡村老年妇人，约七十多岁。说话像真实奶奶在院子里看见孩子，带自然年长的轻微沙哑与气息，亲切但不甜腻。先惊讶一瞬，随后温和叮嘱，普通话自然口语，声音中低音区，不故意压嗓，不拉长字尾，不念稿。",
+    "E": "原创虚构乡村老妇人，约六十多岁，精神好、朴实爽朗，略带西南乡音但字词清楚。像熟悉的长辈一边做家务一边随口提醒小孩；自然的语气转折和轻微笑意，语速轻快后放缓，不像年轻女声，不播音，不夸张表演。",
+    "F": "原创虚构年迈的女性长辈，约八十岁。朴素柔和、略带自然颤音，声量不大，有自然换气。第一句像看见孩子帽子歪了轻轻嗔怪，第二句带关怀、自然停顿，音色成熟有岁月感，不做慈祥旁白、不用气声耳语、不刻意扮老。"
+  }
+}
