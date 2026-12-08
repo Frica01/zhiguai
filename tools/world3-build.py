@@ -150,6 +150,15 @@ rep("if(mode!=='playing'||loreOpen()||npcOpen())return;elapsed+=dt;", "if(mode!=
 rep("npcStep(dt,r);", "npcStep(dt,r);homeStep(dt,r);")
 rep("inspect:()=>({display:", "inspect:()=>({room:roomInspect(),display:")
 
+
+# LIVING VI: scene-local guardians and optional permission, no main-route gate.
+rep("function setup(k){roomBeforeSetup();clearView();", (root/'living/guardians.js').read_text(encoding='utf-8')+"\nfunction setup(k){roomBeforeSetup();wardBeforeSetup();clearView();")
+rep("homeSetup(k);", "homeSetup(k);wardSetup(k);")
+rep("homeReset();setup(1);", "homeReset();wardReset();setup(1);")
+rep("if(roomAdvance(dt))return;", "if(wardAdvance(dt)||roomAdvance(dt))return;")
+rep("if(roomObserve())return;", "if(ward?.active||roomObserve())return;")
+rep("inspect:()=>({room:", "inspect:()=>({ward:wardInspect(),room:")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -161,7 +170,7 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living5-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living6-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')
@@ -186,6 +195,9 @@ for name in ['index.html','sw.js']:
 
   s=s.replace('</main></body>','<button id="roomReturn" hidden>返回村中</button><div id="roomHint" hidden>别有洞天 · 暖灯小屋</div></main></body>')
   s=s.replace('</style>', '#roomReturn{position:absolute;top:25%;right:14px;z-index:1;background:#4e7769;color:#fff1ce;font-size:13px;padding:9px 12px}#roomHint{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:13px;color:#ffe2a0;pointer-events:none;text-shadow:0 2px 4px #20242c}#roomReturn[hidden],#roomHint[hidden]{display:none}</style>')
+
+  s=s.replace('</main></body>','<div id="wardCaption" hidden><strong>神荼 · 郁垒</strong><span>吾等镇守此门，邪祟退散！</span></div></main></body>')
+  s=s.replace('</style>', '#wardCaption{position:absolute;left:50%;top:18%;transform:translateX(-50%);text-align:center;z-index:2;color:#ffdda0;text-shadow:0 2px 7px #332719,0 0 14px #af7938;pointer-events:none;width:80%}#wardCaption strong{display:block;font-size:21px;letter-spacing:.2em}#wardCaption span{display:block;font-size:14px;margin-top:4px}#wardCaption[hidden]{display:none}</style>')
 
  p.write_text(s,encoding='utf-8')
 report={'source_base':'fc79067358ab404c366dc7dfeafba110fb2f44ab','derived_game':new,'runtime_assets':lock,'pages':{p:hashlib.sha256((docs/p).read_bytes()).hexdigest() for p in ['index.html','sw.js','manifest.json']}}

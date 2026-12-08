@@ -4,7 +4,7 @@ const npcProgress={talks:{},key:false,opened:false};
 const npcDefinitions={
  earth:{name:'土地爷',title:'荒山有客',lines:[
   ['土地爷','小家伙，莫怕。你看月亮，也在看你呢。'],
-  ['土地爷','到了村中，找提灯的打更人问问。他知道一把旧钥匙的故事。'],
+  ['土地爷','莫惊扰村中人家。老夫赠你一枚土地信物；也可去找提灯的打更人，他知道旧钥匙的故事。'],
   ['志怪小记 · 原创','这个守山小土地是本作虚构角色，钥匙故事亦属原创。']]},
  granny:{name:'太奶',title:'灯下有情',lines:[
   ['太奶','小家伙，帽子都歪啦！慢点跳，不着急。'],
@@ -90,6 +90,7 @@ function finishNpcTalk(){
  if(!npcDialogue)return;const id=npcDialogue.id;closeNpcDialogue();
  if(npcDefinitions[id]){
   npcProgress.talks[id]=(npcProgress.talks[id]||0)+1;
+  if(id==='earth')awardLand();
   if(id==='watch'&&!npcProgress.key&&!npcProgress.opened){npcProgress.key=true;updateNpcBadge();tell('获得旧铜钥匙 · 可选奇遇');}
  }
 }

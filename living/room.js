@@ -5,7 +5,7 @@ function homeAccess(id,context){const p=homePolicies.get(id);return !!p&&p.acces
 function homeSetResidentClosed(id,closed){const p=homePolicies.get(id);if(p)p.residentClosed=!!closed;}
 loreEntries.set('room-lamp',{title:'一盏油灯',kind:'器物文化 · 原创演绎',chapter:'第二章',body:'灯具是古人夜间照明的器物。大都会艺术博物馆藏有汉代青铜灯，见证古代制灯工艺。本作桌上的灯是原创造型，并非文物复刻。',source:'大都会艺术博物馆 · 汉代青铜灯',url:'https://www.metmuseum.org/art/collection/search/61050'});
 function homeExterior(p){
- const w=4.1,d=3.1,wood=mat('home teal','#557a6c'),clay=mat('walls','#b8a58e');
+ const w=4.1,d=3.1,wood=mat('home teal','#7aa590'),clay=mat('walls','#b8a58e');
  const wall=p.getChildMeshes().find(m=>m.name==='plaster walls');shadow.removeShadowCaster(wall);wall.dispose();
  box('home west wall',-w*.25,1.21,0,w*.5,1.9,d,clay,p);
  for(const s of [-1,1])box('home side wall',w*.25,1.21,s*(d+1.20)/4,w*.5,1.9,(d-1.20)/2,clay,p);
@@ -81,7 +81,7 @@ document.getElementById('roomReturn').onclick=()=>{if(mode==='playing'&&!loreOpe
 function homeStep(dt,r){
  if(chapter!==2||!home)return;
  home.angle+=(-.36-home.angle)*Math.min(1,dt*4);home.hinge.rotation.y=home.angle;
- if((!near||near.id==='lore:rooster')&&Math.hypot(r.position.x-home.anchor.x,r.position.z-home.anchor.z)<.78){near={id:'home:enter',label:'暖灯小屋'};const b=document.getElementById('interact');b.disabled=false;b.textContent='入 · 暖灯小屋';}
+ if((!near||near.id==='lore:rooster')&&Math.hypot(r.position.x-home.anchor.x,r.position.z-home.anchor.z)<.78){near={id:'home:enter',label:'暖灯小屋'};const b=document.getElementById('interact');b.disabled=false;b.textContent=wardAllowed()?'入 · 暖灯小屋':'访 · 门神';}
 }
 function roomAdvance(dt){
  if(opening>0){opening=Math.max(0,opening-dt);home.angle=-.36-1.02*(1-opening/.6);home.hinge.rotation.y=home.angle;if(opening<=0)roomEnter();return true;}
@@ -102,7 +102,7 @@ function roomAdvance(dt){
 function roomObserve(){
  if(opening>0)return true;
  if(near?.id==='home:enter'&&!outdoor){
-  if(!homeAccess('warm-home',{stage,tokens:npcProgress.opened?['jade']:[]})){tell('房门暂不便打开。');return true;}
+  if(!homeAccess('warm-home',{stage,tokens:wardTokens()})){if(!wardAllowed())wardStart();else tell('房门暂不便打开。');return true;}
   releaseMovement();opening=.6;return true;
  }
  if(!outdoor)return false;

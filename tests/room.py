@@ -17,6 +17,12 @@ with sync_playwright() as p:
    if abs(pz-z)>.085:run('s' if z>pz else 'w',round(abs(pz-z)/speed/.05))
    if state()['mode']!='playing':break
  for item in state()['items']:move(item['x'],item['z'])
+ for _ in range(5):
+  earth=state()['npc']['actors'][0];move(1.61,earth['position'][2]);advance(1)
+  if state()['near']=='npc:earth':break
+ check('land guardian reachable',state()['near']=='npc:earth');pg.locator('#interact').click()
+ for _ in range(3):pg.locator('#npcNext').click()
+ check('land permit granted',state()['ward']['permit'] and 'earth-guardian' in state()['lore'])
  move(.35,-8.2);check('first exit',state()['mode']=='evolve');pg.locator('#modalGo').click();check('village entered',state()['chapter']==2)
  move(-1.60,-4.78);advance(1);check('entrance within reach',state()['near']=='home:enter')
  before=state();pg.evaluate('qa.draw()');pg.screenshot(path=str(out/'home-exterior.png'));check('outdoor budget',before['meshes']<=700 and before['triangles']<=50000)
