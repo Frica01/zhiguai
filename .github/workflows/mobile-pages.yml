@@ -1,7 +1,7 @@
 name: MOBILE GENESIS · Verify and Pages
 on:
   push:
-    branches: [main, diagnostic/mobile-resize, world/03-mountain-spirit, world/03-comfort, world/04-taoist, living/01-awakening, living/02-lore, living/03-npcs, living/04-ecology, living/05-interior, living/06-guardians]
+    branches: [main, diagnostic/mobile-resize, world/03-mountain-spirit, world/03-comfort, world/04-taoist, living/01-awakening, living/02-lore, living/03-npcs, living/04-ecology, living/05-interior, living/06-guardians, mobile/07-immersion]
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,6 +44,7 @@ jobs:
           python tests/display.py
           python tests/room.py
           python tests/guardians.py
+          python tests/immersion.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

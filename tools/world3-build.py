@@ -159,6 +159,29 @@ rep("if(roomAdvance(dt))return;", "if(wardAdvance(dt)||roomAdvance(dt))return;")
 rep("if(roomObserve())return;", "if(ward?.active||roomObserve())return;")
 rep("inspect:()=>({room:", "inspect:()=>({ward:wardInspect(),room:")
 
+
+# MOBILE IMMERSION: touch floating stick and startup display choice; preserve fixed and keyboard input.
+rep("const pointerSets=[];", (root/'living/mobile-input.js').read_text(encoding='utf-8')+"\nconst pointerSets=[];")
+rep("function releaseMovement(){clearView();", "function releaseMovement(){clearFloating();clearView();")
+rep("if(changed){releaseMovement();applyQuality();}", "if(changed){releaseMovement();applyQuality();}startupSync();")
+rep("if(!cam||chapter===0||mode!=='playing'||viewTouches.size>=2", "if(floatStart(e))return;if(!cam||chapter===0||mode!=='playing'||viewTouches.size>=2")
+rep("const prev=viewTouches.get(e.pointerId);", "if(floatMove(e))return;const prev=viewTouches.get(e.pointerId);")
+rep("e=>viewTouches.delete(e.pointerId)", "e=>{if(!floatEnd(e))viewTouches.delete(e.pointerId)}")
+# Use same analog direction/power in exterior and room. The existing normalized keyboard behavior stays exact.
+old="dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dz=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0)"
+assert g.count(old)==2
+g=g.replace(old,"[dx,dz,power]=moveAxes()")
+rep("v.x*speed*dt","v.x*speed*dt*power")
+rep("v.z*speed*dt","v.z*speed*dt*power")
+rep("v.x*2.8*dt","v.x*2.8*dt*power")
+rep("v.z*2.8*dt","v.z*2.8*dt*power")
+rep("cam.radius*oldGap/gap,9,18","cam.radius*oldGap/gap,5,18")
+rep("cam.radius*Math.exp(e.deltaY*.001),9,18","cam.radius*Math.exp(e.deltaY*.001),5,18")
+rep("cam.lowerRadiusLimit=k===0?3.6:10","cam.lowerRadiusLimit=k===0?3.6:5") if g.count("cam.lowerRadiusLimit=k===0?3.6:10")==1 else None
+rep("cam.radius=12.5;if(!software)cam.detachControl();","cam.radius=12.5;cam.lowerRadiusLimit=5;if(!software)cam.detachControl();")
+rep("engine.runRenderLoop(update);if(new URLSearchParams","initMobileInput();engine.runRenderLoop(update);if(new URLSearchParams")
+rep("inspect:()=>({ward:","inspect:()=>({input:floatInspect(),ward:")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -170,7 +193,7 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living6-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living6-mobile-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')
@@ -198,6 +221,10 @@ for name in ['index.html','sw.js']:
 
   s=s.replace('</main></body>','<div id="wardCaption" hidden><strong>神荼 · 郁垒</strong><span>吾等镇守此门，邪祟退散！</span></div></main></body>')
   s=s.replace('</style>', '#wardCaption{position:absolute;left:50%;top:18%;transform:translateX(-50%);text-align:center;z-index:2;color:#ffdda0;text-shadow:0 2px 7px #332719,0 0 14px #af7938;pointer-events:none;width:80%}#wardCaption strong{display:block;font-size:21px;letter-spacing:.2em}#wardCaption span{display:block;font-size:14px;margin-top:4px}#wardCaption[hidden]{display:none}</style>')
+
+  s=s.replace('<button id="pause">暂停</button>','<button id="joyMode" aria-label="切换跟手或固定移动轮盘">跟手</button> <button id="pause">暂停</button>')
+  s=s.replace('</main></body>','<div id="floatPad" hidden aria-hidden="true"><i id="floatKnob"></i></div><section id="startupDisplay" hidden role="dialog" aria-label="选择游戏显示方式"><div class="startup-panel"><div class="startup-icon">↻</div><h2>横屏历险更舒适</h2><p>请选择沉浸体验，或继续竖屏。</p><div><button id="startImmersive">开启沉浸体验</button><button id="startManual">手动横屏</button></div><button id="startPortrait">继续竖屏</button></div></section></main></body>')
+  s=s.replace('</style>', '#gameStage[data-joystick="floating"] .pad{opacity:0;pointer-events:none}#gameStage[data-joystick="floating"] .pad button{pointer-events:none}#floatPad{position:absolute;width:112px;height:112px;border-radius:50%;border:2px solid #f9db9e8a;background:#16253d67;transform:translate(-50%,-50%);pointer-events:none;z-index:2;box-shadow:0 4px 20px #101a3066}#floatKnob{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;background:#f1ce88d9;border:2px solid #fff0c7a0;transform:translate(-50%,-50%)}#floatPad[hidden],#startupDisplay[hidden]{display:none}#startupDisplay{position:absolute;inset:0;z-index:12;background:linear-gradient(145deg,#263c52,#3e354a 64%,#66533f);display:grid;place-items:center;padding:20px;text-align:center}.startup-panel{width:min(100%,400px);border-radius:24px;background:#f5eddf;color:#354759;padding:30px 16px;box-shadow:0 12px 40px #151c364d}.startup-icon{font-size:42px}.startup-panel h2{font-size:24px;letter-spacing:.06em;margin:10px 0 18px}.startup-panel p{font-size:14px;margin:0 0 17px}.startup-panel button{background:#fffaf0;color:#354759;border:1px solid #bdb3a644;font-weight:700;padding:11px 14px;margin:4px;border-radius:16px;box-shadow:0 3px 10px #343d4720}#startImmersive{background:#e9c37c;color:#342934}#joyMode{font-size:11px;padding:7px 6px}</style>')
 
  p.write_text(s,encoding='utf-8')
 report={'source_base':'fc79067358ab404c366dc7dfeafba110fb2f44ab','derived_game':new,'runtime_assets':lock,'pages':{p:hashlib.sha256((docs/p).read_bytes()).hexdigest() for p in ['index.html','sw.js','manifest.json']}}
