@@ -33,6 +33,25 @@ b=g.index("}}else if(notice<=0)",a)
 g=g[:a]+""" }else if(chapter===2){overlay('夜半敲门 · 第一程完','你带着月华与灯火线索走出了古村。下一站，幽深竹海。','踏入竹海','forest');}else{overlay('山野有灵 · 此间有情','山灵消失在竹影里。你已成为绿僵。\\\\n本次收集 '+total+' 件灵物 · 见闻 '+memories.size+'/6 · 受惊 '+hits+' 次','再走一遍','restart');""".replace('\\\\n','\\n')+g[b:]
 rep("tell('门尚未打开，回头寻找剩下的灵物。');","tell(chapter===3?'石门仍旧沉默，回头寻找山灵。':'门尚未打开，回头寻找剩下的灵物。');")
 rep("inspect:()=>({version:","inspect:()=>({forest:forestInspect(),version:")
+
+# Comfort edition: replace only presentation/controls; keep the WORLD III world and state machine.
+a=g.index('function heroModel(')
+b=g.index('function rooster(',a)
+g=g[:a]+(root/'world3/hero-q.js').read_text(encoding='utf-8')+g[b:]
+a=g.index(' let drag=null; if(false)')
+b=g.index(' function drawSoftware()',a) if ' function drawSoftware()' in g[a:] else g.index('function drawSoftware()',a)
+g=g[:a]+(root/'world3/view-controls.js').read_text(encoding='utf-8')+'\n'+g[b:]
+rep("let v=V(dx,0,-dz).normalize()", "let v=V(dx*Math.sin(cam.alpha)-dz*Math.cos(cam.alpha),0,-dx*Math.cos(cam.alpha)-dz*Math.sin(cam.alpha)).normalize()")
+rep("function releaseMovement(){keys={};", "function releaseMovement(){clearView();keys={};")
+rep("function setup(k){forest=null;", "function setup(k){clearView();forest=null;")
+rep("function overlay(title,body,button,action){mode=", "function overlay(title,body,button,action){clearView();mode=")
+rep("camera", "camera") if False else None
+rep("inspect:()=>({forest:", "inspect:()=>({camera:{alpha:cam.alpha,beta:cam.beta,radius:cam.radius,pointers:viewTouches.size},heroStyle:'rounded-q',forest:")
+# Keep a visible fullscreen affordance on the title/pause panel as well as the HUD.
+rep("full.onclick=async()=>{", "const modalFull=document.getElementById('modalFull');full.onclick=async()=>{")
+rep("document.addEventListener('fullscreenchange',()=>{syncViewport();releaseMovement();full.textContent=", "modalFull.onclick=()=>full.click();document.getElementById('rotateHint').onclick=()=>full.click();document.addEventListener('fullscreenchange',()=>{syncViewport();releaseMovement();displayNote.textContent='';full.textContent=")
+rep("?'退出全屏':'全屏';if(!document.fullscreenElement)", "?'退出全屏':'全屏';modalFull.textContent=document.fullscreenElement?'退出全屏':'横屏全屏';if(!document.fullscreenElement)")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -44,7 +63,13 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-world3-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-world3-comfort-v1')
+ if name=='index.html':
+  s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
+  s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')
+  s=s.replace('<button id="modalGo"></button>','<button id="modalGo"></button><button id="modalFull" type="button">横屏全屏</button>')
+  s=s.replace('</style>', '#rotateHint{pointer-events:auto;cursor:pointer;white-space:normal;max-width:85%}#viewReset{padding:9px 7px}.mission button{margin-left:2px}#modalFull{margin-left:7px;background:#43566b;color:#fff3d4;padding:9px 13px}.top{padding-right:max(12px,env(safe-area-inset-right));padding-left:max(12px,env(safe-area-inset-left))}@media(max-height:450px){.mission button{padding:7px 7px}.mission{min-width:145px}}@media(orientation:portrait){.mission button{padding:7px 5px}}canvas:active{cursor:grabbing}</style>')
+
  p.write_text(s,encoding='utf-8')
 report={'source_base':'fc79067358ab404c366dc7dfeafba110fb2f44ab','derived_game':new,'runtime_assets':lock,'pages':{p:hashlib.sha256((docs/p).read_bytes()).hexdigest() for p in ['index.html','sw.js','manifest.json']}}
 (root/'evidence'/'world3-build.json').write_text(json.dumps(report,indent=2))
