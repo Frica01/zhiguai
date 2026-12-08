@@ -36,7 +36,7 @@ with sync_playwright() as p:
  pg.wait_for_function("qa.inspect().sound.context==='suspended'");old=state()['sound'];check('background suspends actual context',old['voices']==2)
  pg.evaluate("()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));}")
  pg.wait_for_function("qa.inspect().sound.context==='running'");advance();check('foreground resumes same loops',state()['sound']['starts']==old['starts'] and state()['sound']['voices']==2)
- check('foreground retains original pause',state()['mode']=='resume');pg.locator('#modalGo').tap();advance();check('explicit resume restores play',state()['mode']=='playing' and state()['sound']['starts']==old['starts'])
+ check('foreground retains original pause',state()['mode']=='paused');pg.locator('#modalGo').tap();advance();check('explicit resume restores play',state()['mode']=='playing' and state()['sound']['starts']==old['starts'])
  for item in state()['items']:move(item['x'],item['z'])
  move(.35,-8.2);print('first exit state',json.dumps({k:state()[k] for k in ['mode','player','collected','needed','gateReady']}));check('first exit',state()['mode']=='evolve');pg.locator('#modalGo').tap();scene(2)
  move(-1.60,-4.78);advance();check('guarded entrance',state()['near']=='home:enter' and not state()['ward']['allowed'])
