@@ -81,7 +81,7 @@ document.getElementById('roomReturn').onclick=()=>{if(mode==='playing'&&!loreOpe
 function homeStep(dt,r){
  if(chapter!==2||!home)return;
  home.angle+=(-.36-home.angle)*Math.min(1,dt*4);home.hinge.rotation.y=home.angle;
- if(!near&&Math.hypot(r.position.x-home.anchor.x,r.position.z-home.anchor.z)<.78){near={id:'home:enter',label:'暖灯小屋'};const b=document.getElementById('interact');b.disabled=false;b.textContent='入 · 暖灯小屋';}
+ if((!near||near.id==='lore:rooster')&&Math.hypot(r.position.x-home.anchor.x,r.position.z-home.anchor.z)<.78){near={id:'home:enter',label:'暖灯小屋'};const b=document.getElementById('interact');b.disabled=false;b.textContent='入 · 暖灯小屋';}
 }
 function roomAdvance(dt){
  if(opening>0){opening=Math.max(0,opening-dt);home.angle=-.36-1.02*(1-opening/.6);home.hinge.rotation.y=home.angle;if(opening<=0)roomEnter();return true;}
