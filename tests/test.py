@@ -15,7 +15,7 @@ with sync_playwright() as p:
   page.evaluate('([k,n])=>{qa.keys(k,true);for(let i=0;i<n;i++)qa.step(.05);qa.keys(k,false)}',[k,n])
  def move(x,z):
   for i in range(4):
-   px,_,pz=state()['player']; speed=3.35 if state()['stage'] else 2.8
+   px,_,pz=state()['player']; speed=3.9 if state()['stage']==2 else 3.35 if state()['stage'] else 2.8
    if abs(px-x)>.12:run('d' if x>px else 'a',round(abs(px-x)/speed/.05))
    px,_,pz=state()['player'];
    if abs(pz-z)>.12:run('w' if z<pz else 's',round(abs(pz-z)/speed/.05))
@@ -34,7 +34,22 @@ with sync_playwright() as p:
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'04-village.png'))
  page.locator('#pause').click();before=state()['player'];run('w',20);check('pause freezes movement',state()['player']==before);page.locator('#modalGo').click();check('resume',state()['mode']=='playing')
  for item in state()['items']:move(item['x'],item['z'])
- check('village collect',state()['collected']==2 and state()['total']==5);move(.35,-8.2);check('ending',state()['mode']=='complete');page.evaluate('qa.draw()');page.screenshot(path=str(root/'05-ending.png'));final=state();page.locator('#modalGo').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'])
+ check('village collect',state()['collected']==2 and state()['total']==5);move(.35,-8.2);check('second chapter exit',state()['mode']=='evolve' and state()['chapter']==2 and state()['total']==5);page.evaluate('qa.draw()');page.screenshot(path=str(root/'05-village-exit.png'))
+ page.locator('#modalGo').click();check('forest start preserves white form',state()['chapter']==3 and state()['stage']==1 and state()['total']==5 and state()['collected']==0 and len(state()['memories'])==3)
+ check('no essence grind',state()['items']==[]);check('forest mesh budget',state()['meshes']<=700 and state()['triangles']<=50000)
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'12-forest-entry.png'))
+ move(.35,-8.2);check('forest gate locked before encounter',state()['mode']=='playing' and not state()['gateReady'])
+ for i,(x,z) in enumerate([(0.65,3.5),(-0.65,-0.8),(0.55,-5.7)]):
+  move(x,z);page.evaluate('for(let i=0;i<120;i++)qa.step(.05)')
+  q=state();check('spirit trust '+str(i),q['forest']['index']==i and q['forest']['state']=='trust' and q['near']=='mountain-spirit-'+str(i))
+  if i==1:check('bridge surface contact',abs(q['player'][1]-q['forest']['bridgeHeight'])<.00001 and q['player'][1]>.20)
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/f'1{3+i}-forest-encounter.png'))
+  page.locator('#interact').click();check('one encounter only '+str(i),state()['collected']==i+1 and len(state()['forest']['journey'])==i+1)
+  page.evaluate("document.getElementById('interact').click()");check('encounter idempotent '+str(i),state()['collected']==i+1)
+  if i<2:check('no premature evolution '+str(i),state()['stage']==1 and not state()['gateReady'])
+ check('green evolution',state()['stage']==2 and state()['gateReady'] and state()['forest']['state']=='departed' and len(state()['memories'])==6 and state()['total']==5)
+ page.evaluate('qa.jump();for(let i=0;i<7;i++)qa.step(.05)');check('green jump increased',state()['height']>1.10);page.evaluate('qa.draw()');page.screenshot(path=str(root/'16-green-evolution.png'));page.evaluate('for(let i=0;i<15;i++)qa.step(.05)')
+ move(.35,-8.2);check('ending',state()['mode']=='complete' and state()['chapter']==3 and state()['stage']==2);page.evaluate('qa.draw()');page.screenshot(path=str(root/'17-world3-ending.png'));final=state();page.locator('#modalGo').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None)
  check('no page errors',not errors)
  for w,h in [(667,375),(844,390)]:
   page.set_viewport_size({'width':w,'height':h}); page.evaluate('qa.draw()'); page.screenshot(path=str(root/f'06-mobile-{w}.png'));boxes=[page.locator(x).bounding_box() for x in ['.pad','.actions','.mission','.top > div:first-child']];check(f'{w} controls inside viewport',all(b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w+1 and b['y']+b['height']<=h+1 for b in boxes));check(f'{w} controls not overlapping',boxes[0]['x']+boxes[0]['width']<boxes[1]['x'] and boxes[3]['x']+boxes[3]['width']<boxes[2]['x'])
