@@ -14,4 +14,7 @@ def load_game(page):
   for path in paths: page.add_script_tag(content=(DOCS/path).read_text())
  else:
   page.goto(os.environ.get('ZHIGUAI_TEST_URL','http://127.0.0.1:8765/zhiguai/')+'?qa=1',wait_until='load');
- page.wait_for_function('window.qa'); print('backend:',page.evaluate('qa.inspect().backend'),'mode:',MODE)
+ page.wait_for_function('window.qa');
+ # The established suite still tests the optional full prompt path. The soft run uses untouched defaults.
+ if os.environ.get('ZHIGUAI_CHAPTER_PROMPTS','full')=='full': page.evaluate('qa.setChapterPrompts(true)')
+ print('backend:',page.evaluate('qa.inspect().backend'),'mode:',MODE)

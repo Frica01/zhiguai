@@ -30,7 +30,7 @@ function skyScene(){
  const trace=group('cloud ability surface trace',0,.04,0);const ring=cyl('ability luminous ground seal',0,0,0,.86,.86,.025,jade,trace,20);shadow.removeShadowCaster(ring);
  const wisps=[];for(let i=0;i<5;i++){const q=sph('ability orbit mote',0,0,0,.14,.14,.14,jade,trace,5);shadow.removeShadowCaster(q);wisps.push(q);}
  trace.setEnabled(false);hero=heroModel(.3,6.1,3);
- skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,blocked:0,recoveries:0,launches:0,burrows:0,trace,wisps,pearl,history:[]};
+ skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,finished:false,blocked:0,recoveries:0,launches:0,burrows:0,trace,wisps,pearl,history:[]};
 }
 function skyInside(z,range){return z>range[0]&&z<range[1];}
 function skyCross(a,b,range){return Math.max(a,b)>range[0]&&Math.min(a,b)<range[1];}
@@ -53,9 +53,9 @@ function skyFinishAbility(s,r){
 }
 function skyHud(){
  const s=skyTrial;if(!s)return;
- document.getElementById('objective').textContent=s.awakened?'飞僵觉醒 · 穿过云门':!s.gap?'御风越过断崖':!s.earth?'遁地穿过岩壁':'靠近月心石 · 觉醒飞僵';
+ document.getElementById('objective').textContent=s.finished?'云崖试炼 · 已完成':s.awakened?'飞僵觉醒 · 穿过云门':!s.gap?'御风越过断崖':!s.earth?'遁地穿过岩壁':'靠近月心石 · 觉醒飞僵';
  document.getElementById('rank').textContent=stage===4?'飞僵':'毛僵';document.getElementById('count').textContent=collected+' / 3';document.getElementById('progress').style.width=collected/3*100+'%';
- document.getElementById('hint').textContent=s.ability==='air'?'御风 '+s.timer.toFixed(1)+' 秒 · 方向控制':s.ability==='earth'?'遁地 '+s.timer.toFixed(1)+' 秒 · 向前穿行':!s.gap?'靠近断崖，点击「飞」，向前移动。':(!s.earth||near?.id==='sky:earth')?'靠近岩壁，点击「遁」，向前移动。':s.awakened?'云门已开，继续向前。':'月心石在岩壁之后。';
+ document.getElementById('hint').textContent=s.ability==='air'?'御风 '+s.timer.toFixed(1)+' 秒 · 方向控制':s.ability==='earth'?'遁地 '+s.timer.toFixed(1)+' 秒 · 向前穿行':!s.gap?'靠近断崖，点击「飞」，向前移动。':(!s.earth||near?.id==='sky:earth')?'靠近岩壁，点击「遁」，向前移动。':s.finished?'自由探索 · 菜单中可重开。':s.awakened?'云门已开，继续向前。':'月心石在岩壁之后。';
  document.getElementById('jump').textContent=s.ability==='earth'?'遁':'飞';
 }
 function skyStep(dt){
@@ -84,7 +84,7 @@ function skyStep(dt){
  btn.disabled=!near;if(!near)btn.textContent='观';
  const targetZ=clampView(r.position.z-2,-5.5,5);cam.target.z+=(targetZ-cam.target.z)*Math.min(1,dt*5);cam.target.x+=(r.position.x*.22-cam.target.x)*Math.min(1,dt*5);cam.target.y+=(1.05+Math.max(0,r.position.y)*.32-cam.target.y)*Math.min(1,dt*4);
  skyHud();
- if(s.awakened&&s.ability==='ground'&&r.position.z<-7.95&&Math.abs(r.position.x-.35)<1.12)overlay('飞天遁地 · 云门初开','毛僵学会了御风与遁地，踏云而行，成为飞僵。\n本次收集 '+total+' 件灵物 · 一路见闻 '+memories.size+' 篇','再走一遍','restart');
+ if(!s.finished&&s.awakened&&s.ability==='ground'&&r.position.z<-7.95&&Math.abs(r.position.x-.35)<1.12){s.finished=true;skyHud();chapterNotice('飞天遁地 · 云门初开','毛僵学会了御风与遁地，踏云而行，成为飞僵。\n本次收集 '+total+' 件灵物 · 一路见闻 '+memories.size+' 篇','再走一遍','restart');}
  if(notice>0){notice-=dt;if(notice<=0)document.getElementById('toast').textContent='';}
 }
-function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled()}:null;}
+function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,finished:s.finished,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled()}:null;}

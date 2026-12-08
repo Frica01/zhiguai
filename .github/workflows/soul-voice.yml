@@ -1,0 +1,38 @@
+name: SOUL & VOICE · chapter prompts
+on:
+  push:
+    branches: [experience/05-soul-voice]
+permissions:
+  contents: read
+jobs:
+  chapter-prompts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ZHIGUAI_TEST_MODE: http
+      ZHIGUAI_USE_BUNDLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python tools/build.py
+          python tools/world3-build.py
+          node --check docs/assets/game.*.js
+          node tests/cache-test.cjs
+          node tests/quality-test.cjs
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - run: |
+          mkdir -p evidence
+          python tests/serve.py > /tmp/zhiguai-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/zhiguai/ >/dev/null && break; sleep 1; done
+          python tests/test.py
+          ZHIGUAI_CHAPTER_PROMPTS=soft python tests/test.py
+          python tests/experience.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soul-voice-evidence
+          path: evidence/

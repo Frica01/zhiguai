@@ -1,8 +1,10 @@
 from harness import load_game, browser_args, launch_browser
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import json,math
-root=Path(__file__).resolve().parent.parent/'evidence'
+import json,math,os
+soft=os.environ.get('ZHIGUAI_CHAPTER_PROMPTS')=='soft'
+root=Path(__file__).resolve().parent.parent/'evidence'/('soft-chapters' if soft else '')
+root.mkdir(parents=True,exist_ok=True)
 results=[]
 def check(name,x):
  results.append({'test':name,'pass':bool(x)});assert x,name
@@ -12,15 +14,16 @@ with sync_playwright() as p:
  load_game(page);page.wait_for_function('window.qa');page.evaluate('qa.stop()'); page.evaluate('qa.draw()'); page.screenshot(path=str(root/'01-title.png'))
  state=lambda:page.evaluate('qa.inspect()')
  def run(k,n):
-  page.evaluate('([k,n])=>{qa.keys(k,true);for(let i=0;i<n;i++)qa.step(.05);qa.keys(k,false)}',[k,n])
+  page.evaluate('([k,n])=>{const ch=qa.inspect().chapter;qa.keys(k,true);for(let i=0;i<n;i++){qa.step(.05);if(qa.inspect().chapter!==ch)break;}qa.keys(k,false)}',[k,n])
  def move(x,z):
+  ch=state()['chapter']
   for i in range(4):
    px,_,pz=state()['player']; speed=4.25 if state()['stage']>=3 else 3.9 if state()['stage']==2 else 3.35 if state()['stage'] else 2.8
    if abs(px-x)>.12:run('d' if x>px else 'a',round(abs(px-x)/speed/.05))
    px,_,pz=state()['player'];
    if abs(pz-z)>.12:run('w' if z<pz else 's',round(abs(pz-z)/speed/.05))
-   if state()['mode']!='playing':break
- check('title',state()['mode']=='title');page.locator('#modalGo').click();check('intro entered',state()['mode']=='intro');page.evaluate('for(let i=0;i<130;i++)qa.step(.05)');check('start',state()['chapter']==1 and state()['mode']=='playing')
+   if state()['mode']!='playing' or state()['chapter']!=ch:break
+ check('title',state()['mode']=='title');check('chapter preference',state()['ux']['chapterPrompts']==(not soft));page.locator('#modalGo').click();check('intro entered',state()['mode']=='intro');page.evaluate('for(let i=0;i<130;i++)qa.step(.05)');check('start',state()['chapter']==1 and state()['mode']=='playing')
  move(-1.42,5.7);page.evaluate('qa.step(.05)');check('coffin observation range',state()['near']=='coffin');page.locator('#interact').click();check('coffin memory recorded',state()['memories']==['coffin']);page.locator('#interact').click();check('memory idempotent',len(state()['memories'])==1)
  check('coffin lore',state()['lore']==['coffin-custom'])
  def optional_site(id):
@@ -55,8 +58,9 @@ with sync_playwright() as p:
   if not item['taken']:move(item['x'],item['z'])
  check('three essence',state()['collected']==3);check('graveyard npc budget',state()['meshes']<=700 and state()['triangles']<=50000);talk_npc('earth');page.evaluate('qa.draw()');page.screenshot(path=str(root/'02-graveyard.png'))
  page.evaluate('qa.jump(); for(let i=0;i<7;i++)qa.step(.05)'); check('jump airborne',state()['height']>.7);page.evaluate('for(let i=0;i<15;i++)qa.step(.05)')
- move(.35,-8.2);check('evolve modal',state()['mode']=='evolve' and state()['stage']==1);page.evaluate('qa.draw()');page.screenshot(path=str(root/'03-evolution.png'))
- page.locator('#modalGo').click();check('village start',state()['chapter']==2 and state()['stage']==1 and state()['total']==3 and state()['collected']==0)
+ move(.35,-8.2);check('first exit',state()['mode']==('playing' if soft else 'evolve') and state()['chapter']==(2 if soft else 1) and state()['stage']==1 and page.locator('#modal').is_hidden()==soft);page.evaluate('qa.draw()');page.screenshot(path=str(root/'03-evolution.png'))
+ if not soft:page.locator('#modalGo').click()
+ check('village start',state()['chapter']==2 and state()['stage']==1 and state()['total']==3 and state()['collected']==0)
  move(-1.42,5.5);page.evaluate('qa.step(.05)');check('well observation range',state()['near']=='well');page.locator('#interact').click();check('memory across chapters',len(state()['memories'])==2);move(1.42,.34);page.evaluate('qa.step(.05)');check('lamp range',state()['near']=='lamp');page.locator('#interact').click();check('all memories',len(state()['memories'])==3);check('village lore',{'well','lamp'}.issubset(state()['lore']))
 
  check('village npc budget',state()['meshes']<=700 and state()['triangles']<=50000)
@@ -72,8 +76,9 @@ with sync_playwright() as p:
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'04-village.png'))
  page.locator('#menuOpen').click();page.locator('#pause').click();before=state()['player'];run('w',20);check('pause freezes movement',state()['player']==before);page.locator('#modalGo').click();check('resume',state()['mode']=='playing')
  for item in state()['items']:move(item['x'],item['z'])
- check('village collect',state()['collected']==2 and state()['total']==5);move(.35,-8.2);check('second chapter exit',state()['mode']=='evolve' and state()['chapter']==2 and state()['total']==5);page.evaluate('qa.draw()');page.screenshot(path=str(root/'05-village-exit.png'))
- page.locator('#modalGo').click();check('forest start preserves white form',state()['chapter']==3 and state()['stage']==1 and state()['total']==5 and state()['collected']==0 and len(state()['memories'])==3)
+ check('village collect',state()['collected']==2 and state()['total']==5);move(.35,-8.2);check('second chapter exit',state()['mode']==('playing' if soft else 'evolve') and state()['chapter']==(3 if soft else 2) and state()['total']==5 and page.locator('#modal').is_hidden()==soft);page.evaluate('qa.draw()');page.screenshot(path=str(root/'05-village-exit.png'))
+ if not soft:page.locator('#modalGo').click()
+ check('forest start preserves white form',state()['chapter']==3 and state()['stage']==1 and state()['total']==5 and state()['collected']==0 and len(state()['memories'])==3)
  check('no essence grind',state()['items']==[]);check('forest mesh budget',state()['meshes']<=700 and state()['triangles']<=50000)
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'12-forest-entry.png'))
  move(.35,-8.2);check('forest gate locked before encounter',state()['mode']=='playing' and not state()['gateReady'])
@@ -87,8 +92,9 @@ with sync_playwright() as p:
   if i<2:check('no premature evolution '+str(i),state()['stage']==1 and not state()['gateReady'])
  optional_site('bamboo');check('forest lore',{'bamboo','mountain-spirit'}.issubset(state()['lore']));check('green evolution',state()['stage']==2 and state()['gateReady'] and state()['forest']['state']=='departed' and len(state()['memories'])==6 and state()['total']==5)
  page.evaluate('qa.jump();for(let i=0;i<7;i++)qa.step(.05)');check('green jump increased',state()['height']>1.10);page.evaluate('qa.draw()');page.screenshot(path=str(root/'16-green-evolution.png'));page.evaluate('for(let i=0;i<15;i++)qa.step(.05)')
- move(.35,-8.2);check('forest exit',state()['mode']=='evolve' and state()['chapter']==3 and state()['stage']==2);page.evaluate('qa.draw()');page.screenshot(path=str(root/'17-world3-ending.png'))
- page.locator('#modalGo').click();check('temple starts green',state()['chapter']==4 and state()['stage']==2 and state()['total']==5 and len(state()['memories'])==6)
+ move(.35,-8.2);check('forest exit',state()['mode']==('playing' if soft else 'evolve') and state()['chapter']==(4 if soft else 3) and state()['stage']==2 and page.locator('#modal').is_hidden()==soft);page.evaluate('qa.draw()');page.screenshot(path=str(root/'17-world3-ending.png'))
+ if not soft:page.locator('#modalGo').click()
+ check('temple starts green',state()['chapter']==4 and state()['stage']==2 and state()['total']==5 and len(state()['memories'])==6)
  check('temple no grind',state()['items']==[]);check('temple mesh budget',state()['meshes']<=700 and state()['triangles']<=50000)
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'18-temple-entry.png'))
  # Natural traversal with direct deterministic key steps, no coordinate injection.
@@ -119,10 +125,11 @@ with sync_playwright() as p:
  check('priest interaction',state()['near']=='priest');page.locator('#interact').click();check('all eight lore across chapters',len(state()['lore'])==9 and 'earth-guardian' in state()['lore']);page.locator('#menuOpen').click();page.locator('#lorePeek').click();check('all eight plus land selectable',page.locator('#loreList button:enabled').count()==9);page.locator('[data-lore="talisman"]').click();page.evaluate('qa.draw()');page.screenshot(path=str(root/'lore-complete.png'));page.locator('#loreClose').click();check('hair evolution',state()['stage']==3 and state()['temple']['encounter'] and state()['gateReady'] and len(state()['memories'])==7 and state()['total']==5)
  page.evaluate("document.getElementById('interact').click()");check('priest idempotent',len(state()['memories'])==7)
  advance(40);page.evaluate('qa.jump()');advance(14);check('hair jump increased',state()['height']>1.35);page.evaluate('qa.draw()');page.screenshot(path=str(root/'24-hair-evolution.png'));advance(40)
- move(.35,-8.2);check('fourth chapter ending',state()['mode']=='evolve' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'))
+ move(.35,-8.2);check('fourth chapter ending',state()['mode']==('playing' if soft else 'evolve') and state()['chapter']==(5 if soft else 4) and state()['stage']==3 and page.locator('#modal').is_hidden()==soft);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'))
  page.set_viewport_size({'width':844,'height':390})
  page.wait_for_function("qa.inspect().display.width===844 && qa.inspect().display.height===390")
- page.locator('#modalGo').click();check('cloud pass inherits hair form and original journey',state()['chapter']==5 and state()['stage']==3 and state()['total']==5 and len(state()['memories'])==7)
+ if not soft:page.locator('#modalGo').click()
+ check('cloud pass inherits hair form and original journey',state()['chapter']==5 and state()['stage']==3 and state()['total']==5 and len(state()['memories'])==7)
  cdp=page.context.new_cdp_session(page)
  def touch_forward(n):
   for kind,y in [('touchStart',270),('touchMove',224)]:
@@ -158,7 +165,11 @@ with sync_playwright() as p:
  page.locator('#interact').tap();page.wait_for_function("qa.inspect().sky.awakened",timeout=3000)
  check('flying form achieved',state()['stage']==4 and state()['sky']['awakened'] and state()['gateReady'] and state()['total']==5)
  advance();page.evaluate('qa.draw()');page.screenshot(path=str(root/'29-cloudpass-awakening.png'))
- move(.35,-8.2);check('fifth chapter ending',state()['mode']=='complete' and state()['chapter']==5 and state()['stage']==4);page.evaluate('qa.draw()');page.screenshot(path=str(root/'30-world5-ending.png'));final=state();page.locator('#modalGo').click();check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and state()['sky'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])
+ move(.35,-8.2);check('fifth chapter ending',state()['mode']==('playing' if soft else 'complete') and state()['chapter']==5 and state()['stage']==4 and state()['sky']['finished'] and page.locator('#modal').is_hidden()==soft);page.evaluate('qa.draw()');page.screenshot(path=str(root/'30-world5-ending.png'));final=state()
+ if soft:
+  run('s',8);check('continued free movement',state()['player'][2]>final['player'][2] and state()['sky']['finished']);move(.35,-8.2);check('no repeated modal',page.locator('#modal').is_hidden() and state()['sky']['finished']);page.locator('#menuOpen').click();page.locator('#advancedToggle').click();page.locator('#reset').click();page.locator('#resetConfirm').click()
+ else:page.locator('#modalGo').click()
+ check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and state()['sky'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])
  check('no page errors',not errors)
  for w,h in [(667,375),(844,390)]:
   page.set_viewport_size({'width':w,'height':h}); page.evaluate('qa.draw()'); page.screenshot(path=str(root/f'06-mobile-{w}.png'));boxes=[page.locator(x).bounding_box() for x in ['.pad','.actions','.mission','.top > div:first-child']];check(f'{w} controls inside viewport',all(b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w+1 and b['y']+b['height']<=h+1 for b in boxes));check(f'{w} controls not overlapping',boxes[0]['x']+boxes[0]['width']<boxes[1]['x'] and boxes[3]['x']+boxes[3]['width']<boxes[2]['x'])
