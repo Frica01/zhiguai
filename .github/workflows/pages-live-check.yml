@@ -1,0 +1,91 @@
+name: LIVING V · Live Pages acceptance
+on:
+  push:
+    branches: [verify/living-v-live]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ZHIGUAI_TEST_URL: https://frica01.github.io/zhiguai/
+      ZHIGUAI_TEST_MODE: http
+      ZHIGUAI_USE_BUNDLED: '1'
+      EXPECTED_SHA: 8c5828b523f8d6571623dfe0e90feddb788a0162
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8c5828b523f8d6571623dfe0e90feddb788a0162
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact checkout and reconstruct expected files
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          python tools/build.py
+          python tools/world3-build.py
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Require successful deployment of exact main
+        run: |
+          for i in $(seq 1 60); do
+            result="$(gh api repos/Frica01/zhiguai/actions/runs/48006121550)"
+            test "$(jq -r .head_sha <<< "$result")" = "$EXPECTED_SHA"
+            if [ "$(jq -r .status <<< "$result")" = completed ]; then
+              test "$(jq -r .conclusion <<< "$result")" = success
+              gh api repos/Frica01/zhiguai/actions/runs/48006121550/jobs > evidence/deployment-jobs.json
+              jq -e '.jobs | any(.name=="deploy" and .conclusion=="success")' evidence/deployment-jobs.json
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Verify HTTPS bytes of every published runtime file
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,time,urllib.request
+          from pathlib import Path
+          root=Path('docs')
+          url=os.environ['ZHIGUAI_TEST_URL']
+          lock=json.loads(Path('asset-lock.json').read_text())
+          files={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in ('index.html','sw.js','manifest.json',*lock)}
+          files['']=files['index.html']
+          report={}
+          for attempt in range(12):
+              report={}
+              for p,expected in files.items():
+                  try:
+                      req=urllib.request.Request(url+p+'?acceptance='+os.environ['EXPECTED_SHA'],headers={'Cache-Control':'no-cache'})
+                      with urllib.request.urlopen(req,timeout=15) as r:
+                          b=r.read()
+                          actual=hashlib.sha256(b).hexdigest()
+                          report[p or '/']={'status':r.status,'url':r.url,'bytes':len(b),'sha256':actual,'expected':expected,'pass':r.status==200 and actual==expected and r.url.startswith(url)}
+                  except Exception as e:
+                      report[p or '/']={'pass':False,'error':str(e)}
+              Path('evidence/live-http-hashes.json').write_text(json.dumps(report,indent=2))
+              if all(v['pass'] for v in report.values()): break
+              time.sleep(5)
+          print(json.dumps(report,indent=2))
+          assert all(v['pass'] for v in report.values())
+          PY
+      - name: Actual online WebGL, offline reload and complete four-chapter tests
+        run: |
+          python tests/http_offline.py
+          python tests/test.py
+          python tests/live.py
+          python tests/behavior.py
+          python tests/mobile.py
+          python tests/comfort.py
+          python tests/intro.py
+          python tests/ecology.py
+          python tests/display.py
+          python tests/room.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-pages-evidence
+          path: evidence/
