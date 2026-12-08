@@ -1,0 +1,23 @@
+{
+  "selected-voice-assets/earth-B-listen.wav": "bbf699b86cd46f24964454011c7c844d9fcb50125fbdd07628a278251bf75fb1",
+  "selected-voice-assets/blind-keys.json": "d4ac13d492201aee7d99d26c082889c125e07fb7f0e6fc3676fd65d53e1662e5",
+  "selected-voice-assets/earth-B.wav": "f935b78de0aac48b7937b354743b125f38c55a93460a9106697d6e81e34be8c1",
+  "selected-voice-assets/granny-F.wav": "8c6e0817481bb2f52aa4b172e41b16ef351d7f216cd4ebf8895226bf2c727ab7",
+  "selected-voice-assets/granny-F-listen.wav": "f697e21443553c078e7b03e759f163cde1501a97761cbf51dc7bf562c816cb65",
+  "selected-voice-assets/guardian-K-listen.wav": "5bda32216171f88d93157e11f0f8fd2b39b215ecf294b78648031b8ef1fa48c8",
+  "selected-voice-assets/guardian-K.wav": "d152ed8a4bc2cfb218605b348edc5353f494f4aeb1b8568ea483066140d096ce",
+  "selected-voice-assets/priest-J-listen.wav": "e2ed1c9a41c56b78e6d4de0595dc0984f66873ef4f2afdeb3735cc783358f358",
+  "selected-voice-assets/priest-J.wav": "cd28d1cba3d1817882ced83d05ed5a912d2cabca9ce935262b8c333e33e94e81",
+  "selected-voice-assets/selection.json": "4b07eee9c155632d236b287d37cda51dbca07978ede92382b478d85db6afc27a",
+  "selected-voice-assets/source.json": "e53fa0b6940b8b3a6af2c2440ccb12be4fb9401bca0f1a3e4f7c08ee84d47051",
+  "selected-voice-assets/voice-selected-runtime.json": "1cee8596470c6d40c0c26c9e12da89ec71c8e8541165f07c4d6d6c18f8a5819e",
+  "selected-voice-assets/watch-B-listen.wav": "5293925dd6bae59d652e6f8eac5879d88cc573ceb864bd23f27f35bb752c3ce2",
+  "selected-voice-assets/watch-B.wav": "af1bd2e6dbbcfef26fec248732fc94f0e4c293b7d6578862c18f49d061147b36",
+  "zhiguai/assets/babylon-9.38.1.d7d3bb93f01d.js": "d7d3bb93f01d3dbdfca8a0ec8bd3baf3a8f5979ae7585535c12efc28a489686c",
+  "zhiguai/assets/game.079204e47ba8.js": "079204e47ba8cb7ab1195c99e0521705a60b8d06b37cf35e61cc61a3f1460436",
+  "zhiguai/assets/boot.6645d9fdde3f.js": "6645d9fdde3f5aff4ae02f7cffa373dc855c75320515c7dc68542ae2f9f9c282",
+  "zhiguai/assets/rock.dc7460e71263.js": "dc7460e71263d5d7f4d71e280065551e2186294adf7f5185cf88b3b2a9351ca3",
+  "zhiguai/index.html": "1909a70950d8ab901c91cd638dfc09370faad8fbabf29a5bab6ff2d4f58d542f",
+  "zhiguai/manifest.json": "3f9e5e3fd516e61e0c57de5fe4cdfbe5aa6965146dc43b190ae8885222d2dc92",
+  "zhiguai/sw.js": "1bd15c51d8794d2147e586f5a119a140bf1a18c69535351c98ef3663f0cb3e4f"
+}

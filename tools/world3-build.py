@@ -225,6 +225,21 @@ import base64
 selected=json.loads((root/'living/voice-selected-runtime.json').read_text(encoding='utf-8'))
 selection=json.loads((root/'living/selected-voices.json').read_text(encoding='utf-8'))
 assert set(selected)=={'earth','granny','watch','priest','guardian'}
+# Persisted raw and audition recordings, selection and provenance are independently checked.
+voice_assets=root/'selected-voice-assets'
+assert json.loads((voice_assets/'selection.json').read_text(encoding='utf-8'))==selection
+voice_source=json.loads((voice_assets/'source.json').read_text(encoding='utf-8'))
+assert all(voice_source[k]==selection[k] for k in ['model','revision','license']) and len(voice_source['files'])==selection['model_files']
+voice_keys=json.loads((voice_assets/'blind-keys.json').read_text(encoding='utf-8'))
+for k,r in selection['roles'].items():
+ name=k+'-'+r['variant']
+ key=str(r['sample']) if k=='granny' else k+'-'+str(r['sample'])
+ assert voice_keys['granny' if k=='granny' else 'ensemble'][key]==r['variant']
+ for suffix,kind in [('.wav','raw'),('-listen.wav','listen')]:
+  b=(voice_assets/(name+suffix)).read_bytes()
+  assert hashlib.sha256(b).hexdigest()==r[kind],name+suffix
+  if kind=='listen':assert base64.b64decode(selected[k]['wav'],validate=True)==b
+
 original_narration={k:v for k,v in voicepack.items() if k.startswith('narration')}
 for k,v in selected.items():
  r=selection['roles'][k]
