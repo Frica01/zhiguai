@@ -7,7 +7,7 @@ function stagePoint(x,y){
  return displayRotation===90?{x:y-r.top,y:r.right-x}:{x:x-r.left,y:y-r.top};
 }
 function stageLayout(){
- const vv=window.visualViewport,usable=vv&&Math.abs(vv.scale-1)<.01;
+ const vv=window.visualViewport,usable=vv&&Math.abs(vv.scale-1)<.01&&Math.abs(vv.width-innerWidth)<2&&((vv.width>=vv.height)===(innerWidth>=innerHeight));
  const w=Math.max(1,Math.round(usable?vv.width:innerWidth)),h=Math.max(1,Math.round(usable?vv.height:innerHeight));
  const rotation=displayManual==='landscape'&&w<h?90:0,sw=rotation?h:w,sh=rotation?w:h;
  const changed=rotation!==displayRotation||sw!==displayW||sh!==displayH;
