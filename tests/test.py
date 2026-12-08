@@ -3,11 +3,15 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json,math,os
 soft=os.environ.get('ZHIGUAI_CHAPTER_PROMPTS')=='soft'
-root=Path(__file__).resolve().parent.parent/'evidence'/('soft-chapters' if soft else '')
+order=os.environ.get('ZHIGUAI_RESONANCE_ORDER','cloud')
+assert order in ('cloud','stone')
+root=Path(__file__).resolve().parent.parent/'evidence'/('soft-chapters-reverse' if soft and order=='stone' else 'soft-chapters' if soft else '')
 root.mkdir(parents=True,exist_ok=True)
 results=[]
 def check(name,x):
- results.append({'test':name,'pass':bool(x)});assert x,name
+ results.append({'test':name,'pass':bool(x)})
+ (root/'test-progress.json').write_text(json.dumps({'checks':results,'order':order},ensure_ascii=False,indent=2))
+ assert x,name
 with sync_playwright() as p:
  browser=launch_browser(p)
  page=browser.new_page(viewport={'width':960,'height':540},has_touch=True); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -213,20 +217,46 @@ with sync_playwright() as p:
   page.locator('#interact').tap();advance();q=state()['sky']['resonance'];check('optional two independent signs',q['phase']=='seeking' and q['cloudVisible'] and q['stoneVisible'] and not q['order'])
   check('resonance original budget',state()['meshes']<=700 and state()['triangles']<=50000)
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'36-resonance-start.png'))
-  # Return across stone at the wrong lateral position: no automatic award.
-  move(.35,-3.7);advance();tap_earth();advance(12);touch_forward(10,True);advance(100)
-  check('wrong stone path does not award mark',not state()['sky']['resonance']['stone'] and state()['player'][2]>=-2.15)
+  # Independent complete journeys from fresh pages. Real reverse underground travel.
+  move(-.8 if order=='stone' else .35,-3.7);advance();tap_earth();advance(12)
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'40-resonance-earth-traverse.png'))
+  touch_forward(10,True);advance(100)
+  q=state()['sky']['resonance']
+  if order=='stone':
+   check('reverse stone earns only stone mark',q['stone'] and not q['cloud'] and q['order']==['stone'] and q['phase']=='seeking' and not q['stoneVisible'] and state()['player'][2]>=-2.15)
+   page.evaluate('qa.draw()');page.screenshot(path=str(root/'41-resonance-stone-first.png'))
+  else:
+   check('wrong stone path does not award mark',not q['stone'] and state()['player'][2]>=-2.15)
   move(.8,.75);page.locator('#jump').tap();advance(25)
   # Deliberate controlled approach using the real forward touch input.
   touch_forward(5,True);q=state();check('moving cloud crossing does not award',not q['sky']['resonance']['cloud'] and q['sky']['resonance']['hold']==0)
   advance(12);q=state();check('partial hover accumulates',0<q['sky']['resonance']['hold']<.9)
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'37-resonance-cloud.png'))
-  page.locator('#menuOpen').tap();advance(60);check('paused hover preserves progress',state()['sky']['resonance']['hold']==q['sky']['resonance']['hold'])
-  page.locator('#menuClose').tap();advance(30);q=state()['sky']['resonance'];check('cloud hover earns only cloud mark',q['cloud'] and not q['stone'] and q['order']==['cloud'] and not q['cloudVisible'])
+  # Compare the state at confirmed menu-open with the state after 60 game steps.
+  # A delayed or missing trusted tap must not be mistaken for pause advancement.
+  before_pause=state()
+  page.locator('#menuOpen').tap()
+  try:page.wait_for_function("qa.inspect().mode==='menu' && qa.inspect().ux.panel==='menu'",timeout=3000)
+  except Exception:
+   (root/'resonance-pause.json').write_text(json.dumps({'before':before_pause,'afterTap':state()},ensure_ascii=False,indent=2));raise
+  paused=state();check('resonance menu actually opened',paused['mode']=='menu' and paused['ux']['panel']=='menu' and 0<paused['sky']['resonance']['hold']<.9)
+  check('menu opening does not change partial hold',paused['sky']['resonance']['hold']==before_pause['sky']['resonance']['hold'])
+  advance(60);after_pause=state()
+  (root/'resonance-pause.json').write_text(json.dumps({'before':before_pause,'paused':paused,'after60Steps':after_pause},ensure_ascii=False,indent=2))
+  check('paused hover preserves progress',after_pause['mode']=='menu' and after_pause['sky']['resonance']['hold']==paused['sky']['resonance']['hold'] and after_pause['player']==paused['player'] and after_pause['sky']['cruiseAge']==paused['sky']['cruiseAge'])
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'42-resonance-paused.png'))
+  page.locator('#menuClose').tap();page.wait_for_function("qa.inspect().mode==='playing' && qa.inspect().ux.panel==='closed'",timeout=3000)
+  check('resonance resume preserves partial hold',state()['sky']['resonance']['hold']==paused['sky']['resonance']['hold'])
+  advance(30);q=state()['sky']['resonance']
+  if order=='stone':
+   check('cloud completes after stone independently',q['cloud'] and q['stone'] and q['order']==['stone','cloud'] and q['phase']=='return' and not q['cloudVisible'])
+  else:
+   check('cloud hover earns only cloud mark',q['cloud'] and not q['stone'] and q['order']==['cloud'] and not q['cloudVisible'])
   touch_forward(5);advance(20);page.locator('#jump').tap();advance(30)
   check('resonance safe landing',state()['sky']['ability']=='ground')
   move(-.8,-1.72);advance();tap_earth();advance(12);touch_forward(8);advance(100)
-  q=state()['sky']['resonance'];check('actual marked underground passage',q['stone'] and q['cloud'] and q['order']==['cloud','stone'] and q['phase']=='return' and not q['stoneVisible'])
+  q=state()['sky']['resonance'];check('actual marked underground passage',q['stone'] and q['cloud'] and q['order']==[order,'stone' if order=='cloud' else 'cloud'] and q['phase']=='return' and not q['stoneVisible'])
+  if order=='stone':check('repeat stone traverse does not award twice',q['order']==['stone','cloud'] and q['completions']==0)
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'38-resonance-return.png'))
   move(.8,-6.65);advance();check('return to real altar',state()['near']=='sky:resonance')
   page.locator('#interact').tap();advance();q=state();check('optional resonance complete once',q['sky']['resonance']['phase']=='complete' and q['sky']['resonance']['completions']==1)
