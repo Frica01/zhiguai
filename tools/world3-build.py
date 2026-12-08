@@ -221,8 +221,19 @@ rep("soundRender,soundProbe,soundCapture,inspect:()=>({sound:", "soundRender,sou
 voicepack=json.loads((root/'living/voice-pack.json').read_text(encoding='utf-8'))
 assert set(voicepack)=={'earth','granny','watch','guardian','narration1','narration2','narration3','narration4'}
 import base64
+# The accepted source pack stays unchanged in Git. Overlay exact human-audition WAV bytes.
+selected=json.loads((root/'living/voice-selected-runtime.json').read_text(encoding='utf-8'))
+selection=json.loads((root/'living/selected-voices.json').read_text(encoding='utf-8'))
+assert set(selected)=={'earth','granny','watch','priest','guardian'}
+original_narration={k:v for k,v in voicepack.items() if k.startswith('narration')}
+for k,v in selected.items():
+ r=selection['roles'][k]
+ assert v['sha256']==r['listen'] and v['original_sha256']==r['raw'] and v['text']==r['line'] and v['duration']==r['duration']
+ if k in voicepack:assert v['text']==voicepack[k]['text']
+voicepack.update(selected)
+assert all(voicepack[k]==v for k,v in original_narration.items())
 for v in voicepack.values():
- assert hashlib.sha256(base64.b64decode(v['mp3'],validate=True)).hexdigest()==v['sha256'] and v['peak']<.9
+ assert hashlib.sha256(base64.b64decode(v.get('wav',v.get('mp3')),validate=True)).hexdigest()==v['sha256'] and v['peak']<.9
 rep("const pointerSets=[];", "const voicePack="+json.dumps(voicepack,ensure_ascii=False,separators=(',',':'))+";\n"+(root/'living/speech.js').read_text(encoding='utf-8')+"\nconst pointerSets=[];")
 rep("initSound();fxInit();engine.runRenderLoop(update);", "initSound();fxInit();speechInit();engine.runRenderLoop(update);")
 rep("function step(dt){syncViewport();soundSync();fxSync();", "function step(dt){syncViewport();speechSync();soundSync();fxSync();")

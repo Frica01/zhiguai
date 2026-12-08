@@ -68,7 +68,7 @@ function templeScene(){
  gate(.35,-8.8);
  for(let j=0;j<7;j++){const o=cyl('distant temple ridge',-12+j*4,-.4,-13-rnd()*3,.15,5+rnd()*4,4+rnd()*5,mat('temple mountains','#515969'),null,5);shadow.removeShadowCaster(o);}
  moon();
- temple={walls:talismanSites.map((z,i)=>charmWall(z,i)),priest:priestModel(1.06,-5.55),state:'watch',clock:0,passed:0,blocked:0,near:false,encounter:false,history:[],lastHint:''};
+ temple={walls:talismanSites.map((z,i)=>charmWall(z,i)),priest:priestModel(1.06,-5.55),state:'watch',clock:0,passed:0,blocked:0,near:false,encounter:false,voiceGreeted:false,history:[],lastHint:''};
  hero=heroModel(.3,6.1,2);
 }
 function templeStep(dt,r,height,previousZ){
@@ -94,7 +94,7 @@ function templeStep(dt,r,height,previousZ){
   p.body.rotation.x=s.state==='startled'?-.24:Math.sin(s.clock*2)*.035;
   p.head.rotation.z=s.state==='startled'?.18:Math.sin(s.clock*2.1)*.045;
   for(const h of p.hands)h.rotation.x=s.state==='startled'?-.8:.16+Math.sin(s.clock*3)*.12;
-  if(dist<1.6){near={id:'priest',label:'道士',story:'道士：哎呀！原来你只是想过路呀？'};s.near=true;}else{s.near=false;}
+  if(dist<1.6){near={id:'priest',label:'道士',story:'道士：哎呀！原来你只是想过路呀？'};s.near=true;if(!s.voiceGreeted){s.voiceGreeted=true;speechRequest('priest','priest',voicePack.priest.text,p.root.position);}}else{s.near=false;}
  }else if(s.encounter){s.state='friend';p.body.rotation.x=Math.sin(s.clock*2)*.03;p.head.rotation.z=Math.sin(s.clock*2)*.06;for(const h of p.hands)h.rotation.x=.25+Math.sin(s.clock*3)*.10;}
  const b=document.getElementById('interact');b.disabled=!near;b.textContent=near?'观 · 道士':'观';
  const hint=s.encounter?'道士让开山门，继续向前。':s.passed===3?'靠近小道士，试着与他交流。':'金光危险 · 青光通行 · 也可跳过符阵';

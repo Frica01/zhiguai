@@ -1,0 +1,60 @@
+name: SOUL & VOICE INTEGRATION · independent candidate
+on:
+  push:
+    branches: [experience/09-voice-integration]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      ZHIGUAI_TEST_MODE: http
+      ZHIGUAI_USE_BUNDLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48102082422
+          name: ensemble-blind-audition
+          github-token: ${{ github.token }}
+          path: voice-inputs/ensemble
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48088309876
+          name: granny-anchor-blind-audition
+          github-token: ${{ github.token }}
+          path: voice-inputs/granny
+      - run: |
+          python tools/prepare-selected-voices.py
+          python tools/build.py
+          python tools/world3-build.py
+          node --check docs/assets/game.*.js
+          node tests/cache-test.cjs
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - run: |
+          python tests/serve.py > /tmp/zhiguai-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/zhiguai/ >/dev/null && break; sleep 1; done
+          python tests/speech.py
+          python tests/feel.py
+          ZHIGUAI_CHAPTER_PROMPTS=soft python tests/test.py
+      - run: |
+          mkdir -p preview
+          cp -r docs preview/zhiguai
+          cp -r selected-voice-assets preview/
+          cp living/voice-selected-runtime.json preview/selected-voice-assets/
+          printf '%s\n' '本地独立试玩：在本目录运行 python -m http.server 8765，然后访问 http://127.0.0.1:8765/zhiguai/ 。无公开部署；建议独立浏览器配置，避免与其他本地试玩共享设置。' > preview/README.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-integration-evidence
+          path: evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-integration-preview
+          path: preview/

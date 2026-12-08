@@ -2,7 +2,7 @@ from harness import load_game,launch_browser
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json,math
-out=Path(__file__).resolve().parent.parent/'evidence';out.mkdir(exist_ok=True);checks=[];metrics={};lines=json.loads((out.parent/'living'/'voice-lines.json').read_text())
+out=Path(__file__).resolve().parent.parent/'evidence';out.mkdir(exist_ok=True);checks=[];metrics={};lines=json.loads((out.parent/'living'/'voice-lines.json').read_text());selected=json.loads((out.parent/'living'/'selected-voices.json').read_text())['roles']
 def check(name,v):
  checks.append({'test':name,'pass':bool(v)});(out/'speech-results.json').write_text(json.dumps({'checks':checks,'metrics':metrics},ensure_ascii=False,indent=2));assert v,name
 with sync_playwright() as p:
@@ -20,6 +20,7 @@ with sync_playwright() as p:
  def hear(id):
   pg.wait_for_function("(id)=>qa.inspect().speech.id===id&&qa.inspect().speech.active",arg=id,timeout=5000)
   q=pg.evaluate('qa.speechProbe(650)');metrics[id]=q;check(id+' actual PCM',q['rms']>.003 and q['peak']<.8)
+  if id in selected:check(id+' exact accepted runtime source',state()['speech']['sourceSha']==selected[id]['listen'] and state()['speech']['activeNodes']==1)
  def npc(id,x):
   for _ in range(6):
    v=next(v for v in state()['npc']['actors'] if v['id']==id);move(x,v['position'][2]);advance()
@@ -54,6 +55,26 @@ with sync_playwright() as p:
  for i,(x,z) in enumerate([(0.65,3.5),(-0.65,-0.8),(0.55,-5.7)]):
   move(x,z);advance(120);check('forest encounter '+str(i),state()['near']=='mountain-spirit-'+str(i));pg.locator('#interact').tap()
  move(.35,-8.2);check('third exit',state()['mode']=='evolve');pg.locator('#modalGo').tap();advance();hear('narration4')
+ # Natural temple path: no injection or teleport. Pass all three seals during safe windows.
+ for i in range(3):
+  z=state()['temple']['walls'][i]['z'];move(.30,z+.32)
+  for _ in range(180):
+   if state()['temple']['walls'][i]['phase']=='safe':break
+   pg.evaluate('qa.step(.025)')
+  check('temple safe phase '+str(i),state()['temple']['walls'][i]['phase']=='safe')
+  pg.evaluate("qa.keys('w',true);for(let i=0;i<8;i++)qa.step(.025);qa.keys('w',false)")
+  check('temple seal passed '+str(i),state()['temple']['passed']==i+1)
+ move(.35,-5.55);advance()
+ check('priest greeting at real proximity',state()['near']=='priest' and state()['speech']['subtitle']==lines['priest'])
+ hear('priest')
+ advance(1)
+ mix=pg.evaluate('qa.soundCapture(450)');a=[x for w in mix['windows'] for x in w['master']]
+ metrics['priestMix']={'peak':max(map(abs,a)),'rms':math.sqrt(sum(x*x for x in a)/len(a)),'gate':mix['windows'][-1]['gate']}
+ check('priest actual mixed PCM unclipped and ducked',metrics['priestMix']['peak']<.95 and metrics['priestMix']['rms']>.003 and metrics['priestMix']['gate']<.4)
+ (out/'priest-voice-mix.json').write_text(json.dumps(mix))
+ pg.evaluate('qa.draw()');pg.screenshot(path=str(out/'speech-priest.png'))
+ advance(10);check('priest single start',state()['speech']['starts'].get('priest')==1 and state()['speech']['activeNodes']<=1)
+ pg.locator('#interact').tap();check('priest original evolution and gate',state()['stage']==3 and state()['temple']['encounter'] and state()['gateReady'])
  pg.locator('#menuOpen').tap();check('menu cancels voice',not state()['speech']['active']);pg.locator('#soundMode').tap();pg.locator('#advancedToggle').tap();pg.locator('#reset').tap();pg.locator('#resetConfirm').tap();advance();pg.wait_for_timeout(300)
  check('mute and restart prevent stale speech',not state()['speech']['active'] and not state()['speech']['starts']);pg.locator('#introSkip').tap()
  pg.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))");check('pagehide clears speech cache',state()['speech']['cached']==0 and not state()['speech']['active'])

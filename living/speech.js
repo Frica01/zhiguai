@@ -13,7 +13,7 @@ function speechCtx(ac){
 }
 async function speechDecode(ac,id){
  if(speechCache.has(id)){const b=speechCache.get(id);speechCache.delete(id);speechCache.set(id,b);return b;}
- const raw=Uint8Array.from(atob(voicePack[id].mp3),c=>c.charCodeAt(0));const b=await ac.decodeAudioData(raw.buffer);
+ const raw=Uint8Array.from(atob(voicePack[id].wav??voicePack[id].mp3),c=>c.charCodeAt(0));const b=await ac.decodeAudioData(raw.buffer);
  if(speechContext===ac){speechCache.set(id,b);while(speechCache.size>3)speechCache.delete(speechCache.keys().next().value);}
  return b;
 }
@@ -29,7 +29,7 @@ function speechRequest(id,kind,text,pos=null){
   if(speechJob!==v||speechEpoch!==epoch||ac!==wardAudio||ac.state!=='running'||document.hidden||!uxPrefs.voice||uxGain()===0||!['playing','intro'].includes(mode))return;
   if(kind==='npc'&&!npcOpen())return;
   if(v.timer){clearTimeout(v.timer);v.timer=null;}
-  const spatial=kind==='npc'?fxSpatial(pos):{gain:1,pan:0};
+  const spatial=(kind==='npc'||kind==='priest')?fxSpatial(pos):{gain:1,pan:0};
   const src=ac.createBufferSource(),gain=ac.createGain(),pan=ac.createStereoPanner?.();src.buffer=b;gain.gain.value=.48*Math.max(.65,spatial.gain);src.connect(gain);if(pan){pan.pan.value=spatial.pan;gain.connect(pan);pan.connect(speechBus);}else gain.connect(speechBus);
   Object.assign(v,{src,gain,pan});src.onended=()=>speechFinish(v);src.start();speechStarts[id]=(speechStarts[id]||0)+1;
  }).catch(()=>{speechErrors++;speechFinish(v);});
@@ -46,17 +46,18 @@ function speechSync(){
  if(key!==speechScene){speechCancel();speechScene=key;}
  if(document.hidden||!['intro','playing'].includes(mode)||uxGain()===0){if(speechJob)speechCancel();return;}
  if(speechJob?.kind==='npc'&&!npcOpen())speechCancel();
+ if(speechJob?.kind==='priest'&&loreOpen())speechCancel();
  if(key<=4&&!speechSeen.has(key)&&!npcOpen()&&!ward?.active&&soundUnlocked&&ac?.state==='running'){
   speechSeen.add(key);const id='narration'+key;speechRequest(id,'narration',voicePack[id].text);
  }
 }
-function speechDucking(){return speechJob?.kind==='narration'&&!!speechJob.src;}
+function speechDucking(){return !!speechJob?.src;}
 function speechReset(){speechCancel();speechSeen.clear();speechScene=null;speechStarts={};speechCanceled=0;speechErrors=0;}
 function speechInit(){
  window.addEventListener('pagehide',()=>{speechCancel();speechCache.clear();speechBus?.disconnect();speechBus=null;speechContext=null;});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)speechCancel();});
 }
-function speechInspect(){return {id:speechJob?.id??null,kind:speechJob?.kind??null,active:!!speechJob?.src,pan:speechJob?.pan?.pan.value??null,gain:speechJob?.gain?.gain.value??null,pending:!!speechJob&&!speechJob.src,starts:{...speechStarts},canceled:speechCanceled,errors:speechErrors,cached:speechCache.size,seen:[...speechSeen],subtitle:speechCaption().hidden?'':speechCaption().textContent};}
+function speechInspect(){return {sourceSha:speechJob?voicePack[speechJob.id]?.sha256??null:null,activeNodes:speechJob?.src?1:0,id:speechJob?.id??null,kind:speechJob?.kind??null,active:!!speechJob?.src,pan:speechJob?.pan?.pan.value??null,gain:speechJob?.gain?.gain.value??null,pending:!!speechJob&&!speechJob.src,starts:{...speechStarts},canceled:speechCanceled,errors:speechErrors,cached:speechCache.size,seen:[...speechSeen],subtitle:speechCaption().hidden?'':speechCaption().textContent};}
 async function speechProbe(ms=250){
  if(!speechBus||!speechContext)return {rms:0,peak:0};
  const bus=speechBus,a=speechContext.createAnalyser();a.fftSize=1024;bus.connect(a);let peak=0,sum=0,n=0;
