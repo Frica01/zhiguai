@@ -15,7 +15,7 @@ with sync_playwright() as p:
   page.evaluate('([k,n])=>{qa.keys(k,true);for(let i=0;i<n;i++)qa.step(.05);qa.keys(k,false)}',[k,n])
  def move(x,z):
   for i in range(4):
-   px,_,pz=state()['player']; speed=3.9 if state()['stage']==2 else 3.35 if state()['stage'] else 2.8
+   px,_,pz=state()['player']; speed=4.25 if state()['stage']==3 else 3.9 if state()['stage']==2 else 3.35 if state()['stage'] else 2.8
    if abs(px-x)>.12:run('d' if x>px else 'a',round(abs(px-x)/speed/.05))
    px,_,pz=state()['player'];
    if abs(pz-z)>.12:run('w' if z<pz else 's',round(abs(pz-z)/speed/.05))
@@ -49,7 +49,39 @@ with sync_playwright() as p:
   if i<2:check('no premature evolution '+str(i),state()['stage']==1 and not state()['gateReady'])
  check('green evolution',state()['stage']==2 and state()['gateReady'] and state()['forest']['state']=='departed' and len(state()['memories'])==6 and state()['total']==5)
  page.evaluate('qa.jump();for(let i=0;i<7;i++)qa.step(.05)');check('green jump increased',state()['height']>1.10);page.evaluate('qa.draw()');page.screenshot(path=str(root/'16-green-evolution.png'));page.evaluate('for(let i=0;i<15;i++)qa.step(.05)')
- move(.35,-8.2);check('ending',state()['mode']=='complete' and state()['chapter']==3 and state()['stage']==2);page.evaluate('qa.draw()');page.screenshot(path=str(root/'17-world3-ending.png'));final=state();page.locator('#modalGo').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None)
+ move(.35,-8.2);check('forest exit',state()['mode']=='evolve' and state()['chapter']==3 and state()['stage']==2);page.evaluate('qa.draw()');page.screenshot(path=str(root/'17-world3-ending.png'))
+ page.locator('#modalGo').click();check('temple starts green',state()['chapter']==4 and state()['stage']==2 and state()['total']==5 and len(state()['memories'])==6)
+ check('temple no grind',state()['items']==[]);check('temple mesh budget',state()['meshes']<=700 and state()['triangles']<=50000)
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'18-temple-entry.png'))
+ # Natural traversal with direct deterministic key steps, no coordinate injection.
+ def advance(n=1):page.evaluate('(n)=>{for(let i=0;i<n;i++)qa.step(.025)}',n)
+ def phase(i,name):
+  for _ in range(180):
+   if state()['temple']['walls'][i]['phase']==name:return
+   advance(1)
+  raise AssertionError('phase '+name)
+ def cross(i,jump=False):
+  z=state()['temple']['walls'][i]['z']
+  move(.30,z+.32)
+  if jump:
+   phase(i,'active');page.evaluate('qa.jump()');advance(12)
+  else:phase(i,'safe')
+  page.evaluate("qa.keys('w',true)");advance(8);page.evaluate("qa.keys('w',false)")
+  check('formation crossing '+str(i),state()['temple']['passed']==i+1)
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/f'2{i}-formation.png'))
+ # Intentional active collision must not advance.
+ move(.30,3.35);phase(0,'active');before=state()['temple']['blocked'];page.evaluate("qa.keys('w',true)");advance(8);page.evaluate("qa.keys('w',false)")
+ check('active seal blocks grounded hero',state()['temple']['passed']==0 and state()['temple']['blocked']>before and state()['player'][2]>=3.0)
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'19-active-block.png'))
+ cross(0);cross(1,True);cross(2)
+ check('safe and jumping routes',state()['temple']['history'][0]['phase']=='safe' and state()['temple']['history'][1]['phase']=='active' and state()['temple']['history'][1]['height']>=.9)
+ move(.35,-8.2);check('temple gate locked before dialogue',state()['mode']=='playing' and not state()['gateReady'])
+ move(.35,-5.55);page.evaluate('qa.jump()');advance(12);check('priest startled',state()['temple']['state']=='startled' and state()['temple']['startled'])
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'23-priest-startled.png'))
+ check('priest interaction',state()['near']=='priest');page.locator('#interact').click();check('hair evolution',state()['stage']==3 and state()['temple']['encounter'] and state()['gateReady'] and len(state()['memories'])==7 and state()['total']==5)
+ page.evaluate("document.getElementById('interact').click()");check('priest idempotent',len(state()['memories'])==7)
+ advance(40);page.evaluate('qa.jump()');advance(14);check('hair jump increased',state()['height']>1.35);page.evaluate('qa.draw()');page.screenshot(path=str(root/'24-hair-evolution.png'));advance(40)
+ move(.35,-8.2);check('ending',state()['mode']=='complete' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'));final=state();page.locator('#modalGo').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None)
  check('no page errors',not errors)
  for w,h in [(667,375),(844,390)]:
   page.set_viewport_size({'width':w,'height':h}); page.evaluate('qa.draw()'); page.screenshot(path=str(root/f'06-mobile-{w}.png'));boxes=[page.locator(x).bounding_box() for x in ['.pad','.actions','.mission','.top > div:first-child']];check(f'{w} controls inside viewport',all(b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w+1 and b['y']+b['height']<=h+1 for b in boxes));check(f'{w} controls not overlapping',boxes[0]['x']+boxes[0]['width']<boxes[1]['x'] and boxes[3]['x']+boxes[3]['width']<boxes[2]['x'])

@@ -51,6 +51,31 @@ rep("full.onclick=async()=>{", "const modalFull=document.getElementById('modalFu
 rep("document.addEventListener('fullscreenchange',()=>{syncViewport();releaseMovement();full.textContent=", "modalFull.onclick=()=>full.click();document.getElementById('rotateHint').onclick=()=>full.click();document.addEventListener('fullscreenchange',()=>{syncViewport();releaseMovement();displayNote.textContent='';full.textContent=")
 rep("?'退出全屏':'全屏';if(!document.fullscreenElement)", "?'退出全屏':'全屏';modalFull.textContent=document.fullscreenElement?'退出全屏':'横屏全屏';if(!document.fullscreenElement)")
 
+
+# WORLD IV is a separate art/behavior module added after the exact COMFORT derivation.
+rep('function setup(k){clearView();forest=null;', (root/'world4/temple.js').read_text(encoding='utf-8')+'\nfunction setup(k){clearView();forest=null;temple=null;')
+rep("else if(k===3){forestScene();}else", "else if(k===4){templeScene();}else if(k===3){forestScene();}else")
+rep("'第三章 · 山野有灵'][k]", "'第三章 · 山野有灵','第四章 · 茅山斗法'][k]")
+rep("'幽竹秘境 / 溪水青石桥 / 山灵奇遇'][k]", "'幽竹秘境 / 溪水青石桥 / 山灵奇遇','山间道观 / 三重符阵 / 道士奇遇'][k]")
+rep("const coords=k===3?[]:","const coords=k>=3?[]:")
+rep("function observe(){if(chapter===3)", "function observe(){if(chapter===4){templeObserve();return;}if(chapter===3)")
+rep("function hud(){if(chapter===3)", "function hud(){if(chapter===4){document.getElementById('objective').textContent=gateReady?'毛僵觉醒 · 穿过山门':'观符光 · 过三阵 · 遇道士';document.getElementById('count').textContent=collected+' / 3';document.getElementById('rank').textContent=stage===3?'毛僵':'绿僵';document.getElementById('progress').style.width=(collected/3*100)+'%';document.getElementById('memoryCount').textContent='见闻 '+memories.size+'/7';document.getElementById('hint').textContent=gateReady?'道士让开山门，继续向前。':'金光危险 · 青光通行 · 也可跳过符阵';return;}if(chapter===3)")
+rep("(action==='village'||action==='forest')", "(action==='village'||action==='forest'||action==='temple')")
+rep("else if(action==='forest'){stage=1;setup(3);tell('竹影深处，有什么正在望着你。');}", "else if(action==='forest'){stage=1;setup(3);tell('竹影深处，有什么正在望着你。');}else if(action==='temple'){stage=2;setup(4);tell('山间道观，符光忽明忽暗。');}")
+rep("let r=hero.root;let dx=", "let r=hero.root;const previousZ=r.position.z;let dx=")
+rep("speed=(stage===2?3.9:stage?3.35:2.8)", "speed=(stage===3?4.25:stage===2?3.9:stage?3.35:2.8)")
+rep("*(stage===2?1.25:stage?1.0:.8)", "*(stage===3?1.45:stage===2?1.25:stage?1.0:.8)")
+rep("if(chapter===3)forestStep(dt,r);", "if(chapter===3)forestStep(dt,r);if(chapter===4)templeStep(dt,r,height,previousZ);")
+a=g.index("}else{overlay('山野有灵 · 此间有情'")
+b=g.index("}}else if(notice<=0)",a)
+g=g[:a]+""" }else if(chapter===3){overlay('山野有灵 · 此间有情','山灵消失在竹影里。你已成为绿僵。','走向山间道观','temple');}else{overlay('茅山斗法 · 道亦有情','小道士挥手告别，毛僵踏出山门。\\\\n本次收集 '+total+' 件灵物 · 见闻 '+memories.size+'/7 · 受惊 '+hits+' 次','再走一遍','restart');""".replace('\\\\n','\\n')+g[b:]
+rep("chapter===3?'石门仍旧沉默，回头寻找山灵。':", "chapter===4?'山门未开，先通过符阵并与道士交流。':chapter===3?'石门仍旧沉默，回头寻找山灵。':")
+rep("inspect:()=>({camera:", "inspect:()=>({temple:templeInspect(),camera:")
+# New form retains the original silhouette and adds a small crown of soft fur.
+rep("['#bdb8de','#d5e3d9','#95cfa7'][stage]", "['#bdb8de','#d5e3d9','#95cfa7','#c2b9a8'][stage]")
+rep("stage===2?'#36737a':'#405e99'", "stage===3?'#684f7d':stage===2?'#36737a':'#405e99'")
+rep("const tag=group('talisman',0,2.09,.58,body);", "if(stage===3){const fur=mat('soft fur','#c4b9b0');for(const s of [-1,1])for(let j=0;j<3;j++){const o=sph('soft cheek tuft',s*(.47+j*.025),1.47+j*.085,-.02,.19,.22,.21,fur,body,7);o.rotation.z=s*.35;}for(const s of [-1,1])sph('soft fur cuff',s*.22,.54,0,.20,.19,.30,fur,body,7);}const tag=group('talisman',0,2.09,.58,body);")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -62,7 +87,7 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-world3-comfort-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-world4-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')

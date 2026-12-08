@@ -1,7 +1,7 @@
 name: MOBILE GENESIS · Verify and Pages
 on:
   push:
-    branches: [main, diagnostic/mobile-resize, world/03-mountain-spirit, world/03-comfort]
+    branches: [main, diagnostic/mobile-resize, world/03-mountain-spirit, world/03-comfort, world/04-taoist]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
           node tests/quality-test.cjs
       - run: python -m pip install playwright==1.57.0
       - run: python -m playwright install --with-deps chromium
-      - name: Verify actual browser, two chapters and mobile
+      - name: Verify actual browser, four chapters and mobile
         run: |
           python tests/serve.py > /tmp/zhiguai-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/zhiguai/ >/dev/null && break; sleep 1; done
