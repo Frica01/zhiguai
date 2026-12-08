@@ -55,7 +55,7 @@ function skyHud(){
  const s=skyTrial;if(!s)return;
  document.getElementById('objective').textContent=s.awakened?'飞僵觉醒 · 穿过云门':!s.gap?'御风越过断崖':!s.earth?'遁地穿过岩壁':'靠近月心石 · 觉醒飞僵';
  document.getElementById('rank').textContent=stage===4?'飞僵':'毛僵';document.getElementById('count').textContent=collected+' / 3';document.getElementById('progress').style.width=collected/3*100+'%';
- document.getElementById('hint').textContent=s.ability==='air'?'御风 '+s.timer.toFixed(1)+' 秒 · 方向控制':s.ability==='earth'?'遁地 '+s.timer.toFixed(1)+' 秒 · 向前穿行':!s.gap?'靠近断崖，点击「飞」，向前移动。':!s.earth?'靠近岩壁，点击「遁」，向前移动。':s.awakened?'云门已开，继续向前。':'月心石在岩壁之后。';
+ document.getElementById('hint').textContent=s.ability==='air'?'御风 '+s.timer.toFixed(1)+' 秒 · 方向控制':s.ability==='earth'?'遁地 '+s.timer.toFixed(1)+' 秒 · 向前穿行':!s.gap?'靠近断崖，点击「飞」，向前移动。':(!s.earth||near?.id==='sky:earth')?'靠近岩壁，点击「遁」，向前移动。':s.awakened?'云门已开，继续向前。':'月心石在岩壁之后。';
  document.getElementById('jump').textContent=s.ability==='air'?'飞行中':s.ability==='earth'?'遁地中':'飞';
 }
 function skyStep(dt){
@@ -79,12 +79,12 @@ function skyStep(dt){
  for(const a of hero.arms)a.rotation.x=s.ability==='air'?.42:.12;
  s.trace.setEnabled(s.ability!=='ground');s.trace.position.set(r.position.x,.045,r.position.z);for(let i=0;i<s.wisps.length;i++){const a=s.clock*4+i*2*Math.PI/5;s.wisps[i].position.set(Math.cos(a)*.62,.11+Math.sin(a*2)*.06,Math.sin(a)*.62);}
  s.pearl.rotation.y=s.clock*.85;s.pearl.position.y=1.15+.07*Math.sin(s.clock*2);
- near=null;const btn=document.getElementById('interact');if(s.ability==='ground'&&s.gap&&r.position.z>-2.15&&r.position.z<-1.05&&!s.earth){near={id:'sky:earth',label:'遁地穿石'};btn.textContent='遁 · 穿石';}
+ near=null;const btn=document.getElementById('interact');if(s.ability==='ground'&&s.gap&&r.position.z>=SKY_ROCK[1]&&r.position.z<-1.05){near={id:'sky:earth',label:'遁地穿石'};btn.textContent='遁 · 穿石';}
  else if(s.ability==='ground'&&s.earth&&!s.awakened&&Math.hypot(r.position.x-1.22,r.position.z+6.65)<1.35){near={id:'sky:moon',label:'月心石'};btn.textContent='观 · 月心石';}
  btn.disabled=!near;if(!near)btn.textContent='观';
  const targetZ=clampView(r.position.z-2,-5.5,5);cam.target.z+=(targetZ-cam.target.z)*Math.min(1,dt*5);cam.target.x+=(r.position.x*.22-cam.target.x)*Math.min(1,dt*5);cam.target.y+=(1.05+Math.max(0,r.position.y)*.32-cam.target.y)*Math.min(1,dt*4);
  skyHud();
- if(s.awakened&&s.ability==='ground'&&r.position.z<-7.95&&Math.abs(r.position.x-.35)<1.12)overlay('飞天遁地 · 云门初开','毛僵学会了御风与遁地，踏云而行，成为飞僵。\\n本次收集 '+total+' 件灵物 · 一路见闻 '+memories.size+' 篇','再走一遍','restart');
+ if(s.awakened&&s.ability==='ground'&&r.position.z<-7.95&&Math.abs(r.position.x-.35)<1.12)overlay('飞天遁地 · 云门初开','毛僵学会了御风与遁地，踏云而行，成为飞僵。\n本次收集 '+total+' 件灵物 · 一路见闻 '+memories.size+' 篇','再走一遍','restart');
  if(notice>0){notice-=dt;if(notice<=0)document.getElementById('toast').textContent='';}
 }
 function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled()}:null;}

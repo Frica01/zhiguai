@@ -8,7 +8,7 @@ def check(name,x):
  results.append({'test':name,'pass':bool(x)});assert x,name
 with sync_playwright() as p:
  browser=launch_browser(p)
- page=browser.new_page(viewport={'width':960,'height':540}); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page=browser.new_page(viewport={'width':960,'height':540},has_touch=True); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  load_game(page);page.wait_for_function('window.qa');page.evaluate('qa.stop()'); page.evaluate('qa.draw()'); page.screenshot(path=str(root/'01-title.png'))
  state=lambda:page.evaluate('qa.inspect()')
  def run(k,n):
@@ -121,23 +121,38 @@ with sync_playwright() as p:
  advance(40);page.evaluate('qa.jump()');advance(14);check('hair jump increased',state()['height']>1.35);page.evaluate('qa.draw()');page.screenshot(path=str(root/'24-hair-evolution.png'));advance(40)
  move(.35,-8.2);check('fourth chapter ending',state()['mode']=='evolve' and state()['chapter']==4 and state()['stage']==3);page.evaluate('qa.draw()');page.screenshot(path=str(root/'25-world4-ending.png'))
  page.locator('#modalGo').click();check('cloud pass inherits hair form and original journey',state()['chapter']==5 and state()['stage']==3 and state()['total']==5 and len(state()['memories'])==7)
+ page.set_viewport_size({'width':844,'height':390})
+ page.wait_for_function("document.getElementById('jump').textContent==='飞' && innerWidth===844")
+ cdp=page.context.new_cdp_session(page)
+ def touch_forward(n):
+  for kind,y in [('touchStart',270),('touchMove',224)]:
+   cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':120,'y':y,'id':1}]})
+  try:
+   check('cloud pass floating joystick engaged',state()['input']['active'])
+   advance(n)
+  finally:
+   cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
  check('cloud pass budget and no grind',state()['meshes']<=700 and state()['triangles']<=50000 and state()['items']==[])
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'26-cloudpass-entry.png'))
  move(.35,3.45);run('w',18);check('real cliff blocks walking',state()['player'][2]>=3.05 and state()['sky']['blocked']>0 and not state()['sky']['gap'])
  # Real ability button plus deterministic movement, no teleport.
- page.locator('#jump').click();advance(15);check('actual lift',state()['player'][1]>.65 and state()['sky']['ability']=='air')
+ page.locator('#jump').tap();advance(15);check('actual lift',state()['player'][1]>.65 and state()['sky']['ability']=='air')
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'27-cloudpass-flight.png'))
- run('w',10);check('crosses gap while airborne',state()['sky']['gap'] and state()['player'][2]<=1.15 and state()['sky']['history'][0]['height']>.65)
+ touch_forward(10);check('crosses gap while airborne',state()['sky']['gap'] and state()['player'][2]<=1.15 and state()['sky']['history'][0]['height']>.65)
  advance(120);check('real landing and progress',state()['sky']['ability']=='ground' and abs(state()['player'][1])<.001 and state()['collected']==1)
  move(.35,-1.72);run('w',18);check('stone blocks ground movement',state()['player'][2]>=-2.15 and not state()['sky']['earth'])
  check('earth interaction ready',state()['near']=='sky:earth')
- page.locator('#interact').click();advance(12);check('real underground pose',state()['sky']['ability']=='earth' and state()['player'][1]<-2 and state()['sky']['trace'])
+ page.locator('#interact').tap();advance(12);check('real underground pose',state()['sky']['ability']=='earth' and state()['player'][1]<-2 and state()['sky']['trace'])
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'28-cloudpass-earth.png'))
- run('w',8);check('earth route real crossing',state()['sky']['earth'] and state()['player'][2]<=-3.25 and state()['sky']['history'][1]['height']<0)
- advance(100);check('earth emerges',state()['sky']['ability']=='ground' and state()['player'][1]==0 and state()['collected']==2)
+ touch_forward(8);check('earth route real crossing',state()['sky']['earth'] and state()['player'][2]<=-3.25 and state()['sky']['history'][1]['height']<0)
+ # A player may reverse after crossing. The original-side seal must still work.
+ run('s',8);advance(100)
+ check('earth seal available after returning to entrance side',state()['sky']['earth'] and state()['near']=='sky:earth' and state()['collected']==2)
+ page.locator('#interact').tap();advance(12);run('w',9);advance(100)
+ check('earth emerges without duplicate progress',state()['sky']['ability']=='ground' and state()['player'][1]==0 and state()['player'][2]<=-3.25 and state()['collected']==2 and len(state()['sky']['history'])==2)
  move(.35,-8.2);check('cloud gate locked until moon altar',state()['mode']=='playing' and not state()['gateReady'])
  move(.8,-6.65);advance();check('moon altar reachable',state()['near']=='sky:moon')
- page.locator('#interact').click();check('flying form achieved',state()['stage']==4 and state()['sky']['awakened'] and state()['gateReady'] and state()['total']==5)
+ page.locator('#interact').tap();check('flying form achieved',state()['stage']==4 and state()['sky']['awakened'] and state()['gateReady'] and state()['total']==5)
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'29-cloudpass-awakening.png'))
  move(.35,-8.2);check('fifth chapter ending',state()['mode']=='complete' and state()['chapter']==5 and state()['stage']==4);page.evaluate('qa.draw()');page.screenshot(path=str(root/'30-world5-ending.png'));final=state();page.locator('#modalGo').click();check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and state()['sky'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])
  check('no page errors',not errors)
