@@ -26,7 +26,10 @@ jobs:
           github-token: ${{ github.token }}
       - name: Prepare exact original voice pack
         if: ${{ github.ref_name == 'experience/03-voices' && hashFiles('living/voice-pack.json') == '' }}
-        run: python tools/prepare-voice-pack.py
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python tools/prepare-voice-pack.py
       - run: |
           python tools/build.py
           python tools/world3-build.py
