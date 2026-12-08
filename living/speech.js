@@ -24,9 +24,9 @@ function speechRequest(id,kind,text,pos=null){
  const epoch=speechEpoch,v={id,kind,text,epoch,scene:outdoor?5:chapter,src:null,gain:null,pan:null,timer:null};speechJob=v;
  if(kind!=='npc'){speechCaption().textContent=text;speechCaption().hidden=false;}
  v.timer=setTimeout(()=>{if(speechJob===v&&!v.src)speechFinish(v);},Math.ceil(entry.duration*1000)+200);
- if(!ac||!soundUnlocked||uxGain()===0||document.hidden)return;
+ if(!uxPrefs.voice||!ac||!soundUnlocked||uxGain()===0||document.hidden)return;
  speechDecode(ac,id).then(b=>{
-  if(speechJob!==v||speechEpoch!==epoch||ac!==wardAudio||ac.state!=='running'||document.hidden||uxGain()===0||!['playing','intro'].includes(mode))return;
+  if(speechJob!==v||speechEpoch!==epoch||ac!==wardAudio||ac.state!=='running'||document.hidden||!uxPrefs.voice||uxGain()===0||!['playing','intro'].includes(mode))return;
   if(kind==='npc'&&!npcOpen())return;
   if(v.timer){clearTimeout(v.timer);v.timer=null;}
   const spatial=kind==='npc'?fxSpatial(pos):{gain:1,pan:0};
