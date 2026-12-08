@@ -38,14 +38,13 @@ rep("inspect:()=>({version:","inspect:()=>({forest:forestInspect(),version:")
 a=g.index('function heroModel(')
 b=g.index('function rooster(',a)
 g=g[:a]+(root/'world3/hero-q.js').read_text(encoding='utf-8')+g[b:]
-a=g.index(' let drag=null; if(false)')
-b=g.index(' function drawSoftware()',a) if ' function drawSoftware()' in g[a:] else g.index('function drawSoftware()',a)
+a=g.index('let drag=null; if(false)')
+b=g.index('function drawSoftware()',a)
 g=g[:a]+(root/'world3/view-controls.js').read_text(encoding='utf-8')+'\n'+g[b:]
 rep("let v=V(dx,0,-dz).normalize()", "let v=V(dx*Math.sin(cam.alpha)-dz*Math.cos(cam.alpha),0,-dx*Math.cos(cam.alpha)-dz*Math.sin(cam.alpha)).normalize()")
 rep("function releaseMovement(){keys={};", "function releaseMovement(){clearView();keys={};")
 rep("function setup(k){forest=null;", "function setup(k){clearView();forest=null;")
 rep("function overlay(title,body,button,action){mode=", "function overlay(title,body,button,action){clearView();mode=")
-rep("camera", "camera") if False else None
 rep("inspect:()=>({forest:", "inspect:()=>({camera:{alpha:cam.alpha,beta:cam.beta,radius:cam.radius,pointers:viewTouches.size},heroStyle:'rounded-q',forest:")
 # Keep a visible fullscreen affordance on the title/pause panel as well as the HUD.
 rep("full.onclick=async()=>{", "const modalFull=document.getElementById('modalFull');full.onclick=async()=>{")
