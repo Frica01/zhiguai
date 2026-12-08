@@ -86,6 +86,12 @@ rep("const coff=scene.transformNodes.find(n=>n.name==='coffin');", "const coff=s
 rep("memories.add(near.id);tell(near.story);", "memories.add(near.id);interactables.get(near.id)?.onObserve();tell(near.story);")
 rep("inspect:()=>({temple:", "inspect:()=>({intro:awakeInspect(),lore:[...discoveredLore],interactables:[...interactables.keys()],temple:")
 
+
+# Fullscreen labels must follow the actual browser state even if fullscreenchange is delayed.
+rep("function syncViewport(){const now=viewportStamp();", "function syncFullscreenLabels(){const active=!!document.fullscreenElement;const a=document.getElementById('full'),b=document.getElementById('modalFull');const x=active?'退出全屏':'全屏',y=active?'退出全屏':'横屏全屏';if(a.textContent!==x)a.textContent=x;if(b.textContent!==y)b.textContent=y;}function syncViewport(){syncFullscreenLabels();const now=viewportStamp();")
+rep("await document.exitFullscreen();return;", "await document.exitFullscreen();syncFullscreenLabels();return;")
+rep("await document.documentElement.requestFullscreen();if(screen.orientation", "await document.documentElement.requestFullscreen();syncFullscreenLabels();if(screen.orientation")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
