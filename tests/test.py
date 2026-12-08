@@ -20,6 +20,7 @@ with sync_playwright() as p:
   for i in range(4):
    px,_,pz=state()['player']; speed=4.25 if state()['stage']>=3 else 3.9 if state()['stage']==2 else 3.35 if state()['stage'] else 2.8
    if abs(px-x)>.12:run('d' if x>px else 'a',round(abs(px-x)/speed/.05))
+   if state()['chapter']!=ch or state()['mode']!='playing':break
    px,_,pz=state()['player'];
    if abs(pz-z)>.12:run('w' if z<pz else 's',round(abs(pz-z)/speed/.05))
    if state()['mode']!='playing' or state()['chapter']!=ch:break
@@ -95,7 +96,7 @@ with sync_playwright() as p:
  move(.35,-8.2);check('forest exit',state()['mode']==('playing' if soft else 'evolve') and state()['chapter']==(4 if soft else 3) and state()['stage']==2 and page.locator('#modal').is_hidden()==soft);page.evaluate('qa.draw()');page.screenshot(path=str(root/'17-world3-ending.png'))
  if not soft:page.locator('#modalGo').click()
  check('temple starts green',state()['chapter']==4 and state()['stage']==2 and state()['total']==5 and len(state()['memories'])==6)
- check('temple no grind',state()['items']==[]);check('temple mesh budget',state()['meshes']<=700 and state()['triangles']<=50000)
+ check('temple fresh spawn before first seal',state()['player'][2]>state()['temple']['walls'][0]['z'] and state()['temple']['passed']==0);check('temple no grind',state()['items']==[]);check('temple mesh budget',state()['meshes']<=700 and state()['triangles']<=50000)
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'18-temple-entry.png'))
  # Natural traversal with direct deterministic key steps, no coordinate injection.
  def advance(n=1):page.evaluate('(n)=>{for(let i=0;i<n;i++)qa.step(.025)}',n)
@@ -103,7 +104,7 @@ with sync_playwright() as p:
   for _ in range(180):
    if state()['temple']['walls'][i]['phase']==name:return
    advance(1)
-  raise AssertionError('phase '+name)
+  raise AssertionError('phase '+name+' '+json.dumps({'player':state()['player'],'temple':state()['temple'],'mode':state()['mode']},ensure_ascii=False))
  def cross(i,jump=False):
   z=state()['temple']['walls'][i]['z']
   move(.30,z+.32)
