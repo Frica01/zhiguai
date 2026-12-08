@@ -1,8 +1,8 @@
 from harness import load_game,launch_browser
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import json
-out=Path(__file__).resolve().parent.parent/'evidence';out.mkdir(exist_ok=True);checks=[];metrics={}
+import json,math
+out=Path(__file__).resolve().parent.parent/'evidence';out.mkdir(exist_ok=True);checks=[];metrics={};lines=json.loads((out.parent/'living'/'voice-lines.json').read_text())
 def check(name,v):
  checks.append({'test':name,'pass':bool(v)});(out/'speech-results.json').write_text(json.dumps({'checks':checks,'metrics':metrics},ensure_ascii=False,indent=2));assert v,name
 with sync_playwright() as p:
@@ -25,7 +25,11 @@ with sync_playwright() as p:
    v=next(v for v in state()['npc']['actors'] if v['id']==id);move(x,v['position'][2]);advance()
    if state()['near']=='npc:'+id:break
   check(id+' reachable',state()['near']=='npc:'+id);pg.locator('#interact').tap();hear(id)
-  check(id+' subtitle matches',pg.locator('#npcWords').inner_text()!='' and state()['speech']['kind']=='npc')
+  check(id+' subtitle matches',pg.locator('#npcWords').inner_text().replace('、','，')==lines[id].replace('、','，') and state()['speech']['kind']=='npc')
+  s=state();v=next(v for v in s['npc']['actors'] if v['id']==id);x=v['position'][0]-s['player'][0];z=v['position'][2]-s['player'][2];alpha=s['camera']['alpha']
+  pan=max(-.85,min(.85,(x*math.sin(alpha)-z*math.cos(alpha))/4));gain=.48*max(.65,max(0,1-math.hypot(x,z)/9)**1.6)
+  metrics[id]['pan']=s['speech']['pan'];metrics[id]['gain']=s['speech']['gain']
+  check(id+' actual WebAudio spatial parameters',abs(s['speech']['pan']-pan)<.001 and abs(s['speech']['gain']-gain)<.001)
   pg.evaluate('qa.draw()');pg.screenshot(path=str(out/('speech-'+id+'.png')))
  check('no voice before gesture',not state()['speech']['active'])
  pg.locator('#modalGo').tap();pg.wait_for_function("qa.inspect().sound.context==='running'");advance();hear('narration1')
@@ -36,7 +40,13 @@ with sync_playwright() as p:
  move(.35,-8.2);check('first exit',state()['mode']=='evolve');pg.locator('#modalGo').tap();advance();hear('narration2')
  move(-1.60,-4.78);advance();check('guarded entrance',state()['near']=='home:enter' and not state()['ward']['allowed'])
  pg.locator('#interact').tap();advance(12);hear('guardian');check('guardian subtitle',state()['speech']['subtitle']=='吾等镇守此门，邪祟退散！')
- pg.evaluate('qa.draw()');pg.screenshot(path=str(out/'speech-guardian.png'));advance(40)
+ check('guardian single visible dialogue',pg.locator('#speechCaption').is_visible() and pg.locator('#wardCaption strong').is_visible() and not pg.locator('#wardCaption span').is_visible() and not pg.locator('#toast').is_visible())
+ pg.evaluate('qa.draw()');pg.screenshot(path=str(out/'speech-guardian.png'))
+ mix=pg.evaluate('qa.soundCapture(500)');a=[x for w in mix['windows'] for x in w['master']];metrics['guardianMix']={'peak':max(map(abs,a)),'rms':math.sqrt(sum(x*x for x in a)/len(a)),'gate':mix['windows'][-1]['gate']}
+ check('guardian actual mixed PCM unclipped and background ducked',metrics['guardianMix']['peak']<.95 and metrics['guardianMix']['rms']>.003 and metrics['guardianMix']['gate']<.4)
+ (out/'guardian-voice-mix.json').write_text(json.dumps(mix))
+ advance(40);check('voice subtitle survives visual handoff',not state()['ward']['active'] and pg.locator('#speechCaption').is_visible())
+ pg.wait_for_function("!qa.inspect().speech.active && !qa.inspect().speech.pending",timeout=6000);check('natural voice end clears subtitle',not pg.locator('#speechCaption').is_visible())
  npc('granny',-1.61);pg.locator('#npcClose').tap();check('close cancels dialogue',not state()['speech']['active'])
  npc('watch',1.61);pg.locator('#npcClose').tap();check('only one speech node',not state()['speech']['active'] and state()['speech']['cached']<=3)
  for item in state()['items']:move(item['x'],item['z'])

@@ -56,7 +56,7 @@ function speechInit(){
  window.addEventListener('pagehide',()=>{speechCancel();speechCache.clear();speechBus?.disconnect();speechBus=null;speechContext=null;});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)speechCancel();});
 }
-function speechInspect(){return {id:speechJob?.id??null,kind:speechJob?.kind??null,active:!!speechJob?.src,pending:!!speechJob&&!speechJob.src,starts:{...speechStarts},canceled:speechCanceled,errors:speechErrors,cached:speechCache.size,seen:[...speechSeen],subtitle:speechCaption().hidden?'':speechCaption().textContent};}
+function speechInspect(){return {id:speechJob?.id??null,kind:speechJob?.kind??null,active:!!speechJob?.src,pan:speechJob?.pan?.pan.value??null,gain:speechJob?.gain?.gain.value??null,pending:!!speechJob&&!speechJob.src,starts:{...speechStarts},canceled:speechCanceled,errors:speechErrors,cached:speechCache.size,seen:[...speechSeen],subtitle:speechCaption().hidden?'':speechCaption().textContent};}
 async function speechProbe(ms=250){
  if(!speechBus||!speechContext)return {rms:0,peak:0};
  const bus=speechBus,a=speechContext.createAnalyser();a.fftSize=1024;bus.connect(a);let peak=0,sum=0,n=0;
