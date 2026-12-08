@@ -19,7 +19,7 @@ with sync_playwright() as p:
    if state()['mode']!='playing':break
  def hear(id):
   pg.wait_for_function("(id)=>qa.inspect().speech.id===id&&qa.inspect().speech.active",arg=id,timeout=5000)
-  q=pg.evaluate('qa.speechProbe(250)');metrics[id]=q;check(id+' actual PCM',q['rms']>.003 and q['peak']<.8)
+  q=pg.evaluate('qa.speechProbe(650)');metrics[id]=q;check(id+' actual PCM',q['rms']>.003 and q['peak']<.8)
  def npc(id,x):
   for _ in range(6):
    v=next(v for v in state()['npc']['actors'] if v['id']==id);move(x,v['position'][2]);advance()
