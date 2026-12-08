@@ -197,6 +197,25 @@ rep("function step(dt){syncViewport();", "function step(dt){syncViewport();sound
 rep("wardReset();setup(1);", "wardReset();soundReset();setup(1);")
 rep("inspect:()=>({ux:", "soundRender,soundProbe,soundCapture,inspect:()=>({sound:soundInspect(),ux:")
 
+
+# SOUND II: event-local foley, original music source unchanged.
+rep("const pointerSets=[];", (root/'living/foley.js').read_text(encoding='utf-8')+"\nconst pointerSets=[];")
+rep("initSound();engine.runRenderLoop(update);", "initSound();fxInit();engine.runRenderLoop(update);")
+rep("function step(dt){syncViewport();soundSync();", "function step(dt){syncViewport();soundSync();fxSync();")
+rep("soundReset();setup(1);", "soundReset();fxReset();setup(1);")
+rep("function jump(){if(mode==='playing'&&leap<=0){leap=.72;}}", "function jump(){if(mode==='playing'&&leap<=0){leap=.72;fxEmit('jump');}}")
+rep("if(leap>0)leap=Math.max(0,leap-dt);", "if(leap>0){leap=Math.max(0,leap-dt);if(leap===0)fxEmit('land');}")
+rep("leap=Math.max(0,leap-dt);const phase=q.clock", "if(leap>0){leap=Math.max(0,leap-dt);if(leap===0)fxEmit('land');}const phase=q.clock")
+rep("a.state='alert';a.clock=0;", "a.state='alert';a.clock=0;fxEmit(a.kind==='dog'?'dog':'rooster',a.root.position);")
+rep("hits++;grace=1.6;fright=.8;", "hits++;grace=1.6;fright=.8;fxEmit('startle');")
+rep("ecology.counts.flights++;", "ecology.counts.flights++;fxEmit('flap',a.root.position);")
+rep("e.counts[s.type]++;h.state='lay';", "e.counts[s.type]++;fxEmit('hen',h.root.position);h.state='lay';")
+rep("e.counts.hatched++;", "e.counts.hatched++;fxEmit('hatch',s.root.position);")
+rep("else e.counts.cracked++;", "else {e.counts.cracked++;fxEmit('shell',s.root.position);}")
+rep("catSeen=true;tell(", "catSeen=true;fxEmit('cat');tell(")
+rep("releaseMovement();opening=.6;return true;", "releaseMovement();opening=.6;fxEmit('knock');return true;")
+rep("soundRender,soundProbe,soundCapture,inspect:()=>({sound:", "soundRender,soundProbe,soundCapture,fxPCM:id=>Array.from(fxPCM(id)),fxProbe,fxSpatial:(x,z)=>fxSpatial({x,z},{x:0,z:0},Math.PI/2),inspect:()=>({fx:fxInspect(),sound:")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -208,7 +227,7 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-sound1-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-sound2-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')

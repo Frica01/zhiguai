@@ -48,6 +48,7 @@ jobs:
           python tests/experience.py
           python tests/sound.py
           python tests/sound_final.py
+          python tests/foley.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

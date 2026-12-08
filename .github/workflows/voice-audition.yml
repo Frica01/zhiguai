@@ -1,0 +1,22 @@
+name: SOUND II · Offline voice audition
+on:
+  push:
+    branches: [experience/03-voices]
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'piper-tts[zh]==1.8.0' huggingface-hub
+      - run: python tools/voice-audition.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-audition
+          path: voice-evidence/
