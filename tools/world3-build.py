@@ -114,6 +114,14 @@ rep("function openLore(){if(!discoveredLore.size||mode!=='playing')return;", "fu
 rep("function overlay(title,body,button,action){clearView();mode=", "function overlay(title,body,button,action){clearView();closeNpcDialogue();closeLore();mode=")
 rep("inspect:()=>({intro:", "inspect:()=>({npc:npcInspect(),intro:")
 
+
+# LIVING IV: tiny distant star boxes retain exact positions and RNG draw count.
+rep("let p=sph('star',x,y,z,.08,.08,.08,mat('star','#e5dfd3',.9),null,4);", "let p=chapter<=2?box('star',x,y,z,.08,.08,.08,mat('star','#e5dfd3',.9)):sph('star',x,y,z,.08,.08,.08,mat('star','#e5dfd3',.9),null,4);")
+rep("function setup(k){clearView();forest=null;temple=null;awakening=null;", (root/'living/ecology.js').read_text(encoding='utf-8')+"\nfunction setup(k){clearView();forest=null;temple=null;awakening=null;")
+rep("lifeSetup(k);loreSetup(k);npcSetup(k);", "lifeSetup(k);loreSetup(k);npcSetup(k);ecoSetup(k);")
+rep("loreStep(r);npcStep(dt,r);", "ecoStep(dt,r);loreStep(r);npcStep(dt,r);")
+rep("inspect:()=>({npc:", "inspect:()=>({ecology:ecoInspect(),npc:")
+
 data=g.encode('utf-8')
 digest=hashlib.sha256(data).hexdigest()
 new='assets/game.'+digest[:12]+'.js'
@@ -125,7 +133,7 @@ for name in ['index.html','sw.js']:
  p=docs/name;s=p.read_text(encoding='utf-8')
  assert s.count(old)==1
  s=s.replace(old,new)
- if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living3-v1')
+ if name=='sw.js':s=s.replace('a8455538d12d76fa-v3',digest[:16]+'-living4-v1')
  if name=='index.html':
   s=s.replace('<button id="pause">暂停</button>','<button id="pause">暂停</button><button id="viewReset" aria-label="恢复默认视角">视角</button>')
   s=s.replace('<div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div>','<button id="rotateHint" aria-label="尝试横屏全屏">横持手机 · 点击尝试全屏</button>')
