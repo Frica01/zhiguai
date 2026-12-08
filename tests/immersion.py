@@ -9,7 +9,7 @@ with sync_playwright() as p:
  state=lambda:pg.evaluate('qa.inspect()')
  check('startup visible before play',state()['input']['startup'] and state()['mode']=='title')
  pg.screenshot(path=str(out/'mobile-startup.png'))
- pg.evaluate("document.documentElement.requestFullscreen=()=>Promise.reject(new Error('test denial'))")
+ pg.evaluate("()=>{document.documentElement.requestFullscreen=()=>Promise.reject(new Error('test denial'));}")
  pg.locator('#startImmersive').tap();pg.wait_for_function("qa.inspect().display.rotation===90 && !!document.getElementById('displayNote').textContent")
  check('immersive fallback landscape',not state()['input']['startup'] and not state()['display']['fullscreen'])
  pg.locator('#modalGo').tap();pg.locator('#introSkip').tap();check('floating default',state()['input']['mode']=='floating')
