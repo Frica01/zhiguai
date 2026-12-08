@@ -168,9 +168,9 @@ rep("if(!cam||chapter===0||mode!=='playing'||viewTouches.size>=2", "if(floatStar
 rep("const prev=viewTouches.get(e.pointerId);", "if(floatMove(e))return;const prev=viewTouches.get(e.pointerId);")
 rep("e=>viewTouches.delete(e.pointerId)", "e=>{if(!floatEnd(e))viewTouches.delete(e.pointerId)}")
 # Use same analog direction/power in exterior and room. The existing normalized keyboard behavior stays exact.
-old="dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dz=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0)"
-assert g.count(old)==2
-g=g.replace(old,"[dx,dz,power]=moveAxes()")
+axes_source="dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dz=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0)"
+assert g.count(axes_source)==2
+g=g.replace(axes_source,"[dx,dz,power]=moveAxes()")
 rep("v.x*speed*dt","v.x*speed*dt*power")
 rep("v.z*speed*dt","v.z*speed*dt*power")
 rep("v.x*2.8*dt","v.x*2.8*dt*power")
