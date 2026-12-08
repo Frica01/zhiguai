@@ -2,14 +2,14 @@ from harness import load_game,launch_browser
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json,math,wave,array,base64,io
-out=Path(__file__).resolve().parent.parent/'evidence';out.mkdir(exist_ok=True);checks=[];metrics={}
+out=Path(__file__).resolve().parent.parent/'evidence';out.mkdir(exist_ok=True);checks=[];metrics={};captures=[]
 def check(n,v):
  checks.append({'test':n,'pass':bool(v)});(out/'audio-hotfix-results.json').write_text(json.dumps({'checks':checks,'metrics':metrics},ensure_ascii=False,indent=2));assert v,n
 def pcm(raw):
  with wave.open(io.BytesIO(raw)) as w:
   a=array.array('h',w.readframes(w.getnframes()));return {'rms':math.sqrt(sum(x*x for x in a)/len(a))/32768,'peak':max(map(abs,a))/32768}
 def signal(pg,ms=600):
- q=pg.evaluate('(ms)=>qa.soundCapture(ms)',ms);a=[x for w in q['windows'] for x in w['master']];return {'rms':math.sqrt(sum(x*x for x in a)/len(a)),'peak':max(map(abs,a))}
+ q=pg.evaluate('(ms)=>qa.soundCapture(ms)',ms);captures.append(q);(out/'audio-hotfix-live-pcm.json').write_text(json.dumps(captures));a=[x for w in q['windows'] for x in w['master']];return {'rms':math.sqrt(sum(x*x for x in a)/len(a)),'peak':max(map(abs,a))}
 with sync_playwright() as p:
  b=launch_browser(p);errors=[]
  for profile,size,entry in [('landscape',(844,390),None),('portrait',(390,844),'startPortrait'),('immersive',(390,844),'startImmersive')]:
@@ -43,7 +43,7 @@ with sync_playwright() as p:
  pg=b.new_page(viewport={'width':844,'height':390},has_touch=True);pg.on('pageerror',lambda e:errors.append(str(e)));load_game(pg)
  pg.evaluate("()=>{window.NativeAC=window.AudioContext;window.AudioContext=function(){throw Error('simulated mobile audio construction failure')}}")
  pg.locator('#modalGo').tap();pg.locator('#introSkip').tap();pg.locator('#menuOpen').tap();check('failure is visible',pg.locator('#soundStatus').inner_text().includes('失败') if False else '失败' in pg.locator('#soundStatus').inner_text())
- pg.evaluate('window.AudioContext=window.NativeAC');pg.locator('#soundMode').tap();pg.wait_for_function("qa.inspect().sound.context==='running' && !qa.inspect().sound.blocked");check('explicit recovery truthful',pg.locator('#soundStatus').inner_text()=='音频引擎已启动')
+ pg.screenshot(path=str(out/'audio-hotfix-blocked.png'));pg.evaluate('()=>{window.AudioContext=window.NativeAC;}');pg.locator('#soundMode').tap();pg.wait_for_function("qa.inspect().sound.context==='running' && !qa.inspect().sound.blocked");check('explicit recovery truthful',pg.locator('#soundStatus').inner_text()=='音频引擎已启动');pg.screenshot(path=str(out/'audio-hotfix-recovered.png'))
  pg.locator('#soundPreview').tap();pg.wait_for_function("qa.inspect().sound.previewCount===1");q=signal(pg,400);metrics['recovery']=q;check('recovery actual output',q['rms']>.025 and q['peak']<.92)
  pg.locator('#soundMode').tap();pg.wait_for_timeout(250);check('mute cancels preview',pg.evaluate('qa.inspect().sound.previewVoices')==0 and pg.evaluate('qa.inspect().ux.muted'))
  pg.locator('#soundPreview').tap();check('preview respects mute',pg.evaluate('qa.inspect().sound.previewCount')==1)
