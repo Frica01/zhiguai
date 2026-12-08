@@ -42,7 +42,7 @@ function skyFly(){
 function skyObserve(){
  const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen()||s.ability!=='ground'||!near)return;
  if(near.id==='sky:earth'){
-  s.ability='earth';s.timer=SKY_EARTH;s.burrows++;s.safe=[hero.root.position.x,hero.root.position.z];near=null;document.getElementById('interact').disabled=true;tell('遁入山石 · 向前穿过岩壁');
+  s.ability='earth';s.timer=SKY_EARTH;s.burrows++;s.safe=[hero.root.position.x,hero.root.position.z];near=null;document.getElementById('interact').disabled=true;tell(s.awakened?'遁入山石 · 控制方向往返穿行':'遁入山石 · 向前穿过岩壁');
  }else if(near.id==='sky:moon'&&s.gap&&s.earth&&!s.awakened){
   const p=hero.root.position.clone(),rot=hero.root.rotation.y;hero.root.dispose(false);stage=4;hero=heroModel(p.x,p.z,4);hero.root.rotation.y=rot;s.awakened=true;gateReady=true;near=null;collected=3;hud();tell('御风入骨 · 飞僵觉醒！');document.getElementById('interact').disabled=true;
  }
@@ -55,7 +55,7 @@ function skyHud(){
  const s=skyTrial;if(!s)return;
  document.getElementById('objective').textContent=s.finished?'云崖试炼 · 已完成':s.awakened?'飞僵觉醒 · 穿过云门':!s.gap?'御风越过断崖':!s.earth?'遁地穿过岩壁':'靠近月心石 · 觉醒飞僵';
  document.getElementById('rank').textContent=stage===4?'飞僵':'毛僵';document.getElementById('count').textContent=collected+' / 3';document.getElementById('progress').style.width=collected/3*100+'%';
- document.getElementById('hint').textContent=s.ability==='air'?'御风 '+s.timer.toFixed(1)+' 秒 · 方向控制':s.ability==='earth'?'遁地 '+s.timer.toFixed(1)+' 秒 · 向前穿行':!s.gap?'靠近断崖，点击「飞」，向前移动。':(!s.earth||near?.id==='sky:earth')?'靠近岩壁，点击「遁」，向前移动。':s.finished?'自由探索 · 菜单中可重开。':s.awakened?'云门已开，继续向前。':'月心石在岩壁之后。';
+ document.getElementById('hint').textContent=s.ability==='air'?'御风 '+s.timer.toFixed(1)+' 秒 · 方向控制':s.ability==='earth'?'遁地 '+s.timer.toFixed(1)+(s.awakened?' 秒 · 方向控制':' 秒 · 向前穿行'):!s.gap?'靠近断崖，点击「飞」，向前移动。':(!s.earth||near?.id==='sky:earth')?'靠近岩壁，点击「遁」，向前移动。':s.finished?'自由云游 · 御风、遁地可往返。':s.awakened?'云门已开，继续向前。':'月心石在岩壁之后。';
  document.getElementById('jump').textContent=s.ability==='earth'?'遁':'飞';
 }
 function skyStep(dt){
@@ -79,7 +79,7 @@ function skyStep(dt){
  for(const a of hero.arms)a.rotation.x=s.ability==='air'?.42:.12;
  s.trace.setEnabled(s.ability!=='ground');s.trace.position.set(r.position.x,.045,r.position.z);for(let i=0;i<s.wisps.length;i++){const a=s.clock*4+i*2*Math.PI/5;s.wisps[i].position.set(Math.cos(a)*.62,.11+Math.sin(a*2)*.06,Math.sin(a)*.62);}
  s.pearl.rotation.y=s.clock*.85;s.pearl.position.y=1.15+.07*Math.sin(s.clock*2);
- near=null;const btn=document.getElementById('interact');if(s.ability==='ground'&&s.gap&&r.position.z>=SKY_ROCK[1]&&r.position.z<-1.05){near={id:'sky:earth',label:'遁地穿石'};btn.textContent='遁 · 穿石';}
+ near=null;const btn=document.getElementById('interact');if(s.ability==='ground'&&s.gap&&((r.position.z>=SKY_ROCK[1]&&r.position.z<-1.05)||(s.awakened&&r.position.z<=SKY_ROCK[0]&&r.position.z>SKY_ROCK[0]-.9))){near={id:'sky:earth',label:'遁地穿石'};btn.textContent='遁 · 穿石';}
  else if(s.ability==='ground'&&s.earth&&!s.awakened&&Math.hypot(r.position.x-1.22,r.position.z+6.65)<1.35){near={id:'sky:moon',label:'月心石'};btn.textContent='观 · 月心石';}
  btn.disabled=!near;if(!near)btn.textContent='观';
  const targetZ=clampView(r.position.z-2,-5.5,5);cam.target.z+=(targetZ-cam.target.z)*Math.min(1,dt*5);cam.target.x+=(r.position.x*.22-cam.target.x)*Math.min(1,dt*5);cam.target.y+=(1.05+Math.max(0,r.position.y)*.32-cam.target.y)*Math.min(1,dt*4);

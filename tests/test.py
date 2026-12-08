@@ -132,8 +132,8 @@ with sync_playwright() as p:
  if not soft:page.locator('#modalGo').click()
  check('cloud pass inherits hair form and original journey',state()['chapter']==5 and state()['stage']==3 and state()['total']==5 and len(state()['memories'])==7)
  cdp=page.context.new_cdp_session(page)
- def touch_forward(n):
-  for kind,y in [('touchStart',270),('touchMove',224)]:
+ def touch_forward(n,reverse=False):
+  for kind,y in [('touchStart',270),('touchMove',316 if reverse else 224)]:
    cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':120,'y':y,'id':1}]})
   try:
    check('cloud pass floating joystick engaged',state()['input']['active'])
@@ -168,7 +168,27 @@ with sync_playwright() as p:
  advance();page.evaluate('qa.draw()');page.screenshot(path=str(root/'29-cloudpass-awakening.png'))
  move(.35,-8.2);check('fifth chapter ending',state()['mode']==('playing' if soft else 'complete') and state()['chapter']==5 and state()['stage']==4 and state()['sky']['finished'] and page.locator('#modal').is_hidden()==soft);page.evaluate('qa.draw()');page.screenshot(path=str(root/'30-world5-ending.png'));final=state()
  if soft:
-  run('s',8);check('continued free movement',state()['player'][2]>final['player'][2] and state()['sky']['finished']);move(.35,-8.2);check('no repeated modal',page.locator('#modal').is_hidden() and state()['sky']['finished']);page.locator('#menuOpen').click();page.locator('#advancedToggle').click();page.locator('#reset').click();page.locator('#resetConfirm').click()
+  run('s',8);check('continued free movement',state()['player'][2]>final['player'][2] and state()['sky']['finished']);move(.35,-8.2);check('no repeated modal',page.locator('#modal').is_hidden() and state()['sky']['finished'])
+  # Post-awakening free travel: same corridor, both rock faces usable, no duplicate rewards.
+  prior=state()
+  move(.35,-3.7);advance();check('awakened reverse earth seal accessible',state()['near']=='sky:earth' and state()['sky']['finished'])
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'31-roaming-reverse-earth-ready.png'))
+  tap_earth();advance(12);touch_forward(10,True)
+  check('reverse earth actual crossing',state()['player'][2]>=-2.15 and state()['sky']['ability']=='earth')
+  advance(100);check('reverse earth safe landing',state()['sky']['ability']=='ground' and abs(state()['player'][1])<.001 and state()['sky']['burrows']==prior['sky']['burrows']+1)
+  move(.35,.75);page.locator('#jump').tap();advance(15);touch_forward(10,True)
+  check('reverse air actual crossing',state()['player'][2]>=3.05 and state()['sky']['ability']=='air')
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'32-roaming-reverse-flight.png'))
+  advance(120);check('reverse air safe landing',state()['sky']['ability']=='ground' and abs(state()['player'][1])<.001 and state()['sky']['launches']==prior['sky']['launches']+1)
+  move(.35,3.45);page.locator('#jump').tap();advance(15);touch_forward(10);advance(120)
+  check('forward air remains available after awakening',state()['player'][2]<=1.15 and state()['sky']['ability']=='ground')
+  move(.35,-1.72);advance();check('original earth face remains accessible',state()['near']=='sky:earth')
+  tap_earth();advance(12);touch_forward(8);advance(100)
+  check('forward earth remains available',state()['player'][2]<=-3.25 and state()['sky']['ability']=='ground')
+  move(.35,-8.2);s=state()
+  check('round trip preserves completed story and progression',s['sky']['finished'] and s['sky']['awakened'] and s['stage']==4 and s['gateReady'] and s['sky']['history']==prior['sky']['history'] and all(s[k]==prior[k] for k in ['total','collected','memories','lore']) and page.locator('#modal').is_hidden())
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'33-roaming-roundtrip.png'))
+  page.locator('#menuOpen').click();page.locator('#advancedToggle').click();page.locator('#reset').click();page.locator('#resetConfirm').click()
  else:page.locator('#modalGo').click()
  check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and state()['sky'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])
  check('no page errors',not errors)
