@@ -7,10 +7,18 @@ out=Path('multispeaker-evidence');out.mkdir(exist_ok=True)
 url='https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-icefall-zh-aishell3.tar.bz2'
 archive=Path('aishell3.tar.bz2');urllib.request.urlretrieve(url,archive);assert archive.stat().st_size==31559701
 sha=hashlib.sha256(archive.read_bytes()).hexdigest()
+# Only extract the exact runtime whitelist, never unpack the entire distribution.
+root='vits-icefall-zh-aishell3/'
+required={'model.onnx','lexicon.txt','tokens.txt'}
+optional={'phone.fst','date.fst','number.fst','README.md','LICENSE','LICENSE.txt','MODEL_CARD'}
 with tarfile.open(archive) as t:
  members=t.getmembers()
- assert len(members)<1000 and sum(x.size for x in members)<120_000_000
- t.extractall('voice-model',filter='data')
+ selected=[m for m in members if m.name in {root+x for x in required|optional}]
+ report={'archive_sha256':sha,'member_count':len(members),'declared_total_bytes':sum(m.size for m in members),'selected':[{ 'name':m.name,'size':m.size,'regular':m.isfile()} for m in selected]}
+ (out/'archive-audit.json').write_text(json.dumps(report,indent=2))
+ assert len(selected)==len({m.name for m in selected}) and required.issubset({m.name[len(root):] for m in selected})
+ assert len(selected)<1000 and sum(m.size for m in selected)<120_000_000 and all(m.isfile() for m in selected)
+ t.extractall('voice-model',members=selected,filter='data')
 p=Path('voice-model/vits-icefall-zh-aishell3')
 files=['model.onnx','lexicon.txt','tokens.txt']
 assert all((p/x).is_file() for x in files)
