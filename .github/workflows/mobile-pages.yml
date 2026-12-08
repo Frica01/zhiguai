@@ -46,6 +46,7 @@ jobs:
           python tests/guardians.py
           python tests/immersion.py
           python tests/experience.py
+          python tests/sound.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
