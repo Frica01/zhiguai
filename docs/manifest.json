@@ -1,0 +1,10 @@
+{
+  "name": "小僵尸历险记 · 我欲成魃",
+  "short_name": "小僵尸历险记",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#26364b",
+  "theme_color": "#26364b"
+}

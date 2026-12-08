@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小僵尸历险记 · 方寸天地</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26364b;color:#f9edd9;font:14px system-ui,sans-serif}canvas{width:100vw;height:100dvh;display:block;touch-action:none}button{border:1px solid #e6d3a65c;background:#202b3edd;color:#f9edd9;padding:9px 14px;border-radius:9px;font:inherit;cursor:pointer;touch-action:none;user-select:none}button:active{background:#e7ba75;color:#302a2b} .top{position:absolute;inset:0 0 auto;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:start;background:linear-gradient(#101d30d9,transparent);pointer-events:none}.top button{pointer-events:auto}.brand{font-size:10px;letter-spacing:.18em;color:#e8bc78}.name{font-size:22px;font-weight:800;letter-spacing:.09em}.rank{display:inline-block;color:#f5d895;margin-top:6px;font-size:13px}.mission{min-width:150px;max-width:230px;text-align:right}.meter{height:5px;border-radius:4px;background:#f4e7ce33;margin-top:5px;overflow:hidden}.meter i{display:block;height:100%;background:#f0ce88}#chapter{font-size:13px;color:#dfd4c3;margin-top:3px}#count{font-variant-numeric:tabular-nums;color:#f5d895}#toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);max-width:75%;text-align:center;color:#fff2cf;text-shadow:0 2px 6px #121c2b;font-weight:700;pointer-events:none} .bottom{position:absolute;inset:auto 0 0;display:flex;align-items:end;justify-content:space-between;padding:12px max(18px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(transparent,#102039bd);pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;pointer-events:auto}.pad button{height:42px;font-size:21px;padding:0}.pad [data-key=w]{grid-column:2}.pad [data-key=a]{grid-row:2;grid-column:1}.pad [data-key=s]{grid-row:2;grid-column:2}.pad [data-key=d]{grid-row:2;grid-column:3}.info{font-size:11px;text-align:center;color:#e2ded6;max-width:42%}.info #hint{font-size:13px;margin-bottom:5px}.actions{display:flex;align-items:end;gap:8px;pointer-events:auto}.jump{height:65px;width:65px;border-radius:50%;background:#d8ac65;color:#342934;font-size:22px;font-weight:bold;box-shadow:0 4px 15px #151b2f88}.overlay{position:absolute;inset:0;background:#142035af;display:grid;place-items:center;padding:18px;backdrop-filter:blur(2px)}.overlay[hidden]{display:none}.panel{max-width:460px;width:100%;text-align:center;padding:24px 22px;border:1px solid #efd6a466;border-radius:18px;background:#202b41ee;box-shadow:0 10px 50px #141b2e88}.panel h1{font-size:30px;color:#f5d79e;margin:12px 0;letter-spacing:.15em}.panel p{white-space:pre-line;line-height:1.8;color:#e2ddcf;margin:12px 0 20px}.panel button{background:#e9c37c;color:#342934;font-weight:700;padding:12px 30px} @media(max-height:450px){.top{padding-top:6px}.name{font-size:17px}.rank{margin-top:2px}.bottom{padding-bottom:7px}.pad{grid-template-columns:repeat(3,40px)}.pad button{height:35px}.jump{width:55px;height:55px}.panel{padding:12px 16px}.panel h1{font-size:24px;margin:6px}.panel p{font-size:12px;margin:6px 0 12px}.panel button{padding:9px 24px}}button:disabled{opacity:.48}#interact{min-width:42px;padding:9px 8px}#memoryCount{font-size:11px;margin-left:4px}@media(max-height:450px){#interact{padding:8px 5px}.actions{gap:4px}.info{max-width:30%}}html,body{overscroll-behavior:none}canvas{height:100vh;height:100dvh;outline:none}.top{padding-top:max(6px,env(safe-area-inset-top))}.bottom{padding-bottom:max(7px,env(safe-area-inset-bottom))}#rotateHint{display:none;position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2;padding:8px 12px;border-radius:8px;background:#202b41e8;pointer-events:none;white-space:nowrap;font-size:12px}#displayNote{position:absolute;top:16%;right:12px;color:#f5d895;font-size:12px;pointer-events:none}.overlay{z-index:3}.panel{max-height:100%;overflow:auto}.pad button,.actions button{min-height:44px}@media(max-height:450px){.pad button{height:38px;min-height:38px}.bottom{gap:4px}.info{max-width:28%}}@media(orientation:portrait) and (max-width:700px){#rotateHint{display:block}.top{gap:6px}.mission{min-width:116px}.name{font-size:18px}.bottom{padding-left:8px;padding-right:8px}.info{display:none}.actions{gap:3px}.pad{grid-template-columns:repeat(3,38px)}.jump{width:51px;height:51px}.actions button{padding-left:6px;padding-right:6px}}@media(max-width:420px){.panel h1{font-size:25px}.panel{padding:16px}.brand{letter-spacing:.08em}.rank{font-size:11px}} </style><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#26364b"></head><body><!-- Modified VISION II preview: PLAYABLE II, 2026-12-08; original library asset and Babylon bundle preserved. --><canvas aria-label="三维游戏场景"></canvas><div id="rotateHint" role="status">建议横持手机 · 体验完整画面</div><div id="displayNote" role="status"></div><div class="top"><div><div class="brand">华夏志怪 · 第一部作品</div><div class="name">小僵尸历险记</div><div id="chapter"></div><span class="rank" id="rank">紫僵</span> <span id="memoryCount" class="rank">见闻 0/3</span></div><div class="mission"><div id="objective"></div><div id="count"></div><div class="meter"><i id="progress"></i></div><div style="margin-top:6px"><button id="full">全屏</button> <button id="pause">暂停</button></div></div></div><div id="toast" aria-live="polite"></div><div class="bottom"><div class="pad"><button data-key="w">↑</button><button data-key="a">←</button><button data-key="s">↓</button><button data-key="d">→</button></div><div class="info"><div id="desc" hidden></div><div id="hint"></div><div id="stats"></div></div><div class="actions"><button id="interact" disabled>观</button><button id="reset">重开</button><button id="jump" class="jump">跃</button></div></div><div class="overlay" id="modal" hidden><div class="panel"><div class="brand">小僵尸历险记 · 华夏志怪</div><h1 id="modalTitle"></h1><p id="modalBody"></p><button id="modalGo"></button></div></div><script defer src="./assets/babylon-9.38.1.d7d3bb93f01d.js"></script><script defer src="./assets/rock.dc7460e71263.js"></script><script defer src="./assets/game.e7eb90fc80d3.js"></script><!--
+# Apache License 2.0 (Apache)
+
+Apache License
+Version 2.0, January 2004
+<http://www.apache.org/licenses/>
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+## Definitions
+
+"License" shall mean the terms and conditions for use, reproduction, and distribution as defined by Sections 1 through 9 of this document.
+
+"Licensor" shall mean the copyright owner or entity authorized by the copyright owner that is granting the License.
+
+"Legal Entity" shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity. For the purposes of this definition, "control" means (i) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (ii) ownership of fifty percent (50%) or more of the outstanding shares, or (iii) beneficial ownership of such entity.
+
+"You" (or "Your") shall mean an individual or Legal Entity exercising permissions granted by this License.
+
+"Source" form shall mean the preferred form for making modifications, including but not limited to software source code, documentation source, and configuration files.
+
+"Object" form shall mean any form resulting from mechanical transformation or translation of a Source form, including but not limited to compiled object code, generated documentation, and conversions to other media types.
+
+"Work" shall mean the work of authorship, whether in Source or Object form, made available under the License, as indicated by a copyright notice that is included in or attached to the work (an example is provided in the Appendix below).
+
+"Derivative Works" shall mean any work, whether in Source or Object form, that is based on (or derived from) the Work and for which the editorial revisions, annotations, elaborations, or other modifications represent, as a whole, an original work of authorship. For the purposes of this License, Derivative Works shall not include works that remain separable from, or merely link (or bind by name) to the interfaces of, the Work and Derivative Works thereof.
+
+"Contribution" shall mean any work of authorship, including the original version of the Work and any modifications or additions to that Work or Derivative Works thereof, that is intentionally submitted to Licensor for inclusion in the Work by the copyright owner or by an individual or Legal Entity authorized to submit on behalf of the copyright owner. For the purposes of this definition, "submitted" means any form of electronic, verbal, or written communication sent to the Licensor or its representatives, including but not limited to communication on electronic mailing lists, source code control systems, and issue tracking systems that are managed by, or on behalf of, the Licensor for the purpose of discussing and improving the Work, but excluding communication that is conspicuously marked or otherwise designated in writing by the copyright owner as "Not a Contribution."
+
+"Contributor" shall mean Licensor and any individual or Legal Entity on behalf of whom a Contribution has been received by Licensor and subsequently incorporated within the Work.
+
+## Grant of Copyright License
+
+Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form.
+
+## Grant of Patent License
+
+Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this section) patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work, where such license applies only to those patent claims licensable by such Contributor that are necessarily infringed by their Contribution(s) alone or by combination of their Contribution(s) with the Work to which such Contribution(s) was submitted. If You institute patent litigation against any entity (including a cross-claim or counterclaim in a lawsuit) alleging that the Work or a Contribution incorporated within the Work constitutes direct or contributory patent infringement, then any patent licenses granted to You under this License for that Work shall terminate as of the date such litigation is filed.
+
+## Redistribution
+
+You may reproduce and distribute copies of the Work or Derivative Works thereof in any medium, with or without modifications, and in Source or Object form, provided that You meet the following conditions:
+
+1. You must give any other recipients of the Work or Derivative Works a copy of this License; and
+
+2. You must cause any modified files to carry prominent notices stating that You changed the files; and
+
+3. You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work, excluding those notices that do not pertain to any part of the Derivative Works; and
+
+4. If the Work includes a "NOTICE" text file as part of its distribution, then any Derivative Works that You distribute must include a readable copy of the attribution notices contained within such NOTICE file, excluding those notices that do not pertain to any part of the Derivative Works, in at least one of the following places: within a NOTICE text file distributed as part of the Derivative Works; within the Source form or documentation, if provided along with the Derivative Works; or, within a display generated by the Derivative Works, if and wherever such third-party notices normally appear. The contents of the NOTICE file are for informational purposes only and do not modify the License. You may add Your own attribution notices within Derivative Works that You distribute, alongside or as an addendum to the NOTICE text from the Work, provided that such additional attribution notices cannot be construed as modifying the License.
+
+You may add Your own copyright statement to Your modifications and may provide additional or different license terms and conditions for use, reproduction, or distribution of Your modifications, or for any such Derivative Works as a whole, provided Your use, reproduction, and distribution of the Work otherwise complies with the conditions stated in this License.
+
+## Submission of Contributions
+
+Unless You explicitly state otherwise, any Contribution intentionally submitted for inclusion in the Work by You to the Licensor shall be under the terms and conditions of this License, without any additional terms or conditions. Notwithstanding the above, nothing herein shall supersede or modify the terms of any separate license agreement you may have executed with Licensor regarding such Contributions.
+
+## Trademarks
+
+This License does not grant permission to use the trade names, trademarks, service marks, or product names of the Licensor, except as required for reasonable and customary use in describing the origin of the Work and reproducing the content of the NOTICE file.
+
+## Disclaimer of Warranty
+
+Unless required by applicable law or agreed to in writing, Licensor provides the Work (and each Contributor provides its Contributions) on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including, without limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE. You are solely responsible for determining the appropriateness of using or redistributing the Work and assume any risks associated with Your exercise of permissions under this License.
+
+## Limitation of Liability
+
+In no event and under no legal theory, whether in tort (including negligence), contract, or otherwise, unless required by applicable law (such as deliberate and grossly negligent acts) or agreed to in writing, shall any Contributor be liable to You for damages, including any direct, indirect, special, incidental, or consequential damages of any character arising as a result of this License or out of the use or inability to use the Work (including but not limited to damages for loss of goodwill, work stoppage, computer failure or malfunction, or any and all other commercial damages or losses), even if such Contributor has been advised of the possibility of such damages.
+
+## Accepting Warranty or Additional Liability
+
+While redistributing the Work or Derivative Works thereof, You may choose to offer, and charge a fee for, acceptance of support, warranty, indemnity, or other liability obligations and/or rights consistent with this License. However, in accepting such obligations, You may act only on Your own behalf and on Your sole responsibility, not on behalf of any other Contributor, and only if You agree to indemnify, defend, and hold each Contributor harmless for any liability incurred by, or claims asserted against, such Contributor by reason of your accepting any such warranty or additional liability.
+
+Babylon.js
+Copyright 2023 The Babylon.js team
+
+This is the standard FREE version of the Stylized Nature MegaKit, which only contains 
+a portion of the models (68/116). You can buy the PRO version which has all the models,
+or the SOURCE version which has all the models and also includes Unity(URP), Unreal Engine and Godot projects
+with the stylized shader already set up.
+
+You can get the other versions from the website https://quaternius.com
+
+———————————————————————————-
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+———————————————————————————
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
+
+———————————————————————————-
+Join the Discord Server:
+https://discord.gg/vJqnRUYRfT
+
+--><script defer src="./assets/boot.6645d9fdde3f.js"></script></body></html>

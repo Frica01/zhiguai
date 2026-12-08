@@ -1,0 +1,62 @@
+name: MOBILE GENESIS · Verify and Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zhiguai-pages
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ZHIGUAI_TEST_MODE: http
+      ZHIGUAI_USE_BUNDLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore and verify exact original assets
+        run: |
+          python tools/build.py
+          node tests/cache-test.cjs
+          node tests/quality-test.cjs
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Verify actual browser, two chapters and mobile
+        run: |
+          python tests/serve.py > /tmp/zhiguai-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/zhiguai/ >/dev/null && break; sleep 1; done
+          python tests/http_offline.py
+          python tests/test.py
+          python tests/live.py
+          python tests/behavior.py
+          python tests/mobile.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-evidence
+          path: evidence/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Deploy verified Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
