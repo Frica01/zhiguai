@@ -1,0 +1,33 @@
+name: 古物归真 · fixed-frame UV orientation and eye audit
+on:
+  push:
+    branches: [audit/guardian-return-uv]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: guardian-return-preview
+          run-id: 48375106072
+          github-token: ${{ github.token }}
+          path: _site/zhiguai
+      - run: |
+          python -m pip install Pillow==11.3.0 playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          python -m http.server 8777 --bind 127.0.0.1 --directory _site >/tmp/guardian-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8777/zhiguai/ >/dev/null && break; sleep 1; done
+          python research/guardian-return/visual-uv.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guardian-return-uv-visual
+          path: guardian-visual-evidence/
