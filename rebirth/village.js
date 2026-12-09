@@ -171,7 +171,12 @@ function drawSoulPaper(q,awake,gaze){
 // Alpha silhouette retains the exact original painted design; a folded 3D sheet gives depth.
 const savedSoulSeed=seed;
 const guardianReliefs=doors.map(({s,face})=>{
- const t=tex('detached guardian paper '+s,512,960,(c,w,h)=>historicalDraw(c,w,h,'relief',s===1));
+ // Use a CPU-backed canvas for transparent historical pixels: avoid GPU canvas
+ // readback migration and premultiplied-alpha rounding on repeated QA reads.
+ const backing=document.createElement('canvas');backing.width=512;backing.height=960;
+ backing.getContext('2d',{willReadFrequently:true});
+ const t=new B.DynamicTexture('detached guardian paper '+s,backing,scene,true);
+ const ctx=t.getContext();historicalDraw(ctx,512,960,'relief',s===1);t.update();t.anisotropicFilteringLevel=4;
  const m=mat('living cut paper guardian '+s,'#ffffff',t);m.useAlphaFromDiffuseTexture=true;t.hasAlpha=true;m.backFaceCulling=false;m.emissiveColor=C('#38251b');
  const g=group('detached guardian fold '+s,s*.90,1.70,-.085,gate),p=[],idx=[],uv=[],nx=8,ny=12;
  for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){
