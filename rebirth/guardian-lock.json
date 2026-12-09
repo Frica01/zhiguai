@@ -1,0 +1,18 @@
+[
+  {
+    "id": "guardian-a",
+    "url": "https://www.gutenberg.org/files/15250/15250-h/img/p174-1.jpg",
+    "record": "https://www.gutenberg.org/files/15250/15250-h/15250-h.htm",
+    "license": "1922 published illustrations by unnamed Chinese artists; Project Gutenberg #15250 public domain in USA, https://www.gutenberg.org/ebooks/15250. Isolated research/preview; confirm applicable territory before public distribution. No Gutenberg trademarks in artwork.",
+    "sha256": "f3896d64a8d9f6989564797f330cafbb28f8d40d0bd64cd8789421e0c34eab39",
+    "bytes": 31878
+  },
+  {
+    "id": "guardian-b",
+    "url": "https://www.gutenberg.org/files/15250/15250-h/img/p174-2.jpg",
+    "record": "https://www.gutenberg.org/ebooks/15250",
+    "license": "1922 published illustrations by unnamed Chinese artists; Project Gutenberg #15250 public domain in USA, https://www.gutenberg.org/ebooks/15250. Isolated research/preview; confirm applicable territory before public distribution. No Gutenberg trademarks in artwork.",
+    "sha256": "0e254c8ca60632d1f9cbeab8ee2b04738003a4ddb9b5ea41eef3673c19f7c206",
+    "bytes": 33623
+  }
+]
