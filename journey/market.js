@@ -132,9 +132,9 @@ const atmosRoot=group('real and unreal landscape');
 const farTex=tex('real Jiuhuashan photographic distance',1024,768,(c,w,h)=>c.drawImage(realValley,0,0,w,h));
 // Keep the reviewed photograph byte-identical. Fill the complete perspective frustum
 // rather than expose the rectangular edge of a distant scenic card.
-const farMat=mat('mist-graded photographic backdrop','#000000');farMat.disableLighting=true;farMat.emissiveTexture=farTex;farMat.emissiveColor=C('#ffffff');farMat.specularColor=C('#000000');farMat.fogEnabled=false;
-const backdrop={width:104,height:78,y:-4,z:28};
-const farCard=mesh(B.MeshBuilder.CreatePlane('continuous real mountain distance',{width:backdrop.width,height:backdrop.height,sideOrientation:B.Mesh.DOUBLESIDE},scene),0,backdrop.y,backdrop.z,farMat,atmosRoot,false);farCard.receiveShadows=false;farCard.applyFog=false;
+const farMat=mat('mist-graded photographic backdrop','#ffffff',farTex);farMat.disableLighting=true;farMat.emissiveColor=C('#c4d2c5');farMat.specularColor=C('#000000');
+const backdrop={width:120,height:90,x:-11,y:-15,z:28};
+const farCard=mesh(B.MeshBuilder.CreatePlane('continuous real mountain distance',{width:backdrop.width,height:backdrop.height,sideOrientation:B.Mesh.DOUBLESIDE},scene),backdrop.x,backdrop.y,backdrop.z,farMat,atmosRoot,false);farCard.receiveShadows=false;farCard.applyFog=false;
 // A non-traversable earth extension closes the stage edges without changing a single walkable bound.
 const outerGround=mat('weathered earth outside market','#53584e',plasterT);
 const terrain=box('continuous visual earth beneath old village',0,-.095,12,100,.12,74,outerGround,atmosRoot,false);terrain.receiveShadows=false;
@@ -248,7 +248,7 @@ function atmosphereInspect(){
   const n=B.Vector3.Unproject(V(x,y,0),W,H,B.Matrix.Identity(),cam.getViewMatrix(),cam.getProjectionMatrix()),f=B.Vector3.Unproject(V(x,y,1),W,H,B.Matrix.Identity(),cam.getViewMatrix(),cam.getProjectionMatrix()),v=f.subtract(n),p=n.add(v.scale((backdrop.z-n.z)/v.z));
   corners.push([p.x,p.y]);
  }
- const edgeClear=Math.min(...corners.map(([x,y])=>Math.min(backdrop.width/2-Math.abs(x),backdrop.height/2-Math.abs(y-backdrop.y))));
+ const edgeClear=Math.min(...corners.map(([x,y])=>Math.min(backdrop.width/2-Math.abs(x-backdrop.x),backdrop.height/2-Math.abs(y-backdrop.y))));
 
  return {enabled:atmosphereOn,photo:{source:ATMOS_ART.photoSha,derived:ATMOS_ART.gradedSha,dimensions:[realValley.naturalWidth,realValley.naturalHeight],enabled:farCard.isEnabled(),texture:farTex.getSize(),corners,edgeClear,terrain:terrain.isEnabled()},camera:{position:cam.position.asArray(),rotation:cam.rotation.asArray(),fov:cam.fov},crow:{stage:crow.stage,age:crow.age,triggers:crow.triggers,position:bird.position.asArray(),wings:wings.map(q=>q.g.rotation.z),bounds:[ymin,ymax],visible:bird.isEnabled(),projected,vertexCount,viewport:[W,H]},audio:{source:ATMOS_ART.crowSha,ready:!!crowAudio,frames:crowAudio?.length??0,duration:crowAudio?.duration??0,played:crow.played,error:crowAudioError,panner:crowPanner?{ref:crowPanner.refDistance,rolloff:crowPanner.rolloffFactor,gain:crowGain.gain.value,position:[crowPanner.positionX.value,crowPanner.positionY.value,crowPanner.positionZ.value]}:null,listener:sound?.listener.positionX?[sound.listener.positionX.value,sound.listener.positionY.value,sound.listener.positionZ.value]:null,context:sound?.state??null},fog:scene.fogDensity,sky:sky.intensity,sun:sun.intensity};
 }

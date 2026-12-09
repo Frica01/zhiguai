@@ -53,7 +53,7 @@ with sync_playwright() as p:
  shoot(api,'03-market-arrival')
  def atmos():return page.evaluate("document.querySelector('iframe').contentWindow.__market.atmosphereInspect()")
  def setatmos(v,cam=False):page.evaluate(f"document.querySelector('iframe').contentWindow.__market.setAtmosphere({str(v).lower()},{str(cam).lower()})")
- from PIL import Image,ImageChops
+ from PIL import Image,ImageChops,ImageStat
  # B/A/B: same enhanced camera and same simulation instant; separately compare original camera.
  initial=atmos();check('real photograph decoded as runtime texture',initial['photo']['dimensions']==[1024,768] and initial['photo']['enabled'] and len(initial['photo']['source'])==64)
  page.screenshot(path=str(root/'atmos-B.png'));setatmos(False);a=atmos();page.screenshot(path=str(root/'atmos-A.png'));setatmos(True);restore=atmos();page.screenshot(path=str(root/'atmos-B-restored.png'))
@@ -63,7 +63,16 @@ with sync_playwright() as p:
  check('atmos fixed camera B/A/B exact restoration',initial==restore and a['camera']==initial['camera'] and not diff.getbbox() and bool(ab.getbbox()))
  setatmos(False,True);page.screenshot(path=str(root/'atmos-original-camera.png'));setatmos(True,True)
  check('new closer composition is independent of puzzle state',snap(api)['state']==start['state'] and atmos()['camera']['fov']<.76)
- check('real distant photo covers all four camera rays and earth extends stage',atmos()['photo']['edgeClear']>1 and atmos()['photo']['terrain'])
+ # Save the exact camera/geometry record before asserting, and independently
+ # reject the observed white-material regression even if A/B/A restores exactly.
+ final_camera=atmos()
+ (root/'atmos-camera-coverage.json').write_text(json.dumps(final_camera,indent=2))
+ check('real distant photo covers all four camera rays and earth extends stage',final_camera['photo']['edgeClear']>1 and final_camera['photo']['terrain'])
+ sky_patch=Image.open(root/'atmos-B.png').convert('L').crop((320,8,580,45))
+ stat=ImageStat.Stat(sky_patch)
+ luminance={'mean':stat.mean[0],'stddev':stat.stddev[0],'near_white_fraction':sum(sky_patch.histogram()[245:])/(sky_patch.width*sky_patch.height)}
+ (root/'atmos-photo-visible-pixels.json').write_text(json.dumps(luminance,indent=2))
+ check('photographic sky patch retains visible tonal detail, not white fill',20<luminance['mean']<190 and luminance['stddev']>1 and luminance['near_white_fraction']<.01)
  # Real touch joystick and input events; no state injection.
  page.evaluate("""()=>{const d=document.querySelector('iframe').contentDocument;window.touchLog=[];for(const n of ['pointerdown','pointerup'])d.addEventListener(n,e=>{if(e.target.closest('#pad,#act,#choiceConfirm'))window.touchLog.push({type:n,trusted:e.isTrusted,pointer:e.pointerType,id:e.target.closest('#pad,#act,#choiceConfirm').id})},true)}""")
  cdp=ctx.new_cdp_session(page);r=f().locator('#pad').bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
