@@ -30,13 +30,13 @@ function moonWildBuild(){
   const wings=[];for(const s of [-1,1]){const hinge=group('crow wing hinge',0,0,0,root);const w=mesh('crow flight wing',[0,0,.10,s*.28,.03,.20,s*.71,0,-.07,s*.50,0,-.17,s*.12,0,-.14],[0,1,2,0,2,4,2,3,4],dark,hinge);shadow.removeShadowCaster(w);w.receiveShadows=false;wings.push(hinge);}
   shadow.removeShadowCaster(body);body.receiveShadows=false;root.scaling.setAll(.9+i*.07);root.setEnabled(false);birds.push({root,wings});
  }
- moonWild={trees,birds,clock:0,gust:0,flights:0,active:false,cycle:-1};
+ moonWild={trees,birds,clock:0,gust:0,flights:0,active:false,cycle:-1,guardian:guardianBuild()};
 }
 function moonWildStep(dt){
  const q=moonWild;if(!q||chapter!==1)return;q.clock+=dt;
  const cycle=Math.floor(q.clock/22),local=q.clock-cycle*22;
  const gust=Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(local-2)/5))))**2;
- q.gust=gust;
+ q.gust=gust;guardianStep(q.guardian,gust);
  for(let i=0;i<q.trees.length;i++){const t=q.trees[i],wave=Math.sin(q.clock*1.5+i*.63);t.node.rotation.z=t.rz+(.012+.045*gust)*wave;t.node.rotation.x=t.rx+.015*Math.sin(q.clock*1.1+i*.4);}
  const active=local>=4&&local<12;
  if(active&&q.cycle!==cycle){q.cycle=cycle;q.flights++;fxEmit('crow',V(-4,3,-2));}
@@ -46,4 +46,4 @@ function moonWildStep(dt){
   const flap=.62*Math.sin(q.clock*12-i*.8);b.wings[0].rotation.z=-flap;b.wings[1].rotation.z=flap;
  }
 }
-function moonWildInspect(){const q=moonWild;return q?{clock:q.clock,gust:q.gust,flights:q.flights,active:q.active,extent:140,trees:q.trees.map(t=>({position:t.node.position.asArray(),rotation:t.node.rotation.asArray()})),birds:q.birds.map(b=>({enabled:b.root.isEnabled(),position:b.root.position.asArray(),wings:b.wings.map(w=>w.rotation.z)}))}:null;}
+function moonWildInspect(){const q=moonWild;return q?{clock:q.clock,gust:q.gust,flights:q.flights,active:q.active,extent:140,guardian:guardianInspect(q.guardian),trees:q.trees.map(t=>({position:t.node.position.asArray(),rotation:t.node.rotation.asArray()})),birds:q.birds.map(b=>({enabled:b.root.isEnabled(),position:b.root.position.asArray(),wings:b.wings.map(w=>w.rotation.z)}))}:null;}

@@ -12,3 +12,6 @@ GitHub Actions 构建、校验、回归测试和真实浏览器 WebGL2 / Service
 
 ### MOBILE GENESIS FINAL
 独立 diagnostic/mobile-resize 分支运行同一验证作业但不部署。正式 Pages 必须在 Settings > Pages > Build and deployment > Source 选 GitHub Actions；不要使用 main/docs 静态分支发布，因为其中没有构建生成的完整 Babylon 文件。通过 verify 后只允许 main 部署 docs/ 完整构建产物。
+
+## 固定试玩和开发总纲
+[预览入口](https://frica01.github.io/zhiguai/preview/) · [开发文档](DEVELOPMENT.md) · [开发总纲](DEVELOPMENT-CHARTER.md)。正式根站走main，独立测试走release/preview，保全其他实验线与原正式资源。

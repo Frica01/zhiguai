@@ -30,9 +30,18 @@ with sync_playwright() as p:
    if state()['mode']!='playing' or state()['chapter']!=ch:break
  check('title',state()['mode']=='title');check('chapter preference',state()['ux']['chapterPrompts']==(not soft));page.locator('#modalGo').click();check('intro entered',state()['mode']=='intro');page.evaluate('for(let i=0;i<130;i++)qa.step(.05)');check('start',state()['chapter']==1 and state()['mode']=='playing')
  night0=state()['moonWild'];check('moon wilderness scale and bounded flock',night0['extent']==140 and len(night0['birds'])==5 and len(night0['trees'])>=3)
+ art0=state()['moonWild']['guardian'];cam0=state()['camera'];pos0=state()['player']
+ (root/'guardian-samples.json').write_text(json.dumps({'rest':art0,'total':{k:state()[k] for k in ('meshes','triangles')}},indent=2))
+ check('guardian source model finite indices area and budget',art0['source']=='MET-1979.438' and art0['finite'] and art0['validIndices'] and art0['nondegenerate'] and art0['triangles']<=1000 and art0['meshes']==4 and state()['triangles']<=50000 and state()['meshes']<=700)
+ check('guardian ground contact and off-path',abs(min(b['min'][1] for b in art0['bounds']))<.025 and min(b['min'][0] for b in art0['bounds'])>1.8)
+ for angle in ['front','side']:
+  page.evaluate('(v)=>qa.guardianDetail(v)',angle);page.evaluate('qa.draw()');page.screenshot(path=str(root/('real-guardian-'+angle+'.png')))
+ page.evaluate("qa.guardianDetail('restore')");check('guardian detail restores original camera and player',state()['camera']==cam0 and state()['player']==pos0)
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'rebirth-moon-before-gust.png'))
  page.evaluate('for(let i=0;i<110;i++)qa.step(.05)');night1=state()['moonWild'];check('gust bends trees without moving roots',night1['gust']>.1 and any(a['rotation']!=b['rotation'] for a,b in zip(night0['trees'],night1['trees'])) and all(a['position']==b['position'] for a,b in zip(night0['trees'],night1['trees'])))
  check('actual crow flight triggered once',night1['active'] and night1['flights']==1 and all(b['enabled'] for b in night1['birds']) and state()['fx']['seen'].get('crow')==1)
+ art1=state()['moonWild']['guardian'];check('guardian fictional eye glow follows actual wind and root fixed',art1['glow']>.05 and art1['root']==art0['root'] and art1['bounds']==art0['bounds'] and art1['emissive']!=art0['emissive'])
+ page.evaluate("qa.guardianDetail('front')");page.evaluate('qa.draw()');page.screenshot(path=str(root/'real-guardian-gust.png'));page.evaluate("qa.guardianDetail('restore')")
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'rebirth-moon-flight.png'))
  moon_evidence={'before':night0,'flight':night1,'geometry':{k:state()[k] for k in ('meshes','triangles')},'fx':state()['fx']}
  # Use real camera input for a lower-angle view of the moon and landscape.
@@ -42,6 +51,8 @@ with sync_playwright() as p:
  page.locator('#menuOpen').click();paused=state()['moonWild'];page.evaluate('for(let i=0;i<20;i++)qa.step(.05)');check('moon wilderness pauses',state()['moonWild']==paused);page.locator('#menuClose').click()
  crow=page.evaluate("qa.fxPCM('crow')");check('crow synthetic PCM nonzero and bounded',.01<math.sqrt(sum(v*v for v in crow)/len(crow))<.8 and .05<max(map(abs,crow))<1)
  page.evaluate('for(let i=0;i<150;i++)qa.step(.05)');check('flock leaves without lingering nodes',not state()['moonWild']['active'] and not any(b['enabled'] for b in state()['moonWild']['birds']))
+ art2=state()['moonWild']['guardian'];check('guardian glow returns to zero after gust',art2['glow']==0 and art2['emissive']==art0['emissive'] and art2['bounds']==art0['bounds'])
+ (root/'guardian-samples.json').write_text(json.dumps({'rest':art0,'gust':art1,'after':art2,'total':{k:state()[k] for k in ('meshes','triangles')}},indent=2))
  moon_evidence['after']=state()['moonWild'];moon_evidence['geometryAfter']={k:state()[k] for k in ('meshes','triangles')}
  (root/'rebirth-moon-samples.json').write_text(json.dumps(moon_evidence,indent=2))
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'rebirth-moon-after-flight.png'))
