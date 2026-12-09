@@ -1,4 +1,4 @@
-name: PAPER SOUL III · real folklore study
+name: PAPER SOUL III · exact offline continuation
 on:
   push:
     branches: [rebirth/04-real-folklore]
@@ -21,18 +21,15 @@ jobs:
           python -m playwright install --with-deps chromium
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
-      - run: |
-          python -m http.server 8766 --bind 127.0.0.1 --directory rebirth-dist >/tmp/rebirth-http.log 2>&1 &
-          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
-          python rebirth/test.py
+      - run: python rebirth/test_offline_continuation.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: paper-soul-iii-folk-evidence
+          name: paper-soul-iii-offline-evidence
           path: rebirth-evidence/
       - uses: actions/upload-artifact@v4
         with:
-          name: paper-soul-iii-folk-playable
+          name: paper-soul-iii-final-playable
           path: |
             REBIRTH-I-PLAYABLE.html
             rebirth-dist/
