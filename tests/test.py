@@ -302,15 +302,27 @@ with sync_playwright() as p:
   q=state();pet=q['sky']['companion']
   check('one resting spirit born after completed witness',pet and pet['visible'] and not pet['following'] and pet['toggles']==0 and pet['meshes']==6)
   check('companion keeps old geometry cap',q['meshes']<=288 and q['triangles']<=48362)
+  check('larger original silhouette without added mesh',pet['scale'][0]==1.30 and pet['scale'][1]==1.30 and pet['meshes']==6)
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'47-companion-birth.png'))
   move(-1.12,-6.0);advance();check('resting spirit has voluntary interaction',state()['near']=='sky:companion' and '同行' in page.locator('#interact').inner_text())
   page.locator('#interact').tap();advance(12);check('trusted interaction accepts companion',state()['sky']['companion']['following'] and state()['sky']['companion']['toggles']==1)
+  greet=state()['sky']['companion'];check('consent triggers one bounded greeting',greet['gesture']=='greet' and greet['gestures']==1 and greet['scale'][0]>1.30 and greet['scale'][1]<1.30)
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'52-companion-greeting.png'))
   move(.35,-3.7);advance(35);q=state();pet=q['sky']['companion']
+  check('greeting settles and wider side offset',pet['gesture']=='idle' and abs(pet['position'][0]-q['player'][0])>.60 and abs(pet['position'][0]-q['player'][0])<.8)
   check('companion follows on ordinary ground',pet['visible'] and math.hypot(pet['position'][0]-q['player'][0],pet['position'][2]-q['player'][2])<.9 and q['near']=='sky:earth')
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'48-companion-ground.png'))
   tap_earth();advance(12);q=state()
   check('companion waits unseen during actual underground movement',q['sky']['ability']=='earth' and q['sky']['companion']['waiting'] and not q['sky']['companion']['visible'])
-  touch_forward(10,True);advance(100);q=state();pet=q['sky']['companion']
+  touch_forward(10,True)
+  reunion=None
+  for _ in range(100):
+   advance();cur=state()['sky']['companion']
+   if reunion is None and cur['reunions']==1:
+    reunion=cur
+    page.evaluate('qa.draw()');page.screenshot(path=str(root/'53-companion-reunion-onset.png'))
+  q=state();pet=q['sky']['companion']
+  check('actual emergence triggers single reunion gesture',reunion is not None and reunion['gesture']=='reunion' and reunion['gestures']==2 and reunion['visible'] and pet['gesture']=='idle' and pet['gestures']==2)
   check('companion reunites once after emerging',q['sky']['ability']=='ground' and pet['visible'] and not pet['waiting'] and pet['reunions']==1 and pet['hiddenFrames']>0 and math.hypot(pet['position'][0]-q['player'][0],pet['position'][2]-q['player'][2])<.9)
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'49-companion-reunion.png'))
   move(.35,.75);page.locator('#jump').tap();advance(25);touch_forward(5,True);advance(45);q=state();pet=q['sky']['companion']
@@ -324,13 +336,23 @@ with sync_playwright() as p:
   move(.35,5.2);advance(40);check('companion offers voluntary rest',state()['near']=='sky:companion' and '歇息' in page.locator('#interact').inner_text())
   page.locator('#interact').tap();advance();q=state();pet=q['sky']['companion']
   check('rest consent stops following',not pet['following'] and pet['toggles']==2 and pet['visible'])
+  check('rest consent triggers quiet response',pet['gesture']=='rest' and pet['gestures']==3)
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'54-companion-rest-onset.png'))
   move(.35,7.0);advance(60);s=state()
+  calm=s['sky']['companion'];check('rest pose settles without drifting',calm['gesture']=='idle' and calm['scale']==[1.30,1.30,1.30] and calm['gestures']==3)
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'55-companion-rest-alone.png'))
+  blink_samples=[]
+  for _ in range(160):
+   advance();v=state()['sky']['companion'];blink_samples.append({'clock':v['clock'],'blink':v['blink'],'eyes':v['eyes'],'position':v['position']})
+  check('resting eyes blink naturally and reopen',min(v['blink'] for v in blink_samples)<.30 and max(v['blink'] for v in blink_samples)==1 and all(abs(v['eyes'][0]-.068*v['blink'])<1e-8 and v['eyes'][0]==v['eyes'][1] and v['position']==calm['position'] for v in blink_samples))
   check('resting companion does not chase',s['sky']['companion']['position'][0]==pet['position'][0] and s['sky']['companion']['position'][2]==pet['position'][2])
   move(.35,5.2);advance();page.locator('#interact').tap();advance(12);s=state()
   check('companion can voluntarily rejoin without duplicates',s['sky']['companion']['following'] and s['sky']['companion']['toggles']==3 and s['sky']['companion']['meshes']==6 and s['meshes']==q['meshes'])
+  check('rejoining greets once without extra meshes',s['sky']['companion']['gesture']=='greet' and s['sky']['companion']['gestures']==4 and s['meshes']==285 and s['triangles']==46776)
   check('companion never changes approved progression',s['sky']['finished'] and s['sky']['resonance']['completions']==1 and s['sky']['history']==prior['sky']['history'] and all(s[k]==prior[k] for k in ['total','collected','memories','lore','stage','gateReady']))
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'51-companion-rejoin.png'))
   (root/'companion-results.json').write_text(json.dumps({'before':q,'paused':paused_pet,'end':s},ensure_ascii=False,indent=2))
+  (root/'companion-life.json').write_text(json.dumps({'greet':greet,'reunion':reunion,'rest':calm,'blink':blink_samples,'end':s['sky']['companion']},ensure_ascii=False,indent=2))
   page.locator('#menuOpen').click();page.locator('#advancedToggle').click();page.locator('#reset').click();page.locator('#resetConfirm').click()
  else:page.locator('#modalGo').click()
  check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and state()['sky'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])

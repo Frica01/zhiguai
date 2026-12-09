@@ -128,19 +128,41 @@ function skyCompanionBirth(s){
  if(s.companion||s.resonance?.phase!=='complete'||s.resonance.art.age<2.4)return;
  const root=group('cloud spirit companion',-1.12,.65,-6.0);
  const pearl=skySealMaterial('companion soft jade','#72d8c4'),cream=skySealMaterial('companion cloud cream','#f0e7cc'),ink=skySealMaterial('companion ink eyes','#23354d');
- const body=group('cloud spirit body',0,0,0,root);
+ const body=group('cloud spirit body',0,0,0,root),eyes=[];
+ body.scaling.setAll(1.30);
  skySealMesh(sph('cloud spirit heart',0,0,0,.48,.36,.40,pearl,body,6));
  for(const side of [-1,1]){
   skySealMesh(sph('cloud spirit cloud cheek',side*.19,-.045,0,.23,.22,.25,cream,body,5));
-  skySealMesh(sph('cloud spirit eye',side*.087,.035,.181,.044,.062,.028,ink,body,4));
+  eyes.push(skySealMesh(sph('cloud spirit eye',side*.087,.035,.181,.055,.068,.032,ink,body,4)));
  }
  const crest=skySealMesh(sph('cloud spirit crest',0,.20,-.04,.10,.17,.10,cream,body,4));crest.rotation.z=.22;
- s.companion={root,body,following:false,waiting:false,clock:0,toggles:0,reunions:0,hiddenFrames:0};
+ s.companion={root,body,eyes,following:false,waiting:false,clock:0,toggles:0,reunions:0,hiddenFrames:0,side:1,gesture:'idle',gestureAge:0,gestures:0,blink:1};
 }
-function skyCompanionTarget(r){
- // Stay on the same longitudinal slice as the hero; the offset never crosses a terrain boundary.
- const x=clampView(r.position.x+(r.position.x>.65?-.57:.57),-1.52,1.52);
+function skyCompanionTarget(r,q){
+ // Preserve the terrain-safe longitudinal slice. Hysteresis prevents side jitter.
+ if(r.position.x>.76)q.side=-1;else if(r.position.x<.42)q.side=1;
+ const x=clampView(r.position.x+q.side*.68,-1.52,1.52);
  return V(x,Math.max(.0,r.position.y)+.65,r.position.z);
+}
+function skyCompanionReact(q,kind){
+ q.gesture=kind;q.gestureAge=0;q.gestures++;
+}
+function skyCompanionPose(q,dt){
+ const duration=q.gesture==='rest'?.65:.85;
+ q.gestureAge=Math.min(duration,q.gestureAge+dt);
+ const pulse=q.gesture==='idle'?0:Math.sin(Math.PI*q.gestureAge/duration);
+ if(q.gestureAge>=duration)q.gesture='idle';
+ const calm=q.following?1:.55,base=1.30;
+ q.body.scaling.set(base*(1+.09*pulse),base*(1-.12*pulse),base*(1+.09*pulse));
+ q.body.position.y=.045*calm*Math.sin(q.clock*3)+(q.following?.12:0)+(q.gesture==='rest'?.02:.18)*pulse;
+ q.body.rotation.z=.065*calm*Math.sin(q.clock*2.3)+.12*pulse;
+ const pos=q.root.position;
+ // The little face reads from the existing game camera, without moving the camera.
+ const yaw=Math.atan2(cam.position.x-pos.x,cam.position.z-pos.z);
+ q.body.rotation.y=yaw;
+ const cycle=q.clock%3.6;
+ q.blink=cycle>3.42?1-.88*Math.sin(Math.PI*(cycle-3.42)/.18):1;
+ for(const eye of q.eyes)eye.scaling.y=.068*q.blink;
 }
 function skyCompanionStep(s,r,dt){
  skyCompanionBirth(s);
@@ -150,10 +172,10 @@ function skyCompanionStep(s,r,dt){
   if(s.ability==='earth'){
    q.waiting=true;q.hiddenFrames++;q.root.setEnabled(false);return;
   }
-  const target=skyCompanionTarget(r);
+  const target=skyCompanionTarget(r,q);
   if(q.waiting){
    // Wait unseen during the entire underground passage; rejoin only after emergence.
-   q.root.position.copyFrom(target);q.waiting=false;q.reunions++;q.root.setEnabled(true);
+   q.root.position.copyFrom(target);q.waiting=false;q.reunions++;q.root.setEnabled(true);skyCompanionReact(q,'reunion');
    tell('云灵在石台等你 · 又见面了');
   }else{
    const p=q.root.position,blend=1-Math.exp(-dt*8);
@@ -168,16 +190,15 @@ function skyCompanionStep(s,r,dt){
  }else{
   q.root.position.y=.65;
  }
- q.body.position.y=.045*Math.sin(q.clock*3);
- q.body.rotation.z=.09*Math.sin(q.clock*2.3);
+ skyCompanionPose(q,dt);
 }
 function skyCompanionInspect(s){
- const q=s.companion;return q?{following:q.following,waiting:q.waiting,visible:q.root.isEnabled(),position:q.root.position.asArray(),bob:q.body.position.y,tilt:q.body.rotation.z,clock:q.clock,toggles:q.toggles,reunions:q.reunions,hiddenFrames:q.hiddenFrames,meshes:q.root.getChildMeshes().length}:null;
+ const q=s.companion;return q?{following:q.following,waiting:q.waiting,visible:q.root.isEnabled(),position:q.root.position.asArray(),bob:q.body.position.y,tilt:q.body.rotation.z,clock:q.clock,toggles:q.toggles,reunions:q.reunions,hiddenFrames:q.hiddenFrames,meshes:q.root.getChildMeshes().length,side:q.side,gesture:q.gesture,gestureAge:q.gestureAge,gestures:q.gestures,scale:q.body.scaling.asArray(),yaw:q.body.rotation.y,blink:q.blink,eyes:q.eyes.map(e=>e.scaling.y)}:null;
 }
 function skyObserve(){
  const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen()||s.ability!=='ground'||!near)return;
  if(near.id==='sky:companion'&&s.companion){
-  const q=s.companion;q.following=!q.following;q.toggles++;
+  const q=s.companion;q.following=!q.following;q.toggles++;skyCompanionReact(q,q.following?'greet':'rest');
   tell(q.following?'云灵同行 · 随你御风':'云灵歇息 · 等你回来');
   near=null;document.getElementById('interact').disabled=true;skyHud();return;
  }
