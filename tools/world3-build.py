@@ -311,7 +311,7 @@ for title in ['月华入体 · 白僵','夜半敲门 · 第一程完','山野有
  rep("overlay('"+title,"chapterNotice('"+title)
 rep("inspect:()=>({sky:skyInspect(),", "setChapterPrompts:v=>{uxPrefs.chapterPrompts=!!v;uxChapterRefresh();},inspect:()=>({sky:skyInspect(),")
 # REBIRTH II: wilderness geometry is scene-local and uses the existing simulation/audio lifecycle.
-rep("function setup(k){skyTrial=null;", (root/'living/real-guardian.js').read_text(encoding='utf-8')+'\n'+(root/'living/moon-wilderness.js').read_text(encoding='utf-8')+"\nfunction setup(k){moonWild=null;skyTrial=null;")
+rep("function setup(k){skyTrial=null;", (root/'research/guardian-return/runtime.generated.js').read_text(encoding='utf-8')+'\n'+(root/'living/real-guardian.js').read_text(encoding='utf-8')+'\n'+(root/'living/moon-wilderness.js').read_text(encoding='utf-8')+"\nfunction setup(k){moonWild=null;skyTrial=null;")
 rep("let targetZ=Math.max", "if(chapter===1)moonWildStep(dt);let targetZ=Math.max")
 rep("document.querySelectorAll('[data-view]')", "if(k===1)moonWildBuild();document.querySelectorAll('[data-view]')")
 rep("inspect:()=>({sky:skyInspect(),", "guardianDetail,inspect:()=>({moonWild:moonWildInspect(),sky:skyInspect(),")

@@ -2,6 +2,7 @@
 // The existing gameplay actor is animated and handed back to the player.
 let awakening=null,awakeCoffin=null;
 const loreEntries=new Map([["coffin-custom",{"title":"棺与葬俗","kind":"文化常识","chapter":"第一章","body":"棺木是安置逝者的丧葬器物。中国古代部分墓葬还随葬日用器物与陶俑，映照当时生活和生死观。不同年代、地区的习俗并不相同。小僵尸苏醒属于原创演绎。","source":"大都会艺术博物馆 · 中国早期墓葬中的明器","url":"https://www.metmuseum.org/essays/the-vibrant-role-of-mingqi-in-early-chinese-burials"}],["foxfire",{"title":"荒野鬼火","kind":"民间想象 · 自然解释","chapter":"第一章","body":"夜间忽明忽暗的野外光点常引发幽灵想象。自然界有多种发光现象；关于沼泽鬼火，研究提出甲烷等气体与微小放电有关的解释，不能据此断定所有传说的光点都来自同一种机制。本作青色鬼火为艺术演绎。","source":"斯坦福大学化学系 · 鬼火研究","url":"https://chemistry.stanford.edu/news/will-o-wisps-mysterious-origins-explained-chemistry"}],["rooster",{"title":"金鸡报晓","kind":"民间文化","chapter":"第一章","body":"公鸡啼鸣常被视为破晓的象征，在中国传统艺术里也有吉祥、驱散黑暗的寓意。鸡位列十二生肖之一。本作中公鸡与小僵尸相遇的趣味反应是原创设定。","source":"大都会艺术博物馆 · 鸡年展","url":"https://www.metmuseum.org/exhibitions/listings/2017/year-of-the-rooster"}],["well",{"title":"古井人家","kind":"器物文化","chapter":"第二章","body":"井是传统聚落取水的重要设施。东汉陶制井口与水桶模型曾作为随葬器物，留下古代日常生活的线索。井中倒影的奇遇是本作原创故事。","source":"大都会艺术博物馆 · 东汉井口与水桶","url":"https://www.metmuseum.org/art/collection/search/44321"}],["lamp",{"title":"灯火人间","kind":"节俗文化","chapter":"第二章","body":"灯笼既是照明器物，也是中国节庆中常见的装饰。农历正月十五元宵节有赏灯等习俗。游戏中的古村留灯并不对应某个特定节日。","source":"中国政府网 · 元宵节民俗活动","url":"https://english.www.gov.cn/news/202402/25/content_WS65db0666c6d0868f4e8e4569.html"}],["bamboo",{"title":"竹有清骨","kind":"艺术文化","chapter":"第三章","body":"竹在中国传统绘画中长期受到喜爱；其坚韧常被寄托为品格意象。幽竹秘境的竹海取材于这一艺术传统，并非复刻某座真实山林。","source":"史密森尼亚洲艺术博物馆 · 竹画","url":"https://asia-archive.si.edu/learn/for-educators/teaching-china-with-the-smithsonian/explore-by-object/a-branch-of-bamboo/"}],["mountain-spirit",{"title":"山野有灵","kind":"原创设定","chapter":"第三章","body":"这只玉绿色的小山灵是本作原创生灵。它会戒备、回望、亲近与引路；它究竟是山中的精怪，还是月光留下的一场梦？不必急着找到唯一答案。","source":"本作原创设定","url":null}],["talisman",{"title":"纸符与符箓","kind":"宗教文化 · 原创演绎","chapter":"第四章","body":"符箓在道教传统中具有丰富的仪式与宗教意义，形式并不局限于黄纸朱字，也并非专为对付僵尸而存在。游戏符阵、符号与毛僵进化均为虚构机制，不是宗教仪式教程。","source":"斯坦福哲学百科全书 · 宗教道教","url":"https://plato.stanford.edu/entries/daoism-religion/"}]]);
+loreEntries.set('real-guardian',{title:'彩绘陶镇墓兽',chapter:'第一章',kind:'真实馆藏 · 原创异象',body:'【实】北魏至北齐，公元6世纪中后期，彩绘陶镇墓兽（高30.5厘米）。大都会艺术博物馆藏，编号1979.438。古代墓葬中的守护形象，器物造型与残彩可见真实照片。【虚】游戏将原型放大为荒山守墓石像，风起眼中微光为原创异象，并非史实。三维形体由照片推断，非文物扫描。',source:'The Metropolitan Museum of Art · 1979.438 · Public Domain / CC0',url:'https://www.metmuseum.org/art/collection/search/44797',photos:true});
 const discoveredLore=new Set(),interactables=new Map();
 let selectedLore=null;
 function registerInteractable(entry){if(!entry.id||typeof entry.onObserve!=='function')throw Error('invalid interactable');interactables.set(entry.id,entry);}
@@ -23,6 +24,8 @@ function renderLore(){
  document.getElementById('loreKind').textContent=v?v.chapter+' · '+v.kind:'';
  document.getElementById('loreBody').textContent=v?.body||'在旅途中观察生灵与器物，发现新的见闻。';
  const source=document.getElementById('loreSource');source.replaceChildren();
+ if(v?.photos){const fig=document.createElement('div');fig.id='guardianLorePhotos';fig.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0';for(let i=0;i<2;i++){const f=document.createElement('figure');f.style.cssText='margin:0;min-width:0';const im=document.createElement('img');im.src=GUARDIAN_ASSET.photos[i];im.alt='真实馆藏镇墓兽 '+(i===0?'侧面':'斜前方');im.style.cssText='width:100%;display:block;border-radius:6px;object-fit:contain;max-height:25vh';const c=document.createElement('figcaption');c.textContent=i===0?'原物侧面':'原物斜前方';f.append(im,c);fig.append(f);}source.append(fig);}
+
  if(v?.source){if(v.url){const a=document.createElement('a');a.href=v.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=v.source;source.append(a);}else source.textContent=v.source;}
 }
 function openLore(){if(!discoveredLore.size||mode!=='playing')return;renderLore();document.getElementById('loreCard').hidden=false;releaseMovement();}
@@ -49,7 +52,7 @@ function loreStep(r){
  if(near)return;
  let best=null,d=Infinity;
  for(const q of interactables.values()){
-  if(!q.position||discoveredLore.has(q.id.slice(5)))continue;
+  if(!q.position||(q.id!=='lore:real-guardian'&&discoveredLore.has(q.id.slice(5))))continue;
   const p=q.position(),n=Math.hypot(r.position.x-p.x,r.position.z-p.z);
   if(n<q.radius&&n<d){best=q;d=n;}
  }
