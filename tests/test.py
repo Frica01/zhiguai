@@ -359,7 +359,8 @@ with sync_playwright() as p:
   # Shared discovery: no auto-award, actual touch consent, cancellation, pause, one stable witness.
   move(-1.32,5.8);advance(40);before_moment=state();m=before_moment['sky']['moment']
   check('shared lantern requires explicit consent',before_moment['near']=='sky:shared-lantern' and '同赏' in page.locator('#interact').inner_text() and m['phase']=='unseen' and m['hold']==0 and m['starts']==0)
-  check('original lamp isolation baseline',m['otherCount']==5 and m['othersOriginal'] and m['matchingTassel'] and not m['unique'])
+  (root/'shared-lantern-baseline.json').write_text(json.dumps({'solo':solo,'before':before_moment},ensure_ascii=False,indent=2))
+  check('original lamp isolation baseline',m['otherCount']==7 and m['platformOtherCount']==5 and m['gateOtherCount']==2 and m['gateParents']==['village gate','village gate'] and m['othersOriginal'] and m['matchingTassel'] and not m['unique'])
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'56-lantern-before.png'))
   page.evaluate("""() => {window.__sharedEvents=[];for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>{if(e.target.closest?.('#interact'))window.__sharedEvents.push({type, trusted:e.isTrusted, pointerType:e.pointerType??null})},true)}""")
   page.locator('#interact').tap();advance(12);sharing=state();m=sharing['sky']['moment']

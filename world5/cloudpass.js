@@ -26,9 +26,9 @@ function skyScene(){
  cyl('altar column',0,.61,0,.28,.43,.63,mat('sky altar','#8194a0'),altar,8);
  const pearl=sph('moon heart',0,1.15,0,.48,.60,.48,light,altar,10);shadow.removeShadowCaster(pearl);
  gate(.35,-8.8);moon();
- let sharedLantern=null;
+ let sharedLantern=null;const platformLanterns=[];
  for(const z of [5.8,-.6,-5.0])for(const s of [-1,1]){
-  const lamp=lantern(s*2.0,1.05,z);
+  const lamp=lantern(s*2.0,1.05,z);platformLanterns.push(lamp);
   if(z===5.8&&s===-1)sharedLantern=lamp;
   box('cloud lantern post',s*2.0,.49,z,.08,.98,.08,mat('sky wood','#7f6752'));
  }
@@ -37,7 +37,7 @@ function skyScene(){
  const trace=group('cloud ability surface trace',0,.04,0);const ring=cyl('ability luminous ground seal',0,0,0,.86,.86,.025,jade,trace,20);shadow.removeShadowCaster(ring);
  const wisps=[];for(let i=0;i<5;i++){const q=sph('ability orbit mote',0,0,0,.14,.14,.14,jade,trace,5);shadow.removeShadowCaster(q);wisps.push(q);}
  trace.setEnabled(false);hero=heroModel(.3,6.1,3);
- skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,finished:false,blocked:0,recoveries:0,launches:0,burrows:0,cruiseAge:0,landing:null,landings:0,deniedLandings:0,resonance:null,companion:null,moment:{phase:'unseen',hold:0,starts:0,interruptions:0,completions:0,body:sharedBody,tassel:sharedTassel,original:sharedBody.material,local:null},trace,wisps,pearl,history:[]};
+ skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,finished:false,blocked:0,recoveries:0,launches:0,burrows:0,cruiseAge:0,landing:null,landings:0,deniedLandings:0,resonance:null,companion:null,moment:{phase:'unseen',hold:0,starts:0,interruptions:0,completions:0,body:sharedBody,tassel:sharedTassel,original:sharedBody.material,local:null,anchor:sharedLantern,platformLanterns},trace,wisps,pearl,history:[]};
 }
 function skyInside(z,range){return z>range[0]&&z<range[1];}
 function skyCross(a,b,range){return Math.max(a,b)>range[0]&&Math.min(a,b)<range[1];}
@@ -237,11 +237,13 @@ function skyMomentStep(s,r,dt){
 function skyMomentInspect(s){
  const m=s.moment;
  const lamps=scene.transformNodes.filter(n=>n.name==='red lantern');
- const other=lamps.filter(n=>n.position.x!==-2||n.position.z!==5.8).map(n=>n.getChildMeshes().find(x=>x.name==='body')).filter(Boolean);
+ const other=lamps.filter(n=>n!==m.anchor);
+ const platforms=other.filter(n=>m.platformLanterns.includes(n)),gates=other.filter(n=>!m.platformLanterns.includes(n));
+ const isolated=n=>['body','tassel'].every(name=>n.getChildMeshes().some(x=>x.name===name&&x.material===m.original));
  return {phase:m.phase,hold:m.hold,starts:m.starts,interruptions:m.interruptions,completions:m.completions,
   color:m.body.material.diffuseColor.asArray(),emissive:m.body.material.emissiveColor.asArray(),
   unique:m.body.material!==m.original,matchingTassel:m.tassel.material===m.body.material,
-  otherCount:other.length,othersOriginal:other.every(x=>x.material===m.original),originalColor:m.original.diffuseColor.asArray()};
+  otherCount:other.length,platformOtherCount:platforms.length,gateOtherCount:gates.length,gateParents:gates.map(n=>n.parent?.name??null),othersOriginal:other.every(isolated),originalColor:m.original.diffuseColor.asArray()};
 }
 function skyObserve(){
  const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen()||s.ability!=='ground'||!near)return;

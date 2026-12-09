@@ -120,3 +120,6 @@ CI48037835063 / 1839357实际27项已通过，三屏自然WebGL运行及试听�
 
 ## PROJECT ZHIGUAI · CLOUD ROAMING VII · 一灯有缘
 独立experience/16-shared-lantern。选择一处现有云崖灯笼(-2,1.05,5.8)的共享发现：云灵同行并在安全石台主动点击原观键同赏，1.2秒共同驻足后旧灯由橙转青玉并留下本次会话的见证；移动可取消恢复原灯、无奖励、可再次自愿开启、完成后不重复。云灵真实触发一次wonder回应，其他五灯共享原材质不变，仅一个局部材质克隆且不增加Mesh、面数、光源、地图、任务、按钮、音频或养成。保留原401项双路线断言，补独行反例、真实touch、取消恢复、暂停前后完整快照、原进度、局部材质隔离及一次性完成，实际前中后及重访截图。验收目标285 Mesh/46776三角面，原九段声音字节不变；艺术及乐趣须真人判断。不合并main、不部署、不改Skill、不用Codex及付费API。
+
+## CLOUD ROAMING VII FINAL · 灯笼统计精准修复
+候选4b5954e CI48226024301双路线在original lamp isolation baseline失败，真实artifact16248405149 SHA256 bfe7edb65e1b047c2e3bfbd197bd9feb17aea7ea8b90ebef50498fe3b6d4c5ff，125个文件CRC通过。A195/196 B196/197，原401项覆盖387项，14项重开/页面错误/两视口未到达。实际两路线companion-results/resonance-art快照otherCount=7,othersOriginal=true,matchingTassel=true,unique=false，285 Mesh/46776三角面；源gate()额外创建两盏red lantern，与原6盏石台灯共享材质。根因为统计范围错误。仅记录六盏实际石台节点引用，将原全场景扫描按对象身份区分五盏非目标石台灯与两盏云门灯；继续验证全部七盏灯的body和tassel共享原材质、额外校验两云门父节点，保留原断言名称及全部后续状态门禁，预先保存真实基线快照。玩法/材质渐变/声音不改。未到达初见截图与同赏过程，不宣称视觉收益或完成；原VI试玩和正式线上实际九音源字节相同，新候选未生成试玩包，运行字节待验。不重复旧CI、不改main或VI、不部署。
