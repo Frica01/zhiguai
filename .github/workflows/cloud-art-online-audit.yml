@@ -1,0 +1,54 @@
+name: Cloud Art · public Pages byte audit
+on:
+  push:
+    branches: [audit/cloud-art-online]
+permissions:
+  contents: read
+jobs:
+  online:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify actual public HTTPS bytes against accepted release
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request, hashlib, json, base64, pathlib
+          root='https://frica01.github.io/zhiguai/'
+          expected={
+            'assets/game.2b763f4db63f.js':'2b763f4db63ffa847f63c898456e88e631e32da08a43ed8629bd8cebb1c55fe4',
+            'assets/babylon-9.38.1.d7d3bb93f01d.js':'d7d3bb93f01d3dbdfca8a0ec8bd3baf3a8f5979ae7585535c12efc28a489686c',
+            'assets/rock.dc7460e71263.js':'dc7460e71263d5d7f4d71e280065551e2186294adf7f5185cf88b3b2a9351ca3',
+            'assets/boot.6645d9fdde3f.js':'6645d9fdde3f5aff4ae02f7cffa373dc855c75320515c7dc68542ae2f9f9c282',
+            'index.html':'8e198596d993c207753f5299f86e4a0662a869afd4c1fe576fb8fd61df9127e3',
+            'sw.js':'c43434cf213cb84f86adbddf2cda8a9b6421b1aff61558759981f9cbecddfe87',
+            'manifest.json':'3f9e5e3fd516e61e0c57de5fe4cdfbe5aa6965146dc43b190ae8885222d2dc92'
+          }
+          expected_audio={'earth':'bbf699b86cd46f24964454011c7c844d9fcb50125fbdd07628a278251bf75fb1','granny':'f697e21443553c078e7b03e759f163cde1501a97761cbf51dc7bf562c816cb65','watch':'5293925dd6bae59d652e6f8eac5879d88cc573ceb864bd23f27f35bb752c3ce2','guardian':'5bda32216171f88d93157e11f0f8fd2b39b215ecf294b78648031b8ef1fa48c8','priest':'e2ed1c9a41c56b78e6d4de0595dc0984f66873ef4f2afdeb3735cc783358f358','narration1':'079b4790db1375c46cdc7a45c75985afc3ec6cb0845c83358dab6adb51b19204','narration2':'d1bd82ca791fa01071ee5f50800fc11cc05fd2688b5866efaf8263d441709078','narration3':'f96568a1d8e67db940fd5197384eb67dfbfee8465d674e5e1087ed862b0f48d7','narration4':'fa37e3a87abdfe99441d6aad3fe3650d7d3f4449d0eb8b20e8d4d21626c00203'}
+          out=pathlib.Path('online-evidence'); out.mkdir()
+          report={'accepted_commit':'899dda5cd533300f00f0074c34346f6c8ffe5b54','deployment_run':48144860166,'origin':root,'files':{},'audio':{}}
+          sha=lambda data:hashlib.sha256(data).hexdigest()
+          for name,digest in expected.items():
+            try:
+              req=urllib.request.Request(root+name,headers={'Cache-Control':'no-cache','Accept-Encoding':'identity','User-Agent':'ZHIGUAI-Release-Audit/1.0'})
+              with urllib.request.urlopen(req,timeout=30) as r:
+                raw=r.read()
+                record={'status':r.status,'url':r.url,'bytes':len(raw),'sha256':sha(raw),'expected':digest,'pass':r.status==200 and sha(raw)==digest and r.url==root+name}
+              if name.startswith('assets/game.'):
+                pack=json.JSONDecoder().raw_decode(raw.decode().split('const voicePack=',1)[1])[0]
+                for k,v in pack.items():
+                  report['audio'][k]=sha(base64.b64decode(v.get('wav',v.get('mp3')),validate=True))
+              dest=out/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw)
+            except Exception as e:
+              record={'pass':False,'error':str(e),'expected':digest}
+            report['files'][name]=record
+          report['pass']=all(x['pass'] for x in report['files'].values()) and report['audio']==expected_audio
+          (out/'online-results.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
+          print(json.dumps(report,indent=2,ensure_ascii=False))
+          assert report['pass'],'Actual public release hash mismatch or unavailable'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloud-art-online-byte-evidence
+          path: online-evidence/
