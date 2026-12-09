@@ -22,8 +22,13 @@ second=second.replace('<script src="assets/babylon.js"></script>','<script>'+eng
 # JSON escaping protects inline script from closing markup in either nested document.
 encode=lambda x:json.dumps(x,ensure_ascii=True).replace('<','\\u003c')
 out=root/'journey-dist';out.mkdir(exist_ok=True)
-wrapper=(root/'journey/shell.html').read_text().replace('__VILLAGE_JSON__',encode(first)).replace('__MARKET_JSON__',encode(second)).replace('__VERSION__',os.environ.get('GITHUB_SHA','local')[:12])
+wrapper=(root/'journey/shell.html').read_text().replace('__VERSION__',os.environ.get('GITHUB_SHA','local')[:12]).replace('__VILLAGE_JSON__',encode(first)).replace('__MARKET_JSON__',encode(second))
 (out/'index.html').write_text(wrapper,encoding='utf-8')
+# Recover embedded payloads to prove the wrapper has not corrupted engine identifiers or bytes.
+import re
+match=re.search(r'const VILLAGE=(.*?),MARKET=(.*?);window\.__journeyQA=',wrapper,re.S)
+assert match and json.loads(match.group(1))==first and json.loads(match.group(2))==second
+assert '__VERSION__' in engine and engine.replace('</script','<\\/script') in first and engine.replace('</script','<\\/script') in second
 (out/'village-original.html').write_bytes((root/'REBIRTH-I-PLAYABLE.html').read_bytes())
 (out/'.nojekyll').touch()
 manifest={'candidate':os.environ.get('GITHUB_SHA','local'),'base':'2c47bfd91fc077d49d2360d886e643818b6287af','channel':'preview-candidate','public_release':False,'files':{p.name:sha(p.read_bytes()) for p in sorted(out.iterdir()) if p.is_file() and p.name!='version.json'}}

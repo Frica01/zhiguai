@@ -13,7 +13,9 @@ with sync_playwright() as p:
  page=ctx.new_page()
  page.on('pageerror',lambda e:(errors.append(str(e)),(root/'page-errors.json').write_text(json.dumps(errors,ensure_ascii=False))))
  page.goto('http://127.0.0.1:8767/?qa=1',wait_until='load')
- page.wait_for_function("document.querySelector('iframe')?.contentWindow?.__rebirth",timeout=15000)
+ try:page.wait_for_function("document.querySelector('iframe')?.contentWindow?.__rebirth",timeout=15000)
+ except Exception:
+  (root/'startup.json').write_text(json.dumps(page.evaluate("""()=>({errors:[],frame:!!document.querySelector('iframe'),engine:typeof document.querySelector('iframe')?.contentWindow?.BABYLON,ready:document.querySelector('iframe')?.contentDocument?.readyState,qa:!!document.querySelector('iframe')?.contentWindow?.__rebirth})"""),indent=2));page.screenshot(path=str(root/'startup-failed.png'));raise
  def f():return page.locator('iframe').content_frame
  def snap(api):return page.evaluate(f"document.querySelector('iframe').contentWindow.{api}.inspect()")
  def advance(api,n=1):page.evaluate(f"document.querySelector('iframe').contentWindow.{api}.advance({n})")
