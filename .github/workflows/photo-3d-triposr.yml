@@ -40,7 +40,8 @@ jobs:
           test "$(cat triposr-evidence/upstream-sha.txt)" = 107cefdc244c39106fa830359024f6a2f1c78871
           cp _triposr/LICENSE triposr-evidence/LICENSE-TripoSR.txt
           python -m pip install --retries 2 --timeout 30 torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --retries 2 --timeout 30 numpy==1.26.4 Pillow==10.4.0 scipy==1.14.1 scikit-image==0.24.0 opencv-python-headless==4.10.0.84 omegaconf==2.3.0 einops==0.7.0 transformers==4.35.0 huggingface-hub==0.25.2 trimesh==4.5.3 imageio==2.36.1 fast-simplification==0.1.11
+          python -m pip install --retries 2 --timeout 30 numpy==1.26.4 Pillow==10.4.0 scipy==1.14.1 scikit-image==0.24.0 opencv-python-headless==4.10.0.84 omegaconf==2.3.0 einops==0.7.0 transformers==4.35.0 tokenizers==0.14.1 huggingface-hub==0.17.3 trimesh==4.5.3 imageio==2.36.1 fast-simplification==0.1.11
+          python -m pip check
           python -m pip freeze > triposr-evidence/dependencies.txt
           free -m > triposr-evidence/memory.txt
       - run: timeout 390s python research/photo-3d-lab/triposr_cpu.py
