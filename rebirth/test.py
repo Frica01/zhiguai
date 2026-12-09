@@ -10,7 +10,7 @@ def check(name,value):
 with sync_playwright() as p:
  browser=p.chromium.launch(args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage'])
  ctx=browser.new_context(viewport={'width':844,'height':390},device_scale_factor=1,has_touch=True,is_mobile=True)
- page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+ page=ctx.new_page();page.on('pageerror',lambda e:(errors.append(str(e)),(root/'page-errors.json').write_text(json.dumps(errors,ensure_ascii=False,indent=2))))
  page.goto('http://127.0.0.1:8766/?qa=1',wait_until='load')
  page.wait_for_function('!!window.__rebirth',timeout=15000)
  def snap():return page.evaluate('__rebirth.inspect()')

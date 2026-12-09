@@ -102,7 +102,7 @@ function drawSoulPaper(q,awake,gaze){
  // All subsequent visits upload the same pixels, not a fresh anti-aliased redraw.
  let pixels=q.variants.get(key);
  if(!pixels){
-  const scratch=document.createElement('canvas');scratch.width=c.canvas.width;scratch.height=c.canvas.height;
+  const scratch=document.createElement('canvas');scratch.width=q.base.width;scratch.height=q.base.height;
   const p=scratch.getContext('2d',{willReadFrequently:true});p.putImageData(q.base,0,0);
   const c=p;
  if(paperSoul){
