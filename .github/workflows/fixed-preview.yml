@@ -1,0 +1,78 @@
+name: ZHIGUAI fixed Pages preview · exact accepted artifacts
+on:
+  push:
+    branches: [release/preview]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: zhiguai-pages-preview
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: 48232277331
+          github-token: ${{ github.token }}
+          path: _official
+      - uses: actions/download-artifact@v4
+        with:
+          name: atmosphere-i-preview-candidate
+          run-id: 48303138365
+          github-token: ${{ github.token }}
+          path: _candidate
+      - run: |
+          python preview-release/package.py
+          node --check _site/sw.js
+          python preview-release/public.py before
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          mkdir -p /tmp/zhiguai-fixed/zhiguai
+          cp -a _site/. /tmp/zhiguai-fixed/zhiguai/
+          python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/zhiguai-fixed >/tmp/preview-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/zhiguai/ >/dev/null && break; sleep 1; done
+          python preview-release/browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-package-evidence
+          path: preview-evidence/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  public-verification:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview-package-evidence
+          path: preview-evidence
+      - run: python preview-release/public.py after
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-public-evidence
+          path: preview-evidence/

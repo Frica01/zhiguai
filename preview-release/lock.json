@@ -1,0 +1,25 @@
+{
+  "stable": "e72da1ba33d0ac8bdd0d96ffd52530d94262656e",
+  "stableRun": 48232277331,
+  "stableArtifact": 16251185600,
+  "candidate": "14807f646d2a99df5eb3ca4c4a97c3fd70df16fe",
+  "candidateRun": 48303138365,
+  "candidateArtifact": 16284389308,
+  "root": {
+    "manifest.json": "3f9e5e3fd516e61e0c57de5fe4cdfbe5aa6965146dc43b190ae8885222d2dc92",
+    "index.html": "2ab424450068dcdb6dd7d826ec858dfe27f048ece811f50f2d955a7bcd96c605",
+    "assets/game.0146dd63fd41.js": "0146dd63fd419e2457226d4ce6ab4b6432337f23472d89a03d7e3641dd114be5",
+    "assets/babylon-9.38.1.d7d3bb93f01d.js": "d7d3bb93f01d3dbdfca8a0ec8bd3baf3a8f5979ae7585535c12efc28a489686c",
+    "assets/boot.6645d9fdde3f.js": "6645d9fdde3f5aff4ae02f7cffa373dc855c75320515c7dc68542ae2f9f9c282",
+    "assets/rock.dc7460e71263.js": "dc7460e71263d5d7f4d71e280065551e2186294adf7f5185cf88b3b2a9351ca3",
+    "sw.js": "3884ea8475fb58e8d1a87349ac9eabbf365a6bdd738783fd2b4f1774fbed33cc",
+    ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preview": {
+    ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ASSET-SOURCES.json": "ecf0446da9ac2b47d4cbb947bc1e8a79909965f71bab3c8d69b8679112e28fde",
+    "index.html": "06ac479fee825ee22fe038290c8eb34753d92e46b5971baa36ae6db0f50d02b5",
+    "version.json": "2d5f3c01fcacbd2c9ae883edf5d0fee46f70863a5956ceaf675ac9eeefc8480c",
+    "village-original.html": "631251bc02ba88b9d39803efe6c25350c6bb2fa988aef6a3d897659117113b64"
+  }
+}
