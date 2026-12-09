@@ -26,11 +26,18 @@ function skyScene(){
  cyl('altar column',0,.61,0,.28,.43,.63,mat('sky altar','#8194a0'),altar,8);
  const pearl=sph('moon heart',0,1.15,0,.48,.60,.48,light,altar,10);shadow.removeShadowCaster(pearl);
  gate(.35,-8.8);moon();
- for(const z of [5.8,-.6,-5.0])for(const s of [-1,1]){lantern(s*2.0,1.05,z);box('cloud lantern post',s*2.0,.49,z,.08,.98,.08,mat('sky wood','#7f6752'));}
+ let sharedLantern=null;
+ for(const z of [5.8,-.6,-5.0])for(const s of [-1,1]){
+  const lamp=lantern(s*2.0,1.05,z);
+  if(z===5.8&&s===-1)sharedLantern=lamp;
+  box('cloud lantern post',s*2.0,.49,z,.08,.98,.08,mat('sky wood','#7f6752'));
+ }
+ const sharedBody=sharedLantern.getChildMeshes().find(m=>m.name==='body');
+ const sharedTassel=sharedLantern.getChildMeshes().find(m=>m.name==='tassel');
  const trace=group('cloud ability surface trace',0,.04,0);const ring=cyl('ability luminous ground seal',0,0,0,.86,.86,.025,jade,trace,20);shadow.removeShadowCaster(ring);
  const wisps=[];for(let i=0;i<5;i++){const q=sph('ability orbit mote',0,0,0,.14,.14,.14,jade,trace,5);shadow.removeShadowCaster(q);wisps.push(q);}
  trace.setEnabled(false);hero=heroModel(.3,6.1,3);
- skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,finished:false,blocked:0,recoveries:0,launches:0,burrows:0,cruiseAge:0,landing:null,landings:0,deniedLandings:0,resonance:null,companion:null,trace,wisps,pearl,history:[]};
+ skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,finished:false,blocked:0,recoveries:0,launches:0,burrows:0,cruiseAge:0,landing:null,landings:0,deniedLandings:0,resonance:null,companion:null,moment:{phase:'unseen',hold:0,starts:0,interruptions:0,completions:0,body:sharedBody,tassel:sharedTassel,original:sharedBody.material,local:null},trace,wisps,pearl,history:[]};
 }
 function skyInside(z,range){return z>range[0]&&z<range[1];}
 function skyCross(a,b,range){return Math.max(a,b)>range[0]&&Math.min(a,b)<range[1];}
@@ -195,8 +202,52 @@ function skyCompanionStep(s,r,dt){
 function skyCompanionInspect(s){
  const q=s.companion;return q?{following:q.following,waiting:q.waiting,visible:q.root.isEnabled(),position:q.root.position.asArray(),bob:q.body.position.y,tilt:q.body.rotation.z,clock:q.clock,toggles:q.toggles,reunions:q.reunions,hiddenFrames:q.hiddenFrames,meshes:q.root.getChildMeshes().length,side:q.side,gesture:q.gesture,gestureAge:q.gestureAge,gestures:q.gestures,scale:q.body.scaling.asArray(),yaw:q.body.rotation.y,blink:q.blink,eyes:q.eyes.map(e=>e.scaling.y)}:null;
 }
+// One optional shared discovery, not a new collectible. Existing lamp geometry only.
+function skyMomentReady(s,r){
+ const q=s.companion;
+ return s.resonance?.phase==='complete'&&s.ability==='ground'&&!moving&&q?.following&&!q.waiting&&q.root.isEnabled()&&
+  Math.hypot(r.position.x+2,r.position.z-5.8)<.98&&
+  Math.hypot(q.root.position.x-r.position.x,q.root.position.z-r.position.z)<.90;
+}
+function skyMomentStart(s){
+ const m=s.moment;
+ if(m.phase!=='unseen'||!skyMomentReady(s,hero.root))return;
+ if(!m.local)m.local=m.original.clone('shared lantern unique jade material');
+ m.phase='sharing';m.hold=0;m.starts++;
+ m.body.material=m.local;m.tassel.material=m.local;
+ tell('与云灵同赏灯火 · 静静驻足，也可随时离开');
+}
+function skyMomentStep(s,r,dt){
+ const m=s.moment;if(m.phase!=='sharing')return;
+ if(!skyMomentReady(s,r)){
+  m.phase='unseen';m.hold=0;m.interruptions++;
+  m.local.diffuseColor.copyFrom(m.original.diffuseColor);m.local.emissiveColor.copyFrom(m.original.emissiveColor);
+  m.body.material=m.original;m.tassel.material=m.original;
+  tell('云灵随你继续前行');return;
+ }
+ m.hold=Math.min(1.2,m.hold+dt);
+ const u=skyEase(m.hold/1.2);
+ m.local.diffuseColor=B.Color3.Lerp(m.original.diffuseColor,C('#20c8ad'),u);
+ m.local.emissiveColor=B.Color3.Lerp(m.original.emissiveColor,C('#20c8ad').scale(.35),u);
+ if(m.hold>=1.2-1e-8){
+  m.hold=1.2;m.phase='complete';m.completions++;skyCompanionReact(s.companion,'wonder');
+  tell('一盏灯火 · 云灵与你共同见证');
+ }
+}
+function skyMomentInspect(s){
+ const m=s.moment;
+ const lamps=scene.transformNodes.filter(n=>n.name==='red lantern');
+ const other=lamps.filter(n=>n.position.x!==-2||n.position.z!==5.8).map(n=>n.getChildMeshes().find(x=>x.name==='body')).filter(Boolean);
+ return {phase:m.phase,hold:m.hold,starts:m.starts,interruptions:m.interruptions,completions:m.completions,
+  color:m.body.material.diffuseColor.asArray(),emissive:m.body.material.emissiveColor.asArray(),
+  unique:m.body.material!==m.original,matchingTassel:m.tassel.material===m.body.material,
+  otherCount:other.length,othersOriginal:other.every(x=>x.material===m.original),originalColor:m.original.diffuseColor.asArray()};
+}
 function skyObserve(){
  const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen()||s.ability!=='ground'||!near)return;
+ if(near.id==='sky:shared-lantern'){
+  skyMomentStart(s);near=null;document.getElementById('interact').disabled=true;skyHud();return;
+ }
  if(near.id==='sky:companion'&&s.companion){
   const q=s.companion;q.following=!q.following;q.toggles++;skyCompanionReact(q,q.following?'greet':'rest');
   tell(q.following?'云灵同行 · 随你御风':'云灵歇息 · 等你回来');
@@ -228,6 +279,8 @@ function skyHud(){
   else if(q.phase==='seeking'&&s.ability==='earth'&&!q.stone)document.getElementById('hint').textContent='金光岩印 · 遁地穿过标记下方';
   else if(q.phase==='return'&&s.ability==='ground'&&near?.id!=='sky:earth')document.getElementById('hint').textContent='双印已应 · 回月心石见证';
  }
+ if(s.moment.phase==='sharing')document.getElementById('hint').textContent='与云灵同赏灯火 · '+Math.round(s.moment.hold/1.2*100)+'% · 移动可离开';
+ else if(near?.id==='sky:shared-lantern')document.getElementById('hint').textContent='云灵望向旧灯 · 点击「观 · 同赏」';
  document.getElementById('jump').textContent=s.ability==='earth'?'遁':s.finished&&s.ability==='air'?'落':'飞';
 }
 function skyStep(dt){
@@ -249,7 +302,7 @@ function skyStep(dt){
  if(modeNow==='earth'&&before>SKY_ROCK[0]&&r.position.z<=SKY_ROCK[0]&&s.gap&&!s.earth){s.earth=true;collected++;s.history.push({type:'earth',height,from:before,to:r.position.z});tell('遁地穿石 · 月心石就在前方！');}
  if(modeNow==='ground'){r.position.y=0;hero.body.position.y=Math.max(0,Math.sin(s.clock*(moving?10:3.8)))*(moving?.24:.04);hero.body.rotation.x=0;if(skySafe(r.position.z))s.safe=[r.position.x,r.position.z];}
  else{r.position.y=height;hero.body.position.y=0;hero.body.rotation.x=modeNow==='air'?(cruising?(moving?.20:.06):.20):0;if(cruising){if(s.landing&&s.landing.elapsed>=SKY_LAND){s.landings++;skyFinishAbility(s,r);}}else{s.timer=Math.max(0,s.timer-dt);if(s.timer===0)skyFinishAbility(s,r);}}
- skyResonanceStep(s,r,dt,moving,previous);skyResonanceArtStep(s,dt);skyCompanionStep(s,r,dt);
+ skyResonanceStep(s,r,dt,moving,previous);skyResonanceArtStep(s,dt);skyCompanionStep(s,r,dt);skyMomentStep(s,r,dt);
  hero.body.rotation.z=Math.sin(s.clock*3)*.025;hero.tag.rotation.x=Math.sin(s.clock*6)*.18;
  for(const a of hero.arms)a.rotation.x=s.ability==='air'?.42:.12;
  s.trace.setEnabled(s.ability!=='ground');s.trace.position.set(r.position.x,.045,r.position.z);for(let i=0;i<s.wisps.length;i++){const a=s.clock*4+i*2*Math.PI/5;s.wisps[i].position.set(Math.cos(a)*.62,.11+Math.sin(a*2)*.06,Math.sin(a)*.62);}
@@ -257,7 +310,10 @@ function skyStep(dt){
  near=null;const btn=document.getElementById('interact');if(s.ability==='ground'&&s.gap&&((r.position.z>=SKY_ROCK[1]&&r.position.z<-1.05)||(s.awakened&&r.position.z<=SKY_ROCK[0]&&r.position.z>SKY_ROCK[0]-.9))){near={id:'sky:earth',label:'遁地穿石'};btn.textContent='遁 · 穿石';}
  else if(s.ability==='ground'&&s.earth&&!s.awakened&&Math.hypot(r.position.x-1.22,r.position.z+6.65)<1.35){near={id:'sky:moon',label:'月心石'};btn.textContent='观 · 月心石';}
  else if(s.finished&&s.ability==='ground'&&Math.hypot(r.position.x-1.22,r.position.z+6.65)<1.35&&(!s.resonance||s.resonance.phase==='return')){near={id:'sky:resonance',label:'云石共鸣'};btn.textContent=s.resonance?'观 · 见证':'观 · 共鸣';}
- else if(s.ability==='ground'&&s.companion?.root.isEnabled()&&Math.hypot(r.position.x-s.companion.root.position.x,r.position.z-s.companion.root.position.z)<1.0){
+ else if(s.moment.phase==='unseen'&&skyMomentReady(s,r)){
+  near={id:'sky:shared-lantern',label:'云灵同赏灯火'};btn.textContent='观 · 同赏';
+ }
+ else if(s.moment.phase!=='sharing'&&s.ability==='ground'&&s.companion?.root.isEnabled()&&Math.hypot(r.position.x-s.companion.root.position.x,r.position.z-s.companion.root.position.z)<1.0){
   near={id:'sky:companion',label:s.companion.following?'云灵歇息':'云灵同行'};btn.textContent=s.companion.following?'观 · 歇息':'观 · 同行';
  }
  btn.disabled=!near;if(!near)btn.textContent='观';
@@ -266,4 +322,4 @@ function skyStep(dt){
  if(!s.finished&&s.awakened&&s.ability==='ground'&&r.position.z<-7.95&&Math.abs(r.position.x-.35)<1.12){s.finished=true;skyHud();chapterNotice('飞天遁地 · 云门初开','毛僵学会了御风与遁地，踏云而行，成为飞僵。\n本次收集 '+total+' 件灵物 · 一路见闻 '+memories.size+' 篇','再走一遍','restart');}
  if(notice>0){notice-=dt;if(notice<=0)document.getElementById('toast').textContent='';}
 }
-function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,finished:s.finished,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,cruising:s.finished&&s.ability==='air',cruiseAge:s.cruiseAge,landing:s.landing?{...s.landing}:null,landings:s.landings,deniedLandings:s.deniedLandings,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled(),companion:skyCompanionInspect(s),resonance:s.resonance?{phase:s.resonance.phase,cloud:s.resonance.cloud,stone:s.resonance.stone,hold:s.resonance.hold,order:s.resonance.order.slice(),completions:s.resonance.completions,cloudVisible:s.resonance.cloudNode.isEnabled(),stoneVisible:s.resonance.stoneNode.isEnabled(),art:skyResonanceArtInspect(s.resonance)}:null}:null;}
+function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,finished:s.finished,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,cruising:s.finished&&s.ability==='air',cruiseAge:s.cruiseAge,landing:s.landing?{...s.landing}:null,landings:s.landings,deniedLandings:s.deniedLandings,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled(),companion:skyCompanionInspect(s),moment:skyMomentInspect(s),resonance:s.resonance?{phase:s.resonance.phase,cloud:s.resonance.cloud,stone:s.resonance.stone,hold:s.resonance.hold,order:s.resonance.order.slice(),completions:s.resonance.completions,cloudVisible:s.resonance.cloudNode.isEnabled(),stoneVisible:s.resonance.stoneNode.isEnabled(),art:skyResonanceArtInspect(s.resonance)}:null}:null;}

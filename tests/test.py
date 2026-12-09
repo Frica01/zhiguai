@@ -346,6 +346,9 @@ with sync_playwright() as p:
    advance();v=state()['sky']['companion'];blink_samples.append({'clock':v['clock'],'blink':v['blink'],'eyes':v['eyes'],'position':v['position']})
   check('resting eyes blink naturally and reopen',min(v['blink'] for v in blink_samples)<.30 and max(v['blink'] for v in blink_samples)==1 and all(abs(v['eyes'][0]-.068*v['blink'])<1e-8 and v['eyes'][0]==v['eyes'][1] and v['position']==calm['position'] for v in blink_samples))
   check('resting companion does not chase',s['sky']['companion']['position'][0]==pet['position'][0] and s['sky']['companion']['position'][2]==pet['position'][2])
+  # Without a following spirit the shared lantern is ordinary, even at the real location.
+  move(-1.32,5.8);advance(30);solo=state()
+  check('solo lamp visit does not offer shared moment',solo['near']!='sky:shared-lantern' and solo['sky']['moment']['phase']=='unseen' and solo['sky']['moment']['starts']==0 and not solo['sky']['moment']['unique'])
   move(.35,5.2);advance();page.locator('#interact').tap();advance(12);s=state()
   check('companion can voluntarily rejoin without duplicates',s['sky']['companion']['following'] and s['sky']['companion']['toggles']==3 and s['sky']['companion']['meshes']==6 and s['meshes']==q['meshes'])
   check('rejoining greets once without extra meshes',s['sky']['companion']['gesture']=='greet' and s['sky']['companion']['gestures']==4 and s['meshes']==285 and s['triangles']==46776)
@@ -353,6 +356,33 @@ with sync_playwright() as p:
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'51-companion-rejoin.png'))
   (root/'companion-results.json').write_text(json.dumps({'before':q,'paused':paused_pet,'end':s},ensure_ascii=False,indent=2))
   (root/'companion-life.json').write_text(json.dumps({'greet':greet,'reunion':reunion,'rest':calm,'blink':blink_samples,'end':s['sky']['companion']},ensure_ascii=False,indent=2))
+  # Shared discovery: no auto-award, actual touch consent, cancellation, pause, one stable witness.
+  move(-1.32,5.8);advance(40);before_moment=state();m=before_moment['sky']['moment']
+  check('shared lantern requires explicit consent',before_moment['near']=='sky:shared-lantern' and '同赏' in page.locator('#interact').inner_text() and m['phase']=='unseen' and m['hold']==0 and m['starts']==0)
+  check('original lamp isolation baseline',m['otherCount']==5 and m['othersOriginal'] and m['matchingTassel'] and not m['unique'])
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'56-lantern-before.png'))
+  page.evaluate("""() => {window.__sharedEvents=[];for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>{if(e.target.closest?.('#interact'))window.__sharedEvents.push({type, trusted:e.isTrusted, pointerType:e.pointerType??null})},true)}""")
+  page.locator('#interact').tap();advance(12);sharing=state();m=sharing['sky']['moment']
+  check('trusted touch starts a partial shared moment',m['phase']=='sharing' and m['starts']==1 and 0<m['hold']<1.2 and m['unique'] and m['matchingTassel'] and m['othersOriginal'] and m['color']!=m['originalColor'])
+  events=page.evaluate('window.__sharedEvents')
+  check('actual trusted touch events for shared moment',any(e['type']=='pointerdown' and e['trusted'] and e['pointerType']=='touch' for e in events) and any(e['type']=='pointerup' and e['trusted'] and e['pointerType']=='touch' for e in events))
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'57-lantern-sharing.png'))
+  run('d',3);advance();canceled=state();m=canceled['sky']['moment']
+  check('moving freely interrupts without reward or color residue',m['phase']=='unseen' and m['hold']==0 and m['interruptions']==1 and m['completions']==0 and not m['unique'] and m['color']==m['originalColor'] and m['othersOriginal'] and canceled['player']!=sharing['player'])
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'58-lantern-canceled.png'))
+  move(-1.32,5.8);advance(40);check('interrupted moment can be started again',state()['near']=='sky:shared-lantern')
+  page.locator('#interact').tap();advance(12);m_before=state()
+  page.locator('#menuOpen').tap();page.wait_for_function("qa.inspect().mode==='menu'",timeout=3000);m_paused=state();advance(60);m_after=state()
+  check('shared moment and companion freeze during pause',m_before['sky']['moment']==m_paused['sky']['moment']==m_after['sky']['moment'] and m_before['sky']['companion']==m_paused['sky']['companion']==m_after['sky']['companion'] and m_before['player']==m_after['player'])
+  page.locator('#menuClose').tap();page.wait_for_function("qa.inspect().mode==='playing'",timeout=3000);advance(45);done=state();m=done['sky']['moment']
+  check('shared lamp completes once and changes only itself',m['phase']=='complete' and m['hold']==1.2 and m['starts']==2 and m['interruptions']==1 and m['completions']==1 and m['unique'] and m['matchingTassel'] and m['othersOriginal'] and m['color'][1]>m['color'][0]+.5)
+  check('completion produces one real companion response',done['sky']['companion']['gestures']==5 and done['sky']['companion']['gesture']=='wonder' and done['player']==m_before['player'])
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'59-lantern-witness.png'))
+  advance(80);move(.35,7.0);advance(40);move(-1.32,5.8);advance(40);end_moment=state()
+  check('lamp remains stable on revisit without repeated discovery',end_moment['sky']['moment']==m and end_moment['near']!='sky:shared-lantern' and end_moment['sky']['companion']['gestures']==5)
+  check('shared discovery keeps precise budget and original progress',end_moment['meshes']==285 and end_moment['triangles']==46776 and end_moment['sky']['history']==prior['sky']['history'] and end_moment['sky']['resonance']['completions']==1 and all(end_moment[k]==prior[k] for k in ['total','collected','memories','lore','stage','gateReady']))
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'60-lantern-revisit.png'))
+  (root/'shared-lantern.json').write_text(json.dumps({'solo':solo,'before':before_moment,'sharing':sharing,'canceled':canceled,'pauseBefore':m_before,'paused':m_paused,'pauseAfter':m_after,'complete':done,'revisit':end_moment,'events':events},ensure_ascii=False,indent=2))
   page.locator('#menuOpen').click();page.locator('#advancedToggle').click();page.locator('#reset').click();page.locator('#resetConfirm').click()
  else:page.locator('#modalGo').click()
  check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and state()['sky'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])
