@@ -40,9 +40,9 @@ function mountainSpirit(x,z){
  return {root,body,head,tail,orbit,index:0,arrived:true,trust:0,state:'shy',journey:[],lastNotice:''};
 }
 function forestScene(){
- scene.clearColor=B.Color4.FromHexString('#829f9aff');scene.fogColor=C('#8ca9a2');scene.fogDensity=.014;scene.ambientColor=C('#c9dccb');
- const sky=scene.lights.find(l=>l.name==='sky'),sun=scene.lights.find(l=>l.name==='moon light');sky.diffuse=C('#e5f5e4');sky.groundColor=C('#8da898');sun.diffuse=C('#fff0cb');sky.intensity=.98;sun.intensity=1.36;
- const earth=mat('forest earth','#496959'),bank=mat('forest moss','#83a177'),stone=mat('bridge slate','#c3d1c5'),edge=mat('bridge carved edge','#91aaa1'),water=mat('creek jade','#428f99',.12),foam=mat('creek silver','#d0efe1',.22);
+ scene.clearColor=B.Color4.FromHexString('#829f9aff');scene.fogColor=C('#8ca9a2');scene.fogDensity=.014;scene.ambientColor=C('#9db6a2');
+ const sky=scene.lights.find(l=>l.name==='sky'),sun=scene.lights.find(l=>l.name==='moon light');sky.diffuse=C('#e5f5e4');sky.groundColor=C('#8da898');sun.diffuse=C('#fff0cb');sky.intensity=.70;sun.intensity=.92;
+ const earth=mat('forest earth','#496959'),bank=mat('forest moss','#73926b'),stone=mat('bridge slate','#c3d1c5'),edge=mat('bridge carved edge','#91aaa1'),water=mat('creek jade','#428f99',.12),foam=mat('creek silver','#d0efe1',.22);
  // River bed is open in the central terrain: banks terminate at the water.
  box('diorama forest foundation',0,-.62,0,19,.9,20,earth);
  for(const [z,d] of [[-5.9,8.2],[5.1,9.8]])box('moss bank',0,-.12,z,18.2,.25,d,bank);
@@ -54,7 +54,7 @@ function forestScene(){
    for(const s of [-1,1]){box('bridge parapet',s*1.88,y+.24,z,.21,.48,.31,edge);if(j%3===0)box('carved bridge cap',s*1.88,y+.52,z,.31,.12,.35,stone);}}
  for(const s of [-1,1])for(let i=0;i<14;i++){const z=-9+i*1.34+.3*rnd();if(Math.abs(z+.8)<1.6)continue;const x=s*(3.1+(i%3)*1.62+rnd()*.65);bamboo(x,z,3.6+rnd()*2.5,(rnd()-.5)*.15,i%3);}
  for(let i=0;i<12;i++){const s=i%2?1:-1,z=-8.7+i*1.48;if(Math.abs(z+.8)<1.6)continue;rock(s*(2.9+rnd()*3),0,z,.35+rnd()*.45,rnd()*6,mat('forest rock','#637d6e'));grass(s*(2.1+rnd()),z,.75+rnd()*.5);}
- const omens=[];for(let i=0;i<12;i++){const s=i%2?1:-1,z=-7.7+i*1.29;const o=sph('spirit light',s*(2.4+rnd()*1.2),.6+rnd()*.75,z,.10,.18,.10,mat('forest foxfire','#dcf9ba',.90),null,6);shadow.removeShadowCaster(o);omens.push({node:o,base:o.position.clone(),side:s,pair:Math.floor(i/2)});}
+ const omens=[];for(let i=0;i<12;i++){const s=i%2?1:-1,z=-7.7+i*1.29;const o=sph('spirit light',s*(2.4+rnd()*1.2),.6+rnd()*.75,z,.10,.18,.10,mat('forest foxfire','#83c875',.38),null,6);shadow.removeShadowCaster(o);omens.push({node:o,base:o.position.clone(),side:s,pair:Math.floor(i/2)});}
  const shrine=group('ancient stone arch',.35,0,-8.8);for(const s of [-1,1]){box('arch foot',s*1.25,.15,0,.74,.30,.70,edge,shrine);box('arch pillar',s*1.25,1.45,0,.35,2.55,.43,stone,shrine);cyl('arch cap',s*1.25,2.76,0,.45,.62,.19,edge,shrine,6);}
  box('arch lintel',0,2.86,0,3.35,.34,.60,edge,shrine);box('arch sign',0,2.58,.29,1.05,.38,.08,mat('shrine plaque','#3a5147'),shrine);lantern(-1.03,2.22,.26,shrine);lantern(1.03,2.22,.26,shrine);
  // Silhouettes beyond the near grove are low-poly hills, not new walkable area.

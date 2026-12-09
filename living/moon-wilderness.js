@@ -5,10 +5,10 @@ function moonWildBuild(){
  scene.clearColor=B.Color4.FromHexString('#334561ff');scene.fogColor=C('#41546e');scene.fogDensity=.011;
  scene.ambientColor=C('#8fa8c2');sky.intensity=.78;sky.diffuse=C('#c5d9f7');sky.groundColor=C('#687d98');
  sun.direction=V(.64,-1,.67);sun.position=V(-12,20,-13);sun.diffuse=C('#f6e7ce');sun.intensity=1.48;
- const moonNode=scene.meshes.find(n=>n.name==='moon');if(moonNode){moonNode.position.set(-24,19,-35);moonNode.scaling.setAll(5.8);}
+ const moonNode=scene.meshes.find(n=>n.name==='moon');if(moonNode){moonNode.position.set(-12,9,-45);moonNode.scaling.setAll(7);}
  // Three continuous concentric terrain bands, from underneath the old foundation to distant ridgelines.
  const rings=[10.7,15,25,43,70],N=48;
- function ridge(r,j){const a=j*Math.PI*2/N;return r===0?-1.35:r===1?-.42+.26*Math.sin(a*5):r===2?1.2+2.5*Math.sin(a*3+.4)**2:r===3?3.5+6*Math.sin(a*4+.7)**2:6+10*Math.sin(a*5+.25)**2;}
+ function ridge(r,j){const a=j*Math.PI*2/N;return r===0?-.16:r===1?-.10+.10*Math.sin(a*5):r===2?1.2+2.5*Math.sin(a*3+.4)**2:r===3?3.5+6*Math.sin(a*4+.7)**2:6+10*Math.sin(a*5+.25)**2;}
  for(let k=0;k<4;k++){
   const p=[],ix=[];for(let q=0;q<2;q++)for(let j=0;j<N;j++){const a=j*Math.PI*2/N,rad=rings[k+q];p.push(rad*Math.cos(a),ridge(k+q,j),rad*Math.sin(a));}
   for(let j=0;j<N;j++){const n=(j+1)%N;ix.push(j,N+j,n,n,N+j,N+n);}
@@ -42,7 +42,7 @@ function moonWildStep(dt){
  if(active&&q.cycle!==cycle){q.cycle=cycle;q.flights++;fxEmit('crow',V(-4,3,-2));}
  q.active=active;
  for(let i=0;i<q.birds.length;i++){const b=q.birds[i],u=Math.max(0,Math.min(1,(local-4-i*.15)/7.4));b.root.setEnabled(active&&local>=4+i*.15);
-  b.root.position.set(-5.2+i*.48+u*23,3.8+i*.35+5.7*Math.sin(u*1.35),-3.4-i*.67-u*9);b.root.rotation.y=Math.atan2(23,-9);
+  b.root.position.set(-5.6+i*.48+u*19,2.5+i*.16+2.2*Math.sin(u*1.35),3.8-i*.58-u*9);b.root.rotation.y=Math.atan2(19,-9);
   const flap=.62*Math.sin(q.clock*12-i*.8);b.wings[0].rotation.z=-flap;b.wings[1].rotation.z=flap;
  }
 }

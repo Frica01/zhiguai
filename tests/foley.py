@@ -8,12 +8,12 @@ def check(name,v):
 with sync_playwright() as p:
  b=launch_browser(p);pg=b.new_page(viewport={'width':844,'height':390},has_touch=True);errors=[];pg.on('pageerror',lambda e:errors.append(str(e)));load_game(pg);pg.evaluate('qa.stop()')
  state=lambda:pg.evaluate('qa.inspect()')
- for id in ['jump','land','startle','rooster','flap','hen','hatch','shell','dog','cat','knock']:
+ for id in ['jump','land','startle','rooster','flap','hen','hatch','shell','dog','cat','knock','crow']:
   a=pg.evaluate('(id)=>qa.fxPCM(id)',id);pcm=array.array('h',[round(max(-1,min(1,x))*32767) for x in a]);peak=max(map(abs,a));rms=math.sqrt(sum(x*x for x in a)/len(a))
   with wave.open(str(out/('foley-'+id+'.wav')),'wb') as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(22050);w.writeframes(pcm.tobytes())
   metrics[id]={'peak':peak,'rms':rms,'sha256':hashlib.sha256(pcm.tobytes()).hexdigest()}
   check(id+' valid PCM',.01<rms<.8 and .05<peak<1 and abs(a[0])<1e-6 and abs(a[-1])<.02)
- check('distinct waveforms',len({v['sha256'] for v in metrics.values()})==11)
+ check('distinct waveforms',len({v['sha256'] for v in metrics.values()})==12)
  near=pg.evaluate('qa.fxSpatial(0,0)');left=pg.evaluate('qa.fxSpatial(-3,0)');right=pg.evaluate('qa.fxSpatial(3,0)');far=pg.evaluate('qa.fxSpatial(12,0)')
  check('distance and stereo',near['gain']==1 and 0<left['gain']<1 and left['pan']<0<right['pan'] and far['gain']==0)
  pg.locator('#modalGo').tap();pg.locator('#introSkip').tap();pg.wait_for_function("qa.inspect().sound.context==='running'")

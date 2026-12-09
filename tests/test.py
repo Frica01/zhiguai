@@ -34,9 +34,17 @@ with sync_playwright() as p:
  page.evaluate('for(let i=0;i<110;i++)qa.step(.05)');night1=state()['moonWild'];check('gust bends trees without moving roots',night1['gust']>.1 and any(a['rotation']!=b['rotation'] for a,b in zip(night0['trees'],night1['trees'])) and all(a['position']==b['position'] for a,b in zip(night0['trees'],night1['trees'])))
  check('actual crow flight triggered once',night1['active'] and night1['flights']==1 and all(b['enabled'] for b in night1['birds']) and state()['fx']['seen'].get('crow')==1)
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'rebirth-moon-flight.png'))
+ moon_evidence={'before':night0,'flight':night1,'geometry':{k:state()[k] for k in ('meshes','triangles')},'fx':state()['fx']}
+ # Use real camera input for a lower-angle view of the moon and landscape.
+ page.mouse.move(480,260);page.mouse.down();page.mouse.move(480,190,steps=8);page.mouse.up()
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'rebirth-moon-low-angle.png'))
+ moon_evidence['lowAngleCamera']=state()['camera'];page.locator('#viewReset').click()
  page.locator('#menuOpen').click();paused=state()['moonWild'];page.evaluate('for(let i=0;i<20;i++)qa.step(.05)');check('moon wilderness pauses',state()['moonWild']==paused);page.locator('#menuClose').click()
  crow=page.evaluate("qa.fxPCM('crow')");check('crow synthetic PCM nonzero and bounded',.01<math.sqrt(sum(v*v for v in crow)/len(crow))<.8 and .05<max(map(abs,crow))<1)
  page.evaluate('for(let i=0;i<150;i++)qa.step(.05)');check('flock leaves without lingering nodes',not state()['moonWild']['active'] and not any(b['enabled'] for b in state()['moonWild']['birds']))
+ moon_evidence['after']=state()['moonWild'];moon_evidence['geometryAfter']={k:state()[k] for k in ('meshes','triangles')}
+ (root/'rebirth-moon-samples.json').write_text(json.dumps(moon_evidence,indent=2))
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'rebirth-moon-after-flight.png'))
  move(-1.42,5.7);page.evaluate('qa.step(.05)');check('coffin observation range',state()['near']=='coffin');page.locator('#interact').click();check('coffin memory recorded',state()['memories']==['coffin']);page.locator('#interact').click();check('memory idempotent',len(state()['memories'])==1)
  check('coffin lore',state()['lore']==['coffin-custom'])
  def optional_site(id):

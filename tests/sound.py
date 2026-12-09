@@ -3,7 +3,10 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import base64,wave,array,hashlib,json,math
 out=Path(__file__).resolve().parent.parent/'evidence';out.mkdir(exist_ok=True);checks=[];metrics={}
-def check(n,v):checks.append({'test':n,'pass':bool(v)});assert v,n
+def check(n,v):
+ checks.append({'test':n,'pass':bool(v)})
+ (out/'sound-results.json').write_text(json.dumps({'checks':checks,'metrics':metrics},indent=2))
+ assert v,n
 def pcm(raw):
  import io
  with wave.open(io.BytesIO(raw)) as w:
@@ -13,6 +16,9 @@ def stats(a):return {'rms':math.sqrt(sum(x*x for x in a)/len(a))/32767,'peak':ma
 with sync_playwright() as p:
  b=launch_browser(p);pg=b.new_page(viewport={'width':844,'height':390},has_touch=True);errors=[];pg.on('pageerror',lambda e:errors.append(str(e)));load_game(pg);pg.evaluate('qa.stop()')
  state=lambda:pg.evaluate('qa.inspect()')
+ # This original audio scenario explicitly exercises the modal chapter transition.
+ # The full journey separately verifies the soft transition with the workflow env.
+ pg.evaluate('qa.setChapterPrompts(true)')
  check('silent before gesture',not state()['sound']['unlocked'] and state()['sound']['voices']==0)
  for k in range(1,6):
   raw=base64.b64decode(pg.evaluate('(k)=>qa.soundRender(k,2)',k));a,n=pcm(raw);half=len(a)//2;m=stats(a);m['duration']=n/22050/2;m['sha256']=hashlib.sha256(raw).hexdigest();m['seam']=max(abs(a[half+i]-a[half-2+i])/32767 for i in range(2));metrics[str(k)]=m
