@@ -130,8 +130,14 @@ const markers=spots.map(q=>mesh(B.MeshBuilder.CreateTorus('interaction '+q.id,{d
 // Actual photography is a distant card, not a fake 3D reconstruction or a new traversable region.
 const atmosRoot=group('real and unreal landscape');
 const farTex=tex('real Jiuhuashan photographic distance',1024,768,(c,w,h)=>c.drawImage(realValley,0,0,w,h));
-const farMat=mat('mist-graded photographic backdrop','#ffffff',farTex);farMat.disableLighting=true;farMat.emissiveColor=C('#c4d2c5');farMat.specularColor=C('#000000');
-const farCard=mesh(B.MeshBuilder.CreatePlane('real mountain panorama',{width:34,height:25.5,sideOrientation:B.Mesh.DOUBLESIDE},scene),0,9.4,25,farMat,atmosRoot,false);farCard.receiveShadows=false;farCard.applyFog=false;
+// Keep the reviewed photograph byte-identical. Fill the complete perspective frustum
+// rather than expose the rectangular edge of a distant scenic card.
+const farMat=mat('mist-graded photographic backdrop','#000000');farMat.disableLighting=true;farMat.emissiveTexture=farTex;farMat.emissiveColor=C('#ffffff');farMat.specularColor=C('#000000');farMat.fogEnabled=false;
+const backdrop={width:104,height:78,y:-4,z:28};
+const farCard=mesh(B.MeshBuilder.CreatePlane('continuous real mountain distance',{width:backdrop.width,height:backdrop.height,sideOrientation:B.Mesh.DOUBLESIDE},scene),0,backdrop.y,backdrop.z,farMat,atmosRoot,false);farCard.receiveShadows=false;farCard.applyFog=false;
+// A non-traversable earth extension closes the stage edges without changing a single walkable bound.
+const outerGround=mat('weathered earth outside market','#53584e',plasterT);
+const terrain=box('continuous visual earth beneath old village',0,-.095,12,100,.12,74,outerGround,atmosRoot,false);terrain.receiveShadows=false;
 const bark=mat('dry desaturated branch bark','#3b3b32'),ruin=mat('crumbling old plaster','#888276'),weatherWood=mat('old rough dark wood','#4b4439'),ash=mat('dry grass and ash','#777467'),crowMat=mat('black crow plumage','#202a2a');
 crowMat.specularColor=C('#353b3b');
 function limb(n,a,b,base,tip,p){const delta=b.subtract(a),o=cyl(n,0,0,0,tip,base,delta.length(),bark,p,9,false);o.position=a.add(b).scale(.5);o.rotationQuaternion=B.Quaternion.FromUnitVectorsToRef(B.Axis.Y,delta.normalize(),new B.Quaternion());return o}
@@ -220,7 +226,7 @@ function stepAtmosphere(dt){
  }
  if(crow.stage==='flight'){
   crow.age=Math.min(4.3,crow.age+dt);const u=crow.age/4.3;
-  bird.position.set(-3.74+11.5*u,5.1+2.35*Math.sin(u*Math.PI)+.85*u,-3.7+15*u);
+  bird.position.set(-3.74+11.5*u,5.1+.65*Math.sin(u*Math.PI)+1.15*u*u,-3.7+15*u);
   bird.rotation.y=Math.atan2(-11.5,-15);bird.rotation.z=.08*Math.sin(u*6);
   for(const q of wings)q.g.rotation.z=q.s*(.08+.70*Math.sin(crow.age*18));
   if(crowPanner){crowPanner.positionX.value=bird.position.x;crowPanner.positionY.value=bird.position.y;crowPanner.positionZ.value=bird.position.z;}
@@ -229,8 +235,22 @@ function stepAtmosphere(dt){
  if(sound&&sound.listener.positionX){sound.listener.positionX.value=hero.position.x;sound.listener.positionY.value=1.6;sound.listener.positionZ.value=hero.position.z}
 }
 function atmosphereInspect(){
- const meshes=bird.getChildMeshes();let ymin=Infinity,ymax=-Infinity;for(const m of meshes){m.computeWorldMatrix(true);const bb=m.getBoundingInfo().boundingBox;ymin=Math.min(ymin,bb.minimumWorld.y);ymax=Math.max(ymax,bb.maximumWorld.y)}
- return {enabled:atmosphereOn,photo:{source:ATMOS_ART.photoSha,derived:ATMOS_ART.gradedSha,dimensions:[realValley.naturalWidth,realValley.naturalHeight],enabled:farCard.isEnabled(),texture:farTex.getSize()},camera:{position:cam.position.asArray(),rotation:cam.rotation.asArray(),fov:cam.fov},crow:{stage:crow.stage,age:crow.age,triggers:crow.triggers,position:bird.position.asArray(),wings:wings.map(q=>q.g.rotation.z),bounds:[ymin,ymax],visible:bird.isEnabled()},audio:{source:ATMOS_ART.crowSha,ready:!!crowAudio,frames:crowAudio?.length??0,duration:crowAudio?.duration??0,played:crow.played,error:crowAudioError,panner:crowPanner?{ref:crowPanner.refDistance,rolloff:crowPanner.rolloffFactor,gain:crowGain.gain.value}:null},fog:scene.fogDensity,sky:sky.intensity,sun:sun.intensity};
+ const meshes=bird.getChildMeshes(),W=engine.getRenderWidth(),H=engine.getRenderHeight(),vp=cam.viewport.toGlobal(W,H),transform=scene.getTransformMatrix();
+ let ymin=Infinity,ymax=-Infinity,projected=[Infinity,Infinity,-Infinity,-Infinity],vertexCount=0;
+ for(const m of meshes){
+  m.computeWorldMatrix(true);const bb=m.getBoundingInfo().boundingBox;ymin=Math.min(ymin,bb.minimumWorld.y);ymax=Math.max(ymax,bb.maximumWorld.y);
+  const pos=m.getVerticesData(B.VertexBuffer.PositionKind);if(!pos)continue;
+  for(let i=0;i<pos.length;i+=3){const p=B.Vector3.Project(V(pos[i],pos[i+1],pos[i+2]),m.getWorldMatrix(),transform,vp);
+   projected=[Math.min(projected[0],p.x),Math.min(projected[1],p.y),Math.max(projected[2],p.x),Math.max(projected[3],p.y)];vertexCount++;}
+ }
+ const corners=[];
+ for(const [x,y] of [[0,0],[W,0],[0,H],[W,H]]){
+  const n=B.Vector3.Unproject(V(x,y,0),W,H,B.Matrix.Identity(),cam.getViewMatrix(),cam.getProjectionMatrix()),f=B.Vector3.Unproject(V(x,y,1),W,H,B.Matrix.Identity(),cam.getViewMatrix(),cam.getProjectionMatrix()),v=f.subtract(n),p=n.add(v.scale((backdrop.z-n.z)/v.z));
+  corners.push([p.x,p.y]);
+ }
+ const edgeClear=Math.min(...corners.map(([x,y])=>Math.min(backdrop.width/2-Math.abs(x),backdrop.height/2-Math.abs(y-backdrop.y))));
+
+ return {enabled:atmosphereOn,photo:{source:ATMOS_ART.photoSha,derived:ATMOS_ART.gradedSha,dimensions:[realValley.naturalWidth,realValley.naturalHeight],enabled:farCard.isEnabled(),texture:farTex.getSize(),corners,edgeClear,terrain:terrain.isEnabled()},camera:{position:cam.position.asArray(),rotation:cam.rotation.asArray(),fov:cam.fov},crow:{stage:crow.stage,age:crow.age,triggers:crow.triggers,position:bird.position.asArray(),wings:wings.map(q=>q.g.rotation.z),bounds:[ymin,ymax],visible:bird.isEnabled(),projected,vertexCount,viewport:[W,H]},audio:{source:ATMOS_ART.crowSha,ready:!!crowAudio,frames:crowAudio?.length??0,duration:crowAudio?.duration??0,played:crow.played,error:crowAudioError,panner:crowPanner?{ref:crowPanner.refDistance,rolloff:crowPanner.rolloffFactor,gain:crowGain.gain.value,position:[crowPanner.positionX.value,crowPanner.positionY.value,crowPanner.positionZ.value]}:null,listener:sound?.listener.positionX?[sound.listener.positionX.value,sound.listener.positionY.value,sound.listener.positionZ.value]:null,context:sound?.state??null},fog:scene.fogDensity,sky:sky.intensity,sun:sun.intensity};
 }
 const state={phase:0,clock:0,paused:false,clue:false,lit:false,wrong:0,chosen:null,ending:0,finished:false,near:null,pending:null};
 atmosphere(true,true);

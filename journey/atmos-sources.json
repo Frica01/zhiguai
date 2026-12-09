@@ -11,7 +11,9 @@
       1024,
       768
     ],
-    "purpose": "real photographic valley, cool graded and edge-fogged; not a claim of abandoned village"
+    "purpose": "real photographic valley, cool graded and edge-fogged; not a claim of abandoned village",
+    "sha256": "a63bbbd0675a107f6ee0ccf2fa716191a5d2ee58a2adcf54c56b4decee075f6b",
+    "derived_sha256": "92db06487b9b3f0b34671aaf45b278585dc31bbb16dd9ad0f18d8d44b096da7f"
   },
   {
     "id": "crow",
@@ -23,7 +25,8 @@
     "rights": "PD-self worldwide dedication with unconditional fallback permission",
     "sha1": "00b9e66823f733aae67918f4c4dd3cfe6c1d4a41",
     "bytes": 41517,
-    "purpose": "real hooded crow recording, Finland, fictional ambience not Chinese species identification"
+    "purpose": "real hooded crow recording, Finland, fictional ambience not Chinese species identification",
+    "sha256": "16026c1a65e185bdee21c95f341c306d3687ebf2d4660e7ff2fcaa2538396098"
   },
   {
     "id": "historical-village-study",

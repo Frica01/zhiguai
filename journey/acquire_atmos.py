@@ -19,6 +19,7 @@ def make_atmos(root):
     raw=f.read(4000001);rec['final_url']=f.geturl()
    assert len(raw)<=4000000
    rec.update({'bytes_received':len(raw),'sha256':digest(raw)})
+   assert digest(raw)==row['sha256'],'reviewed source bytes changed'
    if row['id']=='crow':
     assert len(raw)==row['bytes'] and hashlib.sha1(raw).hexdigest()==row['sha1'] and raw[:4]==b'OggS'
     (evidence/'crow-original.ogg').write_bytes(raw)
@@ -33,6 +34,7 @@ def make_atmos(root):
     mask=Image.new('L',(w,h));mask.putdata([int(255*min(1,x/80,(w-1-x)/80,y/85,(h-1-y)/100)) for y in range(h) for x in range(w)])
     graded=Image.composite(graded,fog,mask)
     buf=io.BytesIO();graded.save(buf,'JPEG',quality=88,optimize=True);data=buf.getvalue()
+    assert digest(data)==row['derived_sha256'],'reviewed graded photo drift'
     (evidence/'jiuhuashan-graded.jpg').write_bytes(data)
     pack['photo']='data:image/jpeg;base64,'+base64.b64encode(data).decode('ascii');pack['photoSha']=digest(raw);pack['gradedSha']=digest(data)
     rec['derived_sha256']=digest(data);rec['derived_size']=list(graded.size)

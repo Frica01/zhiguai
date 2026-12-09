@@ -34,3 +34,4 @@ jobs:
         with:
           name: atmosphere-i-preview-candidate
           path: journey-dist/
+          include-hidden-files: true

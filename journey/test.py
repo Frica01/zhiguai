@@ -63,6 +63,7 @@ with sync_playwright() as p:
  check('atmos fixed camera B/A/B exact restoration',initial==restore and a['camera']==initial['camera'] and not diff.getbbox() and bool(ab.getbbox()))
  setatmos(False,True);page.screenshot(path=str(root/'atmos-original-camera.png'));setatmos(True,True)
  check('new closer composition is independent of puzzle state',snap(api)['state']==start['state'] and atmos()['camera']['fov']<.76)
+ check('real distant photo covers all four camera rays and earth extends stage',atmos()['photo']['edgeClear']>1 and atmos()['photo']['terrain'])
  # Real touch joystick and input events; no state injection.
  page.evaluate("""()=>{const d=document.querySelector('iframe').contentDocument;window.touchLog=[];for(const n of ['pointerdown','pointerup'])d.addEventListener(n,e=>{if(e.target.closest('#pad,#act,#choiceConfirm'))window.touchLog.push({type:n,trusted:e.isTrusted,pointer:e.pointerType,id:e.target.closest('#pad,#act,#choiceConfirm').id})},true)}""")
  cdp=ctx.new_cdp_session(page);r=f().locator('#pad').bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
@@ -82,6 +83,8 @@ with sync_playwright() as p:
  (root/'crow-flight.json').write_text(json.dumps(samples,indent=2))
  flying=[q['crow'] for q in samples if q['crow']['stage']=='flight']
  check('crow wing motion and upward passage',len(flying)>12 and min(q['bounds'][0] for q in flying)>4.4 and max(q['position'][1] for q in flying)>6 and len({round(q['wings'][0],3) for q in flying})>8)
+ check('all sampled actual flying crow vertices inside normal viewport',all(q['vertexCount']>100 and q['projected'][0]>1 and q['projected'][1]>1 and q['projected'][2]<q['viewport'][0]-1 and q['projected'][3]<q['viewport'][1]-1 for q in flying))
+ check('spatial panner tracks actual crow and listener coordinates',all(q['audio']['panner'] and max(abs(x-y) for x,y in zip(q['audio']['panner']['position'],q['crow']['position']))<1e-5 and q['audio']['listener'] is not None for q in samples if q['crow']['stage']=='flight'))
  check('real crow audio decoded and started exactly once',atmos()['audio']['ready'] and atmos()['audio']['played']==1 and atmos()['audio']['frames']>1000 and atmos()['audio']['panner']['rolloff']>0 and not atmos()['audio']['error'])
  check('crow returns scene to quiet, no repeated trigger',atmos()['crow']['stage']=='gone' and not atmos()['crow']['visible'] and atmos()['crow']['triggers']==1)
  shoot(api,'atmos-after-crow')
@@ -103,6 +106,7 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':w,'height':h});advance(api,6)
   for sel in ['#act','#pad','#pause']:
    r=f().locator(sel).bounding_box();check(f'{w} {sel} inside viewport',r['x']>=0 and r['y']>=0 and r['x']+r['width']<=w+1 and r['y']+r['height']<=h+1)
+  check(f'{w} photographic distance covers viewport',atmos()['photo']['edgeClear']>1)
   shoot(api,'09-viewport-'+str(w))
  events=page.evaluate('window.touchLog');check('trusted touch interaction',all(any(e['type']==typ and e['trusted'] and e['pointer']=='touch' and e['id']==target for e in events) for typ in ['pointerdown','pointerup'] for target in ['pad','act','choiceConfirm']))
  f().locator('#pause').tap();f().locator('#restart').tap();page.wait_for_function("document.querySelector('iframe')?.contentWindow?.__market && document.querySelector('iframe').contentWindow.__market.inspect().state.phase===0")
