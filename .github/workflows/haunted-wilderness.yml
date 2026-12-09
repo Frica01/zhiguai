@@ -1,0 +1,124 @@
+name: 荒山诡夜 · unified production candidate
+on:
+  push:
+    branches: [rebirth/05-haunted-wilderness]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  roaming:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ZHIGUAI_TEST_MODE: http
+      ZHIGUAI_USE_BUNDLED: '1'
+      ZHIGUAI_CHAPTER_PROMPTS: soft
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: guardian-original-photos
+          run-id: 48348248319
+          github-token: ${{ github.token }}
+          path: _source
+      - uses: actions/download-artifact@v4
+        with:
+          name: triposr-cpu-evidence
+          run-id: 48356672163
+          github-token: ${{ github.token }}
+          path: _ai
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m pip install --retries 2 --timeout 30 numpy==2.3.5 scipy==1.17.0 opencv-python-headless==4.13.0.92 trimesh==4.11.1 Pillow==12.3.0 playwright==1.57.0
+          python -m pip check
+          python research/guardian-return/prepare.py
+          python tools/build.py
+          python tools/world3-build.py
+          node --check docs/assets/game.*.js
+          node tests/cache-test.cjs
+          python -m playwright install --with-deps chromium
+      - run: |
+          python tests/serve.py >/tmp/zhiguai-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/zhiguai/ >/dev/null && break; sleep 1; done
+          status=0
+          ZHIGUAI_RESONANCE_ORDER=cloud python tests/test.py || status=1
+          ZHIGUAI_RESONANCE_ORDER=stone python tests/test.py || status=1
+          python tests/sound.py || status=1
+          python tests/foley.py || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: haunted-guardian-evidence
+          path: haunted-game-evidence/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guardian-return-evidence
+          path: evidence/
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: haunted-preview
+          path: docs/
+
+  photo-batch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: VAST-AI-Research/TripoSR
+          ref: 107cefdc244c39106fa830359024f6a2f1c78871
+          path: _triposr
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==1.26.4 Pillow==10.4.0 scipy==1.14.1 scikit-image==0.24.0 opencv-python-headless==4.10.0.84 omegaconf==2.3.0 einops==0.7.0 transformers==4.35.0 tokenizers==0.14.1 huggingface-hub==0.17.3 trimesh==4.5.3 imageio==2.36.1 fast-simplification==0.1.11
+          python -m pip check
+          mkdir -p haunted-photo-evidence
+          cp _triposr/LICENSE haunted-photo-evidence/TRIPOSR-LICENSE
+          timeout 390s python research/haunted-wilderness/photo-batch.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: haunted-photo-3d-evidence
+          path: haunted-photo-evidence/
+          retention-days: 14
+  narration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          mkdir -p haunted-voice-evidence "$RUNNER_TEMP/voice-bin"
+          python -m pip install --only-binary=:all: --timeout 20 --retries 2 imageio-ffmpeg==0.6.0
+          ln -sf "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" "$RUNNER_TEMP/voice-bin/ffmpeg"
+          echo "$RUNNER_TEMP/voice-bin" >> "$GITHUB_PATH"
+          python -m pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts==0.1.1 soundfile==0.14.0 huggingface-hub==0.36.2 numpy==2.5.5 transformers==4.57.3
+          python -m pip freeze > haunted-voice-evidence/dependencies.txt
+          python research/haunted-wilderness/narration.py prepare
+      - run: python -u research/haunted-wilderness/narration.py generate
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: haunted-narration-blind
+          path: |
+            haunted-voice-evidence/*.html
+            haunted-voice-evidence/*.wav
+            haunted-voice-evidence/*.json
+            haunted-voice-evidence/dependencies.txt
+          retention-days: 14
