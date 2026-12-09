@@ -86,6 +86,8 @@ with sync_playwright() as p:
  check('forest start preserves white form',state()['chapter']==3 and state()['stage']==1 and state()['total']==5 and state()['collected']==0 and len(state()['memories'])==3)
  check('no essence grind',state()['items']==[]);check('forest mesh budget',state()['meshes']<=700 and state()['triangles']<=50000)
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'12-forest-entry.png'))
+ omen_entry=state()['forest']['omens'];check('twelve actual forest omens',len(omen_entry)==12)
+ page.evaluate('for(let i=0;i<20;i++)qa.step(.05)');check('forest omens drift before encounter',state()['forest']['omens']!=omen_entry)
  move(.35,-8.2);check('forest gate locked before encounter',state()['mode']=='playing' and not state()['gateReady'])
  for i,(x,z) in enumerate([(0.65,3.5),(-0.65,-0.8),(0.55,-5.7)]):
   move(x,z);page.evaluate('for(let i=0;i<120;i++)qa.step(.05)')
@@ -95,6 +97,7 @@ with sync_playwright() as p:
   page.locator('#interact').click();check('one encounter only '+str(i),state()['collected']==i+1 and len(state()['forest']['journey'])==i+1)
   page.evaluate("document.getElementById('interact').click()");check('encounter idempotent '+str(i),state()['collected']==i+1)
   if i<2:check('no premature evolution '+str(i),state()['stage']==1 and not state()['gateReady'])
+ page.evaluate('for(let i=0;i<100;i++)qa.step(.05)');omen_final=state()['forest']['omens'];check('forest omens reveal the original gate',len(omen_final)==12 and all(1.60<abs(x)<2.60 and -8.1<z<-6.4 and .5<y<1.4 for x,y,z in omen_final));page.evaluate('qa.draw()');page.screenshot(path=str(root/'rebirth-forest-gate-omens.png'))
  optional_site('bamboo');check('forest lore',{'bamboo','mountain-spirit'}.issubset(state()['lore']));check('green evolution',state()['stage']==2 and state()['gateReady'] and state()['forest']['state']=='departed' and len(state()['memories'])==6 and state()['total']==5)
  page.evaluate('qa.jump();for(let i=0;i<7;i++)qa.step(.05)');check('green jump increased',state()['height']>1.10);page.evaluate('qa.draw()');page.screenshot(path=str(root/'16-green-evolution.png'));page.evaluate('for(let i=0;i<15;i++)qa.step(.05)')
  move(.35,-8.2);check('forest exit',state()['mode']==('playing' if soft else 'evolve') and state()['chapter']==(4 if soft else 3) and state()['stage']==2 and page.locator('#modal').is_hidden()==soft);page.evaluate('qa.draw()');page.screenshot(path=str(root/'17-world3-ending.png'))
