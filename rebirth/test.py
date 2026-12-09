@@ -69,6 +69,8 @@ with sync_playwright() as p:
  a,b,c=compare('soul-awake-paper')
  check('actual painted eye pixels change on first ring',all(q['awake'] for q in b['soul']['paper']) and all(q['eyeHash']!=old['eyeHash'] for q,old in zip(b['soul']['paper'],before['soul']['paper'])) and all(x['eyeHash']!=y['eyeHash'] for x,y in zip(a['soul']['paper'],b['soul']['paper'])))
  check('no guardian detachment at first ring',all(not q['enabled'] for q in b['soul']['guardians']))
+ early=captures['03a-first-glance']['soul']['paper'];late=b['soul']['paper']
+ check('real gaze change updates eye pixels',any(x['gaze']!=y['gaze'] and x['eyeHash']!=y['eyeHash'] for x,y in zip(early,late)))
  act();check('premature second ring cannot solve',snap()['state']['phase']==2 and snap()['state']['rejected']==1 and snap()['state']['solved']==0 and snap()['door']==[0,0])
  go(-2.45,1.55);act();check('misaligned mirror actual beam',snap()['state']['phase']==2 and snap()['beam']==[False,True,False] and snap()['state']['mirror']==1)
  shoot('04-wrong-light')

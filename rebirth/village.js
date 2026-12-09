@@ -68,7 +68,14 @@ function plaque(n,text,x,y,z,w,h,p=null){const t=tex(n,512,256,(c,W,H)=>{paper(c
 const scroll=plaque('returned name register','归 生 簿|姓名 · 已失',0,1.65,6.98,1.45,.73);scroll.setEnabled(false);
 // Paper villagers: folded sheet geometry plus authored ink linework, deliberately non-human silhouette.
 function villagerPaint(c,w,h,co){c.clearRect(0,0,w,h);path(c,[[62,467],[76,258],[117,212],[139,198],[115,172],[107,116],[140,66],[188,65],[222,115],[216,174],[192,198],[219,211],[267,257],[288,467]],'#ead8ad','#826e4b',4);path(c,[[76,258],[117,212],[165,258],[217,212],[267,257],[282,450],[62,450]],co,'#76573a',5);path(c,[[117,212],[164,258],[218,212],[191,300],[165,332],[140,300]],'#e7c98b','#5e5140',4);oval(c,165,144,50,66,'#f1deb4','#816949',4);path(c,[[110,110],[126,67],[164,51],[201,67],[221,110],[181,101],[146,107]],'#354b41','#65533c',3);line(c,[[133,143],[151,146]],'#393e31',4);line(c,[[179,146],[198,143]],'#393e31',4);oval(c,139,161,12,6,'#cc7961');oval(c,192,161,12,6,'#cc7961');line(c,[[158,179],[174,179]],'#973e30',4);line(c,[[92,340],[239,340]],'#ebcd83',8);line(c,[[165,332],[165,450]],'#76573a',4);for(let y=362;y<443;y+=26){line(c,[[86,y],[133,y+9]],'#cbb883',2);line(c,[[197,y+9],[249,y]],'#cbb883',2)}line(c,[[165,65],[165,461]],'rgba(93,77,50,.22)',3)}
-const villagers=[],paperArts=[];for(let i=0;i<4;i++){const coords=[[-1.4,-2.8],[2.6,.3],[-2.7,1.7],[2.9,3.7]][i],g=group('folded paper villager '+i,coords[0],0,coords[1]);g.rotation.y=Math.PI*.8;g.scaling.setAll(1.12);let t=tex('hand-painted paper figure '+i,350,512,(c,w,h)=>villagerPaint(c,w,h,['#b25d43','#477c6b','#ba9952','#6b897e'][i]));let m=mat('paper cut figure '+i,'#ffffff',t);m.useAlphaFromDiffuseTexture=true;t.hasAlpha=true;m.backFaceCulling=false;m.emissiveColor=C('#262519');let ps=[-.62,0,0,0,0,.075,.62,0,0,-.62,1.96,0,0,1.96,.075,.62,1.96,0];custom('folded paper surface',ps,[0,1,3,1,4,3,1,2,4,2,5,4],[0,0,.5,0,1,0,0,1,.5,1,1,1],m,g,false);villagers.push(g);paperArts.push({g,t,color:['#b25d43','#477c6b','#ba9952','#6b897e'][i],key:null,awake:false,gaze:0,eyeHash:null})}
+function stablePaperTexture(name,paint){
+ const canvas=document.createElement('canvas');canvas.width=350;canvas.height=512;
+ canvas.getContext('2d',{willReadFrequently:true});
+ const texture=new B.DynamicTexture(name,canvas,scene,true);
+ const c=texture.getContext();paint(c,350,512);texture.update();texture.anisotropicFilteringLevel=4;
+ return texture;
+}
+const villagers=[],paperArts=[];for(let i=0;i<4;i++){const coords=[[-1.4,-2.8],[2.6,.3],[-2.7,1.7],[2.9,3.7]][i],g=group('folded paper villager '+i,coords[0],0,coords[1]);g.rotation.y=Math.PI*.8;g.scaling.setAll(1.12);let t=stablePaperTexture('hand-painted paper figure '+i,(c,w,h)=>villagerPaint(c,w,h,['#b25d43','#477c6b','#ba9952','#6b897e'][i]));let m=mat('paper cut figure '+i,'#ffffff',t);m.useAlphaFromDiffuseTexture=true;t.hasAlpha=true;m.backFaceCulling=false;m.emissiveColor=C('#262519');let ps=[-.62,0,0,0,0,.075,.62,0,0,-.62,1.96,0,0,1.96,.075,.62,1.96,0];custom('folded paper surface',ps,[0,1,3,1,4,3,1,2,4,2,5,4],[0,0,.5,0,1,0,0,1,.5,1,1,1],m,g,false);villagers.push(g);paperArts.push({g,t,color:['#b25d43','#477c6b','#ba9952','#6b897e'][i],key:null,awake:false,gaze:0,eyeHash:null,base:t.getContext().getImageData(0,0,t.getContext().canvas.width,t.getContext().canvas.height),variants:new Map()})}
 // Hero: human-scale robe silhouette and hat. Profiled continuous skirt, painted collar, paper talisman.
 const hero=group('nameless small jiangshi',.2,0,-5.6),body=group('hero articulated body',0,0,0,hero);body.scaling.setAll(1.12);
 function lathe(n,points,m,p){const shape=points.map(([r,y])=>V(r,y,0));return mesh(B.MeshBuilder.CreateLathe(n,{shape,tessellation:24,cap:B.Mesh.CAP_ALL},scene),0,0,0,m,p)}
@@ -90,7 +97,14 @@ let paperSoul=true;
 function eyeHash(c){let h=2166136261;for(const b of c.getImageData(110,128,110,48).data)h=Math.imul(h^b,16777619);return (h>>>0).toString(16).padStart(8,'0')}
 function drawSoulPaper(q,awake,gaze){
  const key=[paperSoul,awake,gaze].join(':');if(q.key===key)return;
- const c=q.t.getContext();villagerPaint(c,350,512,q.color);
+ const c=q.t.getContext();
+ // Every variant is generated once from the original immutable painted pixels.
+ // All subsequent visits upload the same pixels, not a fresh anti-aliased redraw.
+ let pixels=q.variants.get(key);
+ if(!pixels){
+  const scratch=document.createElement('canvas');scratch.width=c.canvas.width;scratch.height=c.canvas.height;
+  const p=scratch.getContext('2d',{willReadFrequently:true});p.putImageData(q.base,0,0);
+  const c=p;
  if(paperSoul){
   // Deliberately drawn seams and folds, never volumetric flesh.
   line(c,[[117,217],[128,255],[115,307],[128,352],[108,432]],'rgba(69,49,37,.60)',2.5);
@@ -107,7 +121,9 @@ function drawSoulPaper(q,awake,gaze){
    line(c,[[151,179],[158,182],[168,182],[179,178]],'#963e31',3);
   }
  }
- q.t.update();q.key=key;q.awake=awake&&paperSoul;q.gaze=paperSoul&&awake?gaze:0;q.eyeHash=eyeHash(c);
+  pixels=c.getImageData(0,0,c.canvas.width,c.canvas.height);q.variants.set(key,pixels);
+ }
+ c.putImageData(pixels,0,0);q.t.update();q.key=key;q.awake=awake&&paperSoul;q.gaze=paperSoul&&awake?gaze:0;q.eyeHash=eyeHash(c);
 }
 // Painted guardians detach as paper cutouts, not generic humanoid sculptures.
 // Alpha silhouette retains the exact original painted design; a folded 3D sheet gives depth.
