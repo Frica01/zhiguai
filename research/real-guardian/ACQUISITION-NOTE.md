@@ -1,0 +1,2 @@
+# 精准来源补验
+原候选877973e / CI48339238734 reference失败；已下载实际artifact16301889726，SHA256 dd435f191ea3ab5e187037211a15e1810a6d61e1a9d4dc5a673f690333790826，ZIP CRC通过。原始museum-object.json确认objectID=44797，accessionNumber=1979.438，isPublicDomain=true；两张预选照片均在primaryImage/additionalImages。API真实字段为accessionNumber而非objectNumber。仅修字段并新增图片URL集合核对，原图片/权利/大小/解码门禁不变。此分支不改游戏运行源或测试，不重复正在运行的游戏回归；后续验收核实源/派生证据。
