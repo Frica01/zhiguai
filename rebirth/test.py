@@ -33,8 +33,10 @@ with sync_playwright() as p:
   page.locator('#act').tap();advance(2)
  start=snap();check('real Babylon WebGL',start['engine']['renderer'] and start['active']>50)
  check('fresh state no forced story',start['state']['phase']==0 and start['state']['bells']==0 and not start['state']['paused'] and not start['visible'])
- check('one micro courtyard budget',start['mesh']<=500 and start['triangles']<=160000)
  shoot('01-arrival')
+ (root/'initial-state.json').write_text(json.dumps(start,ensure_ascii=False,indent=2))
+ print('initial geometry',start['mesh'],start['triangles'],flush=True)
+ check('one micro courtyard budget',start['mesh']<=500 and start['triangles']<=160000)
  # actual trusted touch joystick; no test teleport
  cdp=ctx.new_cdp_session(page);r=page.locator('#pad').bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
  page.evaluate("""() => {window.events=[];for(const type of ['pointerdown','pointerup'])document.addEventListener(type,e=>{if(e.target.closest?.('#pad,#act'))window.events.push({type,trusted:e.isTrusted,pointerType:e.pointerType,target:e.target.closest('#pad,#act').id})},true)}""")
