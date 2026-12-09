@@ -1,0 +1,44 @@
+name: REBIRTH II · moonlit wilderness
+on:
+  push:
+    branches: [rebirth/02-moonlit-wilderness]
+permissions:
+  contents: read
+jobs:
+  roaming:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ZHIGUAI_TEST_MODE: http
+      ZHIGUAI_USE_BUNDLED: '1'
+      ZHIGUAI_CHAPTER_PROMPTS: soft
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python tools/build.py
+          python tools/world3-build.py
+          node --check docs/assets/game.*.js
+          node tests/cache-test.cjs
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - run: |
+          python tests/serve.py > /tmp/zhiguai-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/zhiguai/ >/dev/null && break; sleep 1; done
+          status=0
+          ZHIGUAI_RESONANCE_ORDER=cloud python tests/test.py || status=1
+          ZHIGUAI_RESONANCE_ORDER=stone python tests/test.py || status=1
+          python tests/sound.py || status=1
+          python tests/foley.py || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rebirth-moon-evidence
+          path: evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rebirth-moon-preview
+          path: docs/

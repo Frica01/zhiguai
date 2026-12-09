@@ -1,5 +1,5 @@
 // SOUND II / micro lab. Original, deterministic, non-vocal foley synthesis.
-const fxDefs={jump:[.23,.12,3],land:[.19,.13,3],startle:[.28,.13,4],rooster:[.68,.14,2],flap:[.46,.12,2],hen:[.34,.10,1],hatch:[.55,.11,2],shell:[.22,.11,2],dog:[.42,.17,3],cat:[.68,.12,3],knock:[.42,.10,2]};
+const fxDefs={jump:[.23,.12,3],land:[.19,.13,3],startle:[.28,.13,4],rooster:[.68,.14,2],flap:[.46,.12,2],hen:[.34,.10,1],hatch:[.55,.11,2],shell:[.22,.11,2],dog:[.42,.17,3],cat:[.68,.12,3],knock:[.42,.10,2],crow:[1.12,.22,2]};
 const fxRate=22050,fxLimit=6;
 let fxNodes=[],fxCache=new Map(),fxContext=null,fxBus=null,fxScene=null,fxSeen={},fxPlayed={},fxPeak=0,fxLast=new Map();
 function fxPCM(id){
@@ -18,9 +18,10 @@ function fxPCM(id){
   else if(id==='dog'){hz=150+90*Math.exp(-u*9);y=.75*(pulse(0,.17)+pulse(.20,.22));}
   else if(id==='cat'){hz=670-340*u+110*Math.sin(u*Math.PI);y=.72;}
   else if(id==='knock'){hz=265;y=.7*(Math.exp(-t*45)+(t>.22?Math.exp(-(t-.22)*45):0));}
+  else if(id==='crow'){hz=210+95*Math.exp(-u*3)+22*Math.sin(t*31);y=.78*(pulse(.02,.33)+.8*pulse(.44,.31));}
   phase+=2*Math.PI*hz/fxRate;
   if(['flap','shell'].includes(id))a[i]=y;
-  else a[i]=y*(.70*Math.sin(phase)+.22*Math.sin(phase*2)+.08*Math.sin(phase*3))+(id==='dog'?low*.15*pulse(0,.42):0);
+  else a[i]=y*(.70*Math.sin(phase)+.22*Math.sin(phase*2)+.08*Math.sin(phase*3))+(id==='dog'?low*.15*pulse(0,.42):id==='crow'?y*(low*.30+noise*.14):0);
   a[i]*=Math.min(1,t/.012,(dur-t)/.035);
  }
  return a;

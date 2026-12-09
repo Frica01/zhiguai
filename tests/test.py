@@ -29,6 +29,14 @@ with sync_playwright() as p:
    if abs(pz-z)>.12:run('w' if z<pz else 's',round(abs(pz-z)/speed/.05))
    if state()['mode']!='playing' or state()['chapter']!=ch:break
  check('title',state()['mode']=='title');check('chapter preference',state()['ux']['chapterPrompts']==(not soft));page.locator('#modalGo').click();check('intro entered',state()['mode']=='intro');page.evaluate('for(let i=0;i<130;i++)qa.step(.05)');check('start',state()['chapter']==1 and state()['mode']=='playing')
+ night0=state()['moonWild'];check('moon wilderness scale and bounded flock',night0['extent']==140 and len(night0['birds'])==5 and len(night0['trees'])>=3)
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'rebirth-moon-before-gust.png'))
+ page.evaluate('for(let i=0;i<110;i++)qa.step(.05)');night1=state()['moonWild'];check('gust bends trees without moving roots',night1['gust']>.1 and any(a['rotation']!=b['rotation'] for a,b in zip(night0['trees'],night1['trees'])) and all(a['position']==b['position'] for a,b in zip(night0['trees'],night1['trees'])))
+ check('actual crow flight triggered once',night1['active'] and night1['flights']==1 and all(b['enabled'] for b in night1['birds']) and state()['fx']['seen'].get('crow')==1)
+ page.evaluate('qa.draw()');page.screenshot(path=str(root/'rebirth-moon-flight.png'))
+ page.locator('#menuOpen').click();paused=state()['moonWild'];page.evaluate('for(let i=0;i<20;i++)qa.step(.05)');check('moon wilderness pauses',state()['moonWild']==paused);page.locator('#menuClose').click()
+ crow=page.evaluate("qa.fxPCM('crow')");check('crow synthetic PCM nonzero and bounded',.01<math.sqrt(sum(v*v for v in crow)/len(crow))<.8 and .05<max(map(abs,crow))<1)
+ page.evaluate('for(let i=0;i<150;i++)qa.step(.05)');check('flock leaves without lingering nodes',not state()['moonWild']['active'] and not any(b['enabled'] for b in state()['moonWild']['birds']))
  move(-1.42,5.7);page.evaluate('qa.step(.05)');check('coffin observation range',state()['near']=='coffin');page.locator('#interact').click();check('coffin memory recorded',state()['memories']==['coffin']);page.locator('#interact').click();check('memory idempotent',len(state()['memories'])==1)
  check('coffin lore',state()['lore']==['coffin-custom'])
  def optional_site(id):
@@ -65,6 +73,7 @@ with sync_playwright() as p:
  page.evaluate('qa.jump(); for(let i=0;i<7;i++)qa.step(.05)'); check('jump airborne',state()['height']>.7);page.evaluate('for(let i=0;i<15;i++)qa.step(.05)')
  move(.35,-8.2);check('first exit',state()['mode']==('playing' if soft else 'evolve') and state()['chapter']==(2 if soft else 1) and state()['stage']==1 and page.locator('#modal').is_hidden()==soft);page.evaluate('qa.draw()');page.screenshot(path=str(root/'03-evolution.png'))
  if not soft:page.locator('#modalGo').click()
+ check('moon wilderness released on chapter change',state()['moonWild'] is None)
  check('village start',state()['chapter']==2 and state()['stage']==1 and state()['total']==3 and state()['collected']==0)
  move(-1.42,5.5);page.evaluate('qa.step(.05)');check('well observation range',state()['near']=='well');page.locator('#interact').click();check('memory across chapters',len(state()['memories'])==2);move(1.42,.34);page.evaluate('qa.step(.05)');check('lamp range',state()['near']=='lamp');page.locator('#interact').click();check('all memories',len(state()['memories'])==3);check('village lore',{'well','lamp'}.issubset(state()['lore']))
 

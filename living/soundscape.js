@@ -28,18 +28,19 @@ function synthSound(key){
  }
  for(let j=0;j<16;j++){
   const t=2*j*p.beat, dur=(j%4===3?1.20:1.78)*p.beat;
-  voice(music,t,dur,p.root+12+p.melody[j],.095,j%2?.22:-.22,p.voice);
+  voice(music,t,dur,p.root+12+p.melody[j],key===1?.047:.095,j%2?.22:-.22,p.voice);
   if((key===2||key===3)&&j%4===1)voice(music,t+1.25*p.beat,.62*p.beat,p.root+12+p.melody[(j+1)%16],.037,.45,p.voice);
   if(j%2===0)voice(music,t,3.65*p.beat,p.root+p.bass[Math.floor(j/4)],.048,-.12,key===4?'bell':'silk');
   if(j%4===0)voice(music,t,2.8*p.beat,p.root+7+p.bass[Math.floor(j/4)],.025,.35,'silk');
  }
  let a=0,b=0,c=0;
- const level={night:.042,village:.023,bamboo:.065,temple:.033,room:.015}[p.air];
+ const level={night:.065,village:.023,bamboo:.065,temple:.033,room:.015}[p.air];
  for(let i=0;i<n;i++){
   const t=i/SOUND_RATE,x=noise();a+=.035*(x-a);b+=.006*(x-b);c+=.017*(noise()-c);
   const wave=.65+.25*Math.sin(SOUND_TAU*2*t/seconds)+.10*Math.sin(SOUND_TAU*5*t/seconds);
   const edge=Math.min(1,i/(SOUND_RATE*.065),(n-1-i)/(SOUND_RATE*.065));
   air[0][i]=(a*level*2.6+b*level*3.1)*wave*edge;air[1][i]=(c*level*2.8+b*level*2.8)*wave*edge;
+  if(key===1){const th=SOUND_TAU*t/seconds,wind=(.45+.55*(.5+.5*Math.cos(3*th-1))**2),drone=(.028*Math.sin(1530*th)+.017*Math.sin(2290*th))*(.7+.3*Math.sin(th)**2);music[0][i]+=drone;music[1][i]+=drone*.9;air[0][i]+=(x-a)*.027*wind*edge;air[1][i]+=(x-c)*.019*wind*edge;}
   if(key===3){const flow=(x-a)*.011*(.7+.3*Math.sin(SOUND_TAU*3*t/seconds))*edge;air[0][i]+=flow;air[1][i]+=flow*.72;}
  }
  // Synthetic birds/insects, distant wooden knocks, wind chimes and indoor low creaks.
