@@ -1,0 +1,37 @@
+name: PAPER SOUL II · uncanny rites
+on:
+  push:
+    branches: [rebirth/03-uncanny-rites]
+permissions:
+  contents: read
+jobs:
+  slice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python rebirth/build.py
+          node --check rebirth-dist/village.js
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+      - run: |
+          python -m http.server 8766 --bind 127.0.0.1 --directory rebirth-dist >/tmp/rebirth-http.log 2>&1 &
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          python rebirth/test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-soul-ii-evidence
+          path: rebirth-evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper-soul-ii-playable
+          path: |
+            REBIRTH-I-PLAYABLE.html
+            rebirth-dist/

@@ -38,6 +38,13 @@ with sync_playwright() as p:
   try:advance(n)
   finally:page.keyboard.up(key)
  def go(x,z):
+  if x==2.45 and z==-3.3:
+   # Approach around the left side if north of the solid bell.
+   cur=snap()['player']
+   if cur[2]>-3.2:
+    if abs(cur[0])>.04:axis('a' if cur[0]>0 else 'd',round(abs(cur[0])/(.025*3.1)))
+    cur=snap()['player']
+    axis('s',round(abs(z-cur[2])/(.025*3.1)))
   cur=snap()['player']
   for k,d in [('x',x-cur[0]),('z',z-cur[2])]:
    if abs(d)>.04:axis(('d' if d>0 else 'a') if k=='x' else ('w' if d>0 else 's'),round(abs(d)/(.025*3.1)))
@@ -60,10 +67,20 @@ with sync_playwright() as p:
  cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y-27,'id':1}]});advance(16)
  cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});advance()
  check('touch joystick actually moves',snap()['player'][2]>start['player'][2]+.4)
- go(2.45,-2.35);check('bell cannot skip clue',snap()['state']['phase']==0 and page.locator('#act').is_disabled())
+ go(2.45,-3.3);check('bell cannot skip clue',snap()['state']['phase']==0 and page.locator('#act').is_disabled())
+ axis('w',40);blocked=snap();shoot('bell-solid-contact')
+ check('solid bell blocks actual forward movement',blocked['bell']['distance']>=blocked['bell']['radius']-1e-9 and blocked['player'][2]<-3.15 and blocked['bell']['separated'])
+ axis('s',5);check('solid bell permits retreat',snap()['player'][2]<blocked['player'][2]-.25)
  go(-1.4,-3.45);act();check('paper clue unlocks bell only',snap()['state']['phase']==1 and snap()['state']['bells']==0)
  shoot('02-paper-clue')
- go(2.45,-2.35);before=snap();act();shoot('03a-first-glance');advance(50);s=snap()
+ go(2.45,-3.3);before=snap();act();shoot('03a-first-glance')
+ bellSamples=[]
+ for _ in range(25):
+  advance(2);bellSamples.append(snap()['bell'])
+ (root/'bell-sweep.json').write_text(json.dumps(bellSamples,indent=2))
+ check('actual ringing bell remains clear of posts and player',min(q['postClear'] for q in bellSamples)>.005 and all(q['separated'] for q in bellSamples) and max(abs(q['angle']) for q in bellSamples)>.03)
+ s=snap()
+ check('first ring cools scene to second mood',abs(s['mood']['progress']-1)<1e-8 and s['mood']['sun']<start['mood']['sun'] and s['mood']['density']>start['mood']['density'])
  check('first bell changes paper orientation and reveals light',s['state']['phase']==2 and s['state']['bells']==1 and s['beam']==[True,False,False] and any(abs(a-b)>.2 for a,b in zip(s['paper'],before['paper'])))
  shoot('03-paper-awakens')
  a,b,c=compare('soul-awake-paper')
@@ -79,15 +96,27 @@ with sync_playwright() as p:
  page.locator('#pause').tap();s=snap();advance(60);v=snap()
  check('pause freezes world and puzzle',s['state']==v['state'] and s['player']==v['player'] and s['door']==v['door'] and s['paper']==v['paper'])
  page.locator('#resume').tap();check('resume preserves position',snap()['player']==s['player'] and not snap()['state']['paused'])
- go(2.45,-2.35);act();shoot('06a-guardian-eyes-onset')
+ go(2.45,-3.3);act();shoot('06a-guardian-eyes-onset')
  onset=snap();check('second ring detaches both actual folded surfaces',all(q['enabled'] and not q['painting'] and q['depth']>.1 and q['triangles']==192 for q in onset['soul']['guardians']))
  advance(20);a,b,c=compare('soul-guardian-mid')
  check('paper relief moves forward and separates from gate',all(q['position'][2]<old['position'][2] and abs(q['position'][0])>abs(old['position'][0]) for q,old in zip(b['soul']['guardians'],onset['soul']['guardians'])) and 0<b['state']['open']<1)
  page.locator('#pause').tap();gp=snap();advance(60);gq=snap()
  check('detaching guardian pauses exactly',gp['soul']==gq['soul'] and gp['state']==gq['state'] and gp['door']==gq['door'])
+ check('atmospheric transition pauses exactly',gp['mood']==gq['mood'])
  page.locator('#resume').tap();advance(80);s=snap()
  check('second correct bell awakens door once',s['state']['phase']==4 and s['state']['bells']==2 and s['state']['solved']==1 and s['state']['open']==1 and min(abs(x) for x in s['door'])>1.3)
  shoot('06-guardian-awakens')
+ check('second ring enters third mood with warm focal light',abs(snap()['mood']['progress']-2)<1e-8 and snap()['mood']['gateLight']>.7)
+ # All three atmospheric profiles at the same exact scene and gameplay frame.
+ natural=snap();moodEvidence=[]
+ for i in [0,1,2]:
+  page.evaluate(f'__rebirth.setMoodPreview({i})')
+  moodEvidence.append(snap());page.screenshot(path=str(root/('mood-'+str(i)+'.png')))
+ page.evaluate('__rebirth.setMoodPreview(null)');restored=snap()
+ page.screenshot(path=str(root/'mood-restored.png'))
+ (root/'mood-comparison.json').write_text(json.dumps({'natural':natural,'profiles':moodEvidence,'restored':restored},ensure_ascii=False,indent=2))
+ check('three moods preserve identical original world state',all(all(q[k]==natural[k] for k in ['state','player','paper','door','beam','mirror','mesh','triangles','viewport','soul','bell']) for q in moodEvidence) and restored['mood']==natural['mood'])
+ check('three moods have ordered lighting contrast',moodEvidence[0]['mood']['sun']>moodEvidence[1]['mood']['sun']>moodEvidence[2]['mood']['sun'] and moodEvidence[0]['mood']['density']<moodEvidence[1]['mood']['density']<moodEvidence[2]['mood']['density'])
  a,b,c=compare('soul-guardian-open')
  check('open gate retains both folded paper guardians',all(q['enabled'] and q['position'][2]<-.70 and abs(q['position'][0])>1.9 for q in b['soul']['guardians']) and all(not q['enabled'] and q['painting'] for q in a['soul']['guardians']))
  check('cannot ring solved puzzle twice',page.locator('#act').is_disabled())
