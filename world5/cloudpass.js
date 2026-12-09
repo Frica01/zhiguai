@@ -37,7 +37,7 @@ function skyScene(){
  const trace=group('cloud ability surface trace',0,.04,0);const ring=cyl('ability luminous ground seal',0,0,0,.86,.86,.025,jade,trace,20);shadow.removeShadowCaster(ring);
  const wisps=[];for(let i=0;i<5;i++){const q=sph('ability orbit mote',0,0,0,.14,.14,.14,jade,trace,5);shadow.removeShadowCaster(q);wisps.push(q);}
  trace.setEnabled(false);hero=heroModel(.3,6.1,3);
- skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,finished:false,blocked:0,recoveries:0,launches:0,burrows:0,cruiseAge:0,landing:null,landings:0,deniedLandings:0,resonance:null,companion:null,moment:{phase:'unseen',hold:0,starts:0,interruptions:0,completions:0,body:sharedBody,tassel:sharedTassel,original:sharedBody.material,local:null,anchor:sharedLantern,platformLanterns},trace,wisps,pearl,history:[]};
+ skyTrial={clock:0,ability:'ground',timer:0,safe:[.3,6.1],gap:false,earth:false,awakened:false,finished:false,blocked:0,recoveries:0,launches:0,burrows:0,cruiseAge:0,landing:null,landings:0,deniedLandings:0,resonance:null,companion:null,reflection:{opens:0,last:null},moment:{phase:'unseen',hold:0,starts:0,interruptions:0,completions:0,body:sharedBody,tassel:sharedTassel,original:sharedBody.material,local:null,anchor:sharedLantern,platformLanterns},trace,wisps,pearl,history:[]};
 }
 function skyInside(z,range){return z>range[0]&&z<range[1];}
 function skyCross(a,b,range){return Math.max(a,b)>range[0]&&Math.min(a,b)<range[1];}
@@ -245,8 +245,29 @@ function skyMomentInspect(s){
   unique:m.body.material!==m.original,matchingTassel:m.tassel.material===m.body.material,
   otherCount:other.length,platformOtherCount:platforms.length,gateOtherCount:gates.length,gateParents:gates.map(n=>n.parent?.name??null),othersOriginal:other.every(isolated),originalColor:m.original.diffuseColor.asArray()};
 }
+// A voluntary conclusion at the original gate. Reflect actual events, never award progress.
+function skyReflectionReady(s,r){
+ return s.finished&&s.ability==='ground'&&r.position.z<-7.95&&Math.abs(r.position.x-.35)<1.12;
+}
+function skyReflectionOpen(s){
+ if(!skyReflectionReady(s,hero.root))return;
+ const q=s.companion,record={total,memories:memories.size,stage,flight:s.gap,earth:s.earth,
+  resonance:s.resonance?.phase==='complete',companion:!!q?.toggles,following:!!q?.following,lantern:s.moment.phase==='complete'};
+ const lines=['从荒山醒来，走过古村、竹海与道观，你终于在云崖学会御风遁地。'];
+ if(record.resonance)lines.push('云石相应，月心石记下了你的足迹。');
+ if(record.companion)lines.push(record.following?'小云灵还在身边，愿与你继续云游。':'你曾与云灵结伴，今夜各自安歇。');
+ if(record.lantern)lines.push('那盏青玉灯，仍为你们留着一抹微光。');
+ lines.push('一路见闻 '+record.memories+' 篇 · 灵物 '+record.total+' 件','此程有尽，天地仍广。');
+ const body=lines.join('\n');
+ s.reflection.opens++;s.reflection.last={...record,body};
+ near=null;document.getElementById('interact').disabled=true;releaseMovement();
+ overlay('云门回望 · 一路有情',body,'继续云游','resume');
+}
 function skyObserve(){
  const s=skyTrial;if(!s||mode!=='playing'||loreOpen()||npcOpen()||s.ability!=='ground'||!near)return;
+ if(near.id==='sky:reflection'){
+  skyReflectionOpen(s);return;
+ }
  if(near.id==='sky:shared-lantern'){
   skyMomentStart(s);near=null;document.getElementById('interact').disabled=true;skyHud();return;
  }
@@ -283,6 +304,7 @@ function skyHud(){
  }
  if(s.moment.phase==='sharing')document.getElementById('hint').textContent='与云灵同赏灯火 · '+Math.round(s.moment.hold/1.2*100)+'% · 移动可离开';
  else if(near?.id==='sky:shared-lantern')document.getElementById('hint').textContent='云灵望向旧灯 · 点击「观 · 同赏」';
+ else if(near?.id==='sky:reflection')document.getElementById('hint').textContent='云门仍在 · 点击「观 · 回望」回顾此程';
  document.getElementById('jump').textContent=s.ability==='earth'?'遁':s.finished&&s.ability==='air'?'落':'飞';
 }
 function skyStep(dt){
@@ -312,6 +334,9 @@ function skyStep(dt){
  near=null;const btn=document.getElementById('interact');if(s.ability==='ground'&&s.gap&&((r.position.z>=SKY_ROCK[1]&&r.position.z<-1.05)||(s.awakened&&r.position.z<=SKY_ROCK[0]&&r.position.z>SKY_ROCK[0]-.9))){near={id:'sky:earth',label:'遁地穿石'};btn.textContent='遁 · 穿石';}
  else if(s.ability==='ground'&&s.earth&&!s.awakened&&Math.hypot(r.position.x-1.22,r.position.z+6.65)<1.35){near={id:'sky:moon',label:'月心石'};btn.textContent='观 · 月心石';}
  else if(s.finished&&s.ability==='ground'&&Math.hypot(r.position.x-1.22,r.position.z+6.65)<1.35&&(!s.resonance||s.resonance.phase==='return')){near={id:'sky:resonance',label:'云石共鸣'};btn.textContent=s.resonance?'观 · 见证':'观 · 共鸣';}
+ else if(skyReflectionReady(s,r)){
+  near={id:'sky:reflection',label:'云门回望'};btn.textContent='观 · 回望';
+ }
  else if(s.moment.phase==='unseen'&&skyMomentReady(s,r)){
   near={id:'sky:shared-lantern',label:'云灵同赏灯火'};btn.textContent='观 · 同赏';
  }
@@ -324,4 +349,4 @@ function skyStep(dt){
  if(!s.finished&&s.awakened&&s.ability==='ground'&&r.position.z<-7.95&&Math.abs(r.position.x-.35)<1.12){s.finished=true;skyHud();chapterNotice('飞天遁地 · 云门初开','毛僵学会了御风与遁地，踏云而行，成为飞僵。\n本次收集 '+total+' 件灵物 · 一路见闻 '+memories.size+' 篇','再走一遍','restart');}
  if(notice>0){notice-=dt;if(notice<=0)document.getElementById('toast').textContent='';}
 }
-function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,finished:s.finished,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,cruising:s.finished&&s.ability==='air',cruiseAge:s.cruiseAge,landing:s.landing?{...s.landing}:null,landings:s.landings,deniedLandings:s.deniedLandings,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled(),companion:skyCompanionInspect(s),moment:skyMomentInspect(s),resonance:s.resonance?{phase:s.resonance.phase,cloud:s.resonance.cloud,stone:s.resonance.stone,hold:s.resonance.hold,order:s.resonance.order.slice(),completions:s.resonance.completions,cloudVisible:s.resonance.cloudNode.isEnabled(),stoneVisible:s.resonance.stoneNode.isEnabled(),art:skyResonanceArtInspect(s.resonance)}:null}:null;}
+function skyInspect(){const s=skyTrial;return s?{ability:s.ability,timer:s.timer,gap:s.gap,earth:s.earth,awakened:s.awakened,finished:s.finished,blocked:s.blocked,recoveries:s.recoveries,launches:s.launches,burrows:s.burrows,cruising:s.finished&&s.ability==='air',cruiseAge:s.cruiseAge,landing:s.landing?{...s.landing}:null,landings:s.landings,deniedLandings:s.deniedLandings,safe:s.safe.slice(),history:s.history.slice(),trace:s.trace.isEnabled(),companion:skyCompanionInspect(s),moment:skyMomentInspect(s),reflection:{opens:s.reflection.opens,last:s.reflection.last?{...s.reflection.last}:null},resonance:s.resonance?{phase:s.resonance.phase,cloud:s.resonance.cloud,stone:s.resonance.stone,hold:s.resonance.hold,order:s.resonance.order.slice(),completions:s.resonance.completions,cloudVisible:s.resonance.cloudNode.isEnabled(),stoneVisible:s.resonance.stoneNode.isEnabled(),art:skyResonanceArtInspect(s.resonance)}:null}:null;}

@@ -173,6 +173,18 @@ with sync_playwright() as p:
  move(.35,-8.2);check('fifth chapter ending',state()['mode']==('playing' if soft else 'complete') and state()['chapter']==5 and state()['stage']==4 and state()['sky']['finished'] and page.locator('#modal').is_hidden()==soft);page.evaluate('qa.draw()');page.screenshot(path=str(root/'30-world5-ending.png'));final=state()
  if soft:
   run('s',8);check('continued free movement',state()['player'][2]>final['player'][2] and state()['sky']['finished']);move(.35,-8.2);check('no repeated modal',page.locator('#modal').is_hidden() and state()['sky']['finished'])
+  # The original ending remains sufficient. A voluntary reflection must not require any optional event.
+  advance();base_reflection=state()
+  check('base ending offers voluntary reflection without auto opening',base_reflection['near']=='sky:reflection' and base_reflection['sky']['reflection']['opens']==0 and page.locator('#modal').is_hidden())
+  page.locator('#interact').tap();page.wait_for_function("qa.inspect().mode==='paused'",timeout=3000)
+  base_open=state();base_record=base_open['sky']['reflection']['last']
+  check('ordinary journey reflection uses only actual events',base_open['sky']['reflection']['opens']==1 and base_record['flight'] and base_record['earth'] and not base_record['resonance'] and not base_record['companion'] and not base_record['lantern'] and base_record['total']==base_open['total'] and base_record['memories']==len(base_open['memories']) and base_record['stage']==base_open['stage'])
+  check('ordinary reflection text truthful and visible',page.locator('#modalTitle').inner_text()=='云门回望 · 一路有情' and page.locator('#modalBody').text_content()==base_record['body'] and '青玉灯' not in base_record['body'] and '云灵' not in base_record['body'] and page.locator('#modalGo').inner_text()=='继续云游')
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'61-reflection-base.png'))
+  advance(60);base_paused=state()
+  check('reflection freezes actual world without progress changes',base_paused['sky']==base_open['sky'] and base_paused['player']==base_open['player'] and all(base_paused[k]==base_reflection[k] for k in ['total','collected','memories','lore','stage','gateReady']))
+  page.locator('#modalGo').tap();page.wait_for_function("qa.inspect().mode==='playing'",timeout=3000);advance()
+  check('reflection returns to original journey without reset',state()['player']==base_reflection['player'] and state()['sky']['finished'] and state()['sky']['reflection']['opens']==1 and page.locator('#modal').is_hidden())
   # Post-awakening free travel: same corridor, both rock faces usable, no duplicate rewards.
   prior=state()
   move(.35,-3.7);advance();check('awakened reverse earth seal accessible',state()['near']=='sky:earth' and state()['sky']['finished'])
@@ -384,6 +396,29 @@ with sync_playwright() as p:
   check('shared discovery keeps precise budget and original progress',end_moment['meshes']==285 and end_moment['triangles']==46776 and end_moment['sky']['history']==prior['sky']['history'] and end_moment['sky']['resonance']['completions']==1 and all(end_moment[k]==prior[k] for k in ['total','collected','memories','lore','stage','gateReady']))
   page.evaluate('qa.draw()');page.screenshot(path=str(root/'60-lantern-revisit.png'))
   (root/'shared-lantern.json').write_text(json.dumps({'solo':solo,'before':before_moment,'sharing':sharing,'canceled':canceled,'pauseBefore':m_before,'paused':m_paused,'pauseAfter':m_after,'complete':done,'revisit':end_moment,'events':events},ensure_ascii=False,indent=2))
+  # Revisit the original cloud gate through real flight and underground travel.
+  move(.35,3.45);page.locator('#jump').tap();advance(25);touch_forward(10);advance(20)
+  page.locator('#jump').tap();advance(45)
+  check('return toward gate by actual safe flight',state()['sky']['ability']=='ground' and state()['player'][2]<=1.15)
+  move(.35,-1.72);advance();tap_earth();advance(12);touch_forward(8);advance(100)
+  move(.35,-8.2);advance();rich_before=state()
+  check('optional experiences never lock the original reflection',rich_before['near']=='sky:reflection' and rich_before['sky']['reflection']['opens']==1 and rich_before['sky']['moment']==end_moment['sky']['moment'])
+  page.evaluate("""() => {window.__reflectionEvents=[];for(const type of ['pointerdown','pointerup'])document.addEventListener(type,e=>{if(e.target.closest?.('#interact'))window.__reflectionEvents.push({type,trusted:e.isTrusted,pointerType:e.pointerType??null})},true)}""")
+  page.locator('#interact').tap();page.wait_for_function("qa.inspect().mode==='paused'",timeout=3000)
+  rich_open=state();record=rich_open['sky']['reflection']['last'];events_ref=page.evaluate('window.__reflectionEvents')
+  check('reflection trusted touch opens one updated record',rich_open['sky']['reflection']['opens']==2 and all(any(e['type']==typ and e['trusted'] and e['pointerType']=='touch' for e in events_ref) for typ in ['pointerdown','pointerup']))
+  check('reflection updates to actual resonance companion and lamp',record['resonance'] and record['companion'] and record['following'] and record['lantern'] and all(word in record['body'] for word in ['月心石','小云灵','青玉灯']) and page.locator('#modalBody').text_content()==record['body'])
+  advance(60);rich_paused=state();check('rich reflection freezes all optional states',rich_paused['sky']==rich_open['sky'] and rich_paused['player']==rich_open['player'])
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/'62-reflection-rich.png'))
+  viewport=page.viewport_size
+  for w,h in [(667,375),(844,390)]:
+   page.set_viewport_size({'width':w,'height':h});page.evaluate('qa.draw()')
+   b=page.locator('#modalGo').bounding_box()
+   check(f'{w} reflection return control fully reachable',b and b['x']>=0 and b['y']>=0 and b['x']+b['width']<=w+1 and b['y']+b['height']<=h+1)
+   page.screenshot(path=str(root/f'63-reflection-{w}.png'))
+  page.set_viewport_size(viewport);page.locator('#modalGo').tap();advance();rich_end=state()
+  check('reflection resumes same world and preserves prior progress',rich_end['mode']=='playing' and rich_end['player']==rich_before['player'] and rich_end['sky']['reflection']['opens']==2 and rich_end['sky']['moment']==rich_before['sky']['moment'] and rich_end['sky']['resonance']==rich_before['sky']['resonance'] and rich_end['meshes']==285 and rich_end['triangles']==46776 and all(rich_end[k]==prior[k] for k in ['total','collected','memories','lore','stage','gateReady']))
+  (root/'journey-reflection.json').write_text(json.dumps({'baseBefore':base_reflection,'baseOpen':base_open,'basePaused':base_paused,'richBefore':rich_before,'richOpen':rich_open,'richPaused':rich_paused,'richEnd':rich_end,'events':events_ref},ensure_ascii=False,indent=2))
   page.locator('#menuOpen').click();page.locator('#advancedToggle').click();page.locator('#reset').click();page.locator('#resetConfirm').click()
  else:page.locator('#modalGo').click()
  check('replay intro',state()['mode']=='intro');page.locator('#introSkip').click();check('replay reset',state()['chapter']==1 and state()['stage']==0 and state()['total']==0 and not state()['memories'] and state()['forest'] is None and state()['temple'] is None and state()['sky'] is None and not state()['lore'] and not state()['npc']['key'] and not state()['npc']['opened'] and not state()['npc']['talks'])

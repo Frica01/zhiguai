@@ -123,3 +123,9 @@ CI48037835063 / 1839357实际27项已通过，三屏自然WebGL运行及试听�
 
 ## CLOUD ROAMING VII FINAL · 灯笼统计精准修复
 候选4b5954e CI48226024301双路线在original lamp isolation baseline失败，真实artifact16248405149 SHA256 bfe7edb65e1b047c2e3bfbd197bd9feb17aea7ea8b90ebef50498fe3b6d4c5ff，125个文件CRC通过。A195/196 B196/197，原401项覆盖387项，14项重开/页面错误/两视口未到达。实际两路线companion-results/resonance-art快照otherCount=7,othersOriginal=true,matchingTassel=true,unique=false，285 Mesh/46776三角面；源gate()额外创建两盏red lantern，与原6盏石台灯共享材质。根因为统计范围错误。仅记录六盏实际石台节点引用，将原全场景扫描按对象身份区分五盏非目标石台灯与两盏云门灯；继续验证全部七盏灯的body和tassel共享原材质、额外校验两云门父节点，保留原断言名称及全部后续状态门禁，预先保存真实基线快照。玩法/材质渐变/声音不改。未到达初见截图与同赏过程，不宣称视觉收益或完成；原VI试玩和正式线上实际九音源字节相同，新候选未生成试玩包，运行字节待验。不重复旧CI、不改main或VI、不部署。
+
+## CLOUD ROAMING VII FINAL · 正式滚动发布基线
+候选 057a1cc1ec1afb7800c3cb949129eefadb86b89d / CI48226662844 双路线212+213=425项通过，原401项覆盖，285 Mesh/46776三角面，九音源字节一致。用户授权以后技术验收通过自动合并main、Actions部署、线上哈希核验后真人体验；正式main已快进至该候选，正式CI48229162794 verify/deploy成功，实际线上只读审计48230134894通过七文件九音源，稳定回退stable/cloud-art-iv=899dda5。用户继续开发而非明确宣告VII真人验收，不混淆。后续候选先独立真实验收，必要门禁通过且保全实际回退点才合并部署。
+
+## PROJECT ZHIGUAI · CLOUD ROAMING VIII · 云门回望
+独立experience/17-journey-reflection。选择自愿旅程收束而非继续堆云灵互动；完成第五章后原云门提供原观键回望，使用既有overlay resume回到原世界，不改原章节提示或强制弹窗。结语仅根据真实主线飞/遁、原见闻灵物数、共鸣完成、曾结伴/当前同行或歇息、同赏实际完成生成；普通结局无需任何可选事件。无新网格/光源/地图/奖励/存档/语音/按钮，不改变主线进度或其他事件。保持425项累计门禁，增普通/丰富两种回望、真实触屏、暂停完整快照、返回位置、双横屏返回可达、原进度及精确285 Mesh/46776三角面验证。截图实证与真人情感判断分开。待通过才按授权合并部署，不修改Skill、不使用Codex或付费API。
