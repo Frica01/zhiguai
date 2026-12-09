@@ -1,2 +1,4 @@
 # 纸村借名 · REBIRTH I
 Independent experimental scene, not published to existing game. Open standalone REBIRTH-I-PLAYABLE.html in a WebGL-capable browser; alternatively run Python HTTP server at rebirth-dist. Landscape. WASD or joystick, E or context action. Inspect paper, ring, aim mirror, ring again and approach gate. Original synth bell is a placeholder, no voice. No persistence. Build: python rebirth/build.py; tests: python rebirth/test.py with local server at 8766. Runtime dependency is the existing locked Babylon 9.38.1 (Apache-2.0 upstream: https://github.com/BabylonJS/Babylon.js). No external game-network requests. Art and quality pending actual screenshots and human review. See ART-CONTRACT.md.
+
+PAPER SOUL I: preserves the 6e999bc slice and adds an isolated folded-paper art variant. QA-only reversible art switch; same original rules and camera. No production deployment. See ART-CONTRACT.md.
