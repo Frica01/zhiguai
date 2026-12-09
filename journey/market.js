@@ -1,5 +1,6 @@
 /* WORLD REBIRTH II · original micro-slice, Babylon 9.38.1. */
-(()=>{'use strict';
+(async()=>{'use strict';
+const realValley=new Image();realValley.src=ATMOS_ART.photo;await realValley.decode();
 const B=BABYLON,V=(x,y,z)=>new B.Vector3(x,y,z),C=h=>B.Color3.FromHexString(h),$=s=>document.getElementById(s),canvas=$('view');
 const engine=new B.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true,antialias:true},true);engine.setHardwareScalingLevel(Math.max(1,Math.min(2,devicePixelRatio/1.5)));
 const scene=new B.Scene(engine);scene.clearColor=B.Color4.FromHexString('#344b50ff');scene.fogMode=B.Scene.FOGMODE_EXP2;scene.fogColor=C('#344b50');scene.fogDensity=.032;scene.ambientColor=C('#809197');
@@ -125,21 +126,129 @@ lantern('exit light left',-1.45,2.3,-.35,warm,1,gate);lantern('exit light right'
 const spots=[{id:'sedan',x:-2.25,z:-2.5,label:'观 · 纸轿'},{id:'lamp',x:2.35,z:-1.25,label:'照 · 阴灯'},{id:'false',x:-2.35,z:2.55,label:'辨 · 左摊'},{id:'true',x:2.35,z:2.55,label:'辨 · 右摊'},{id:'exit',x:0,z:6.65,label:'行 · 渡口'}];
 const markerM=mat('warm inlaid guide','#d7b872');markerM.emissiveColor=C('#89734a');
 const markers=spots.map(q=>mesh(B.MeshBuilder.CreateTorus('interaction '+q.id,{diameter:.82,thickness:.035,tessellation:24},scene),q.x,.025,q.z,markerM,null,false));
+// ATMOSPHERE I: visual-only landscape outside the original walkable corridor.
+// Actual photography is a distant card, not a fake 3D reconstruction or a new traversable region.
+const atmosRoot=group('real and unreal landscape');
+const farTex=tex('real Jiuhuashan photographic distance',1024,768,(c,w,h)=>c.drawImage(realValley,0,0,w,h));
+const farMat=mat('mist-graded photographic backdrop','#ffffff',farTex);farMat.disableLighting=true;farMat.emissiveColor=C('#c4d2c5');farMat.specularColor=C('#000000');
+const farCard=mesh(B.MeshBuilder.CreatePlane('real mountain panorama',{width:34,height:25.5,sideOrientation:B.Mesh.DOUBLESIDE},scene),0,9.4,25,farMat,atmosRoot,false);farCard.receiveShadows=false;farCard.applyFog=false;
+const bark=mat('dry desaturated branch bark','#3b3b32'),ruin=mat('crumbling old plaster','#888276'),weatherWood=mat('old rough dark wood','#4b4439'),ash=mat('dry grass and ash','#777467'),crowMat=mat('black crow plumage','#202a2a');
+crowMat.specularColor=C('#353b3b');
+function limb(n,a,b,base,tip,p){const delta=b.subtract(a),o=cyl(n,0,0,0,tip,base,delta.length(),bark,p,9,false);o.position=a.add(b).scale(.5);o.rotationQuaternion=B.Quaternion.FromUnitVectorsToRef(B.Axis.Y,delta.normalize(),new B.Quaternion());return o}
+function deadTree(x,z,flip,size){
+ const g=group('crooked lifeless tree',x,0,z,atmosRoot);g.scaling.setAll(size);g.scaling.x*=flip;
+ const paths=[
+ [[0,0,0],[-.17,1.15,.10],[.16,2.35,.14],[.03,3.55,.06],[-.46,4.46,.03]],
+ [[.16,2.35,.14],[-.82,3.12,-.05],[-1.42,3.83,-.13],[-1.88,4.04,-.21]],
+ [[-.82,3.12,-.05],[-1.20,3.78,.27],[-1.01,4.15,.39]],
+ [[.03,3.55,.06],[.83,4.03,.14],[1.38,4.2,.23]],
+ [[.83,4.03,.14],[.91,4.56,.08],[.69,4.81,.04]],
+ [[-.17,1.15,.10],[.70,2.00,-.19],[1.17,2.35,-.20]],
+ [[0,0,0],[-.58,.11,-.43],[-.90,.04,-.56]],
+ [[0,0,0],[.42,.09,.40],[.73,.025,.53]]
+ ];
+ paths.forEach((path,i)=>path.slice(1).forEach((q,k)=>{const r=i===0?[.48,.34,.22,.13,.035]:i>=6?[.19,.10,.028]:[.17,.105,.05,.018];limb('tapered dead branch',V(...path[k]),V(...q),r[Math.min(k,r.length-1)],r[Math.min(k+1,r.length-1)],g)}));
+ return g;
+}
+deadTree(-4.5,-3.9,1,1.12);deadTree(4.6,4.8,-1,.88);
+// Realistically sparse ruin details are noninteractive. Keep their complete footprint outside x +/- 2.45.
+for(const [x,z,s] of [[-5.6,-.4,-1],[5.7,6.6,1]]){
+ const g=group('abandoned courtyard trace',x,0,z,atmosRoot);
+ box('ragged low plaster wall',0,.65,0,1.55,1.3,1.0,ruin,g,false);
+ for(let k=0;k<5;k++){const q=box('fallen bricks',s*(.1+k*.17),1.28-k*.10,0,.23,.19,.49,weatherWood,g,false);q.rotation.z=s*.08*k}
+ const door=box('leaning disused door plank',s*.75,1.0,.64,.60,1.8,.11,weatherWood,g,false);door.rotation.z=s*.16;
+ box('abandoned stool seat',-s*.32,.48,-.68,.52,.10,.33,weatherWood,g,false);
+ for(const a of [-1,1])box('stool legs',-s*.32+a*.2,.25,-.68,.10,.46,.13,weatherWood,g,false);
+}
+// Distant roof/temple silhouette, clearly fictional geometry behind existing stalls.
+const shrine=group('forgotten shrine beyond market',0,0,15,atmosRoot);
+box('distant shrine base',0,.42,0,5.4,.84,2.4,dark,shrine,false);
+box('distant shrine dark wall',0,2.05,0,4.65,2.8,2.1,weatherWood,shrine,false);
+for(const x of [-2.13,2.13])box('distant shrine pillar',x,2.05,-1.15,.20,2.8,.20,dark,shrine,false);
+roof('distant old temple roof',5.6,3.2,3.52,shrine);
+box('empty shrine doorway',0,1.88,-1.08,1.35,2.4,.12,dark,shrine,false);
+const clothRoot=group('overhead faded paper banners',0,0,.2,atmosRoot);
+rod('old hanging cord',V(-3.0,4.22,0),V(3.0,4.22,0),.026,weatherWood,clothRoot,false);
+const hanging=[];
+for(const [i,x] of [-1.85,0,1.65].entries()){
+ const g=group('weathered torn hanging paper '+i,x,4.20,0,clothRoot);
+ custom('irregular pennant '+i,[-.27,0,0,.27,0,0,.23,-.55,.02,.02,-.72,.04,-.07,-.48,0,-.24,-.65,.01],[0,1,2,0,2,4,0,4,5,2,3,4],[0,1,1,1,1,.2,.5,0,.35,.3,0,.05],i===1?cloth:red,g,false);
+ hanging.push(g);
+}
+// A small articulated crow. Real triangular wings, feathered outline, no billboard for flight.
+const bird=group('one crow perched',-3.74,5.10,-3.7,atmosRoot);
+sph('crow torso',0,0,0,.27,.29,.54,crowMat,bird,12,false);
+sph('crow head',0,.10,-.23,.24,.23,.25,crowMat,bird,12,false);
+const beak=mesh(B.MeshBuilder.CreateCylinder('tapered crow beak',{diameterTop:0,diameterBottom:.12,height:.20,tessellation:8},scene),0,.09,-.40,crowMat,bird,false);beak.rotation.x=-Math.PI/2;
+custom('crow tail fan',[-.11,-.06,.15,.11,-.06,.15,.18,-.03,.56,0,-.06,.51,-.18,-.03,.56],[0,1,2,0,2,3,0,3,4],[0,0,1,0,1,1,.5,1,0,1],crowMat,bird,false);
+const wings=[];
+for(const s of [-1,1]){
+ const g=group('crow wing pivot '+s,s*.09,.02,-.04,bird);
+ const pts=[0,0,-.17,s*.30,.015,-.21,s*.62,0,-.07,s*.71,-.015,.16,s*.56,0,.14,s*.48,0,.23,s*.37,0,.18,s*.28,0,.26,0,0,.20];
+ const uv=Array.from({length:9},(_,i)=>[i/8,i===0?0:1]).flat();const ids=[];for(let k=1;k<8;k++)ids.push(0,k,k+1);
+ const o=custom('continuous feathered wing '+s,pts,ids,uv,crowMat,g,false);crowMat.backFaceCulling=false;wings.push({g,s,o});
+}
+const crow={stage:'perched',age:0,triggers:0,played:0,pending:false};
+let atmosphereOn=true,crowAudio=null,crowDecode=null,crowAudioError=null,crowSource=null,crowPanner=null,crowGain=null;
+function unlockCrow(){
+ try{
+  sound??=new (window.AudioContext||window.webkitAudioContext)();sound.resume();
+  if(!crowDecode){const bytes=Uint8Array.from(atob(ATMOS_ART.crow.split(',')[1]),x=>x.charCodeAt(0));crowDecode=sound.decodeAudioData(bytes.buffer).then(v=>{crowAudio=v;if(crow.pending&&crow.stage==='flight')playCrow()}).catch(e=>{crowAudioError=String(e)})}
+ }catch(e){crowAudioError=String(e)}
+}
+function playCrow(){
+ if(crow.played||!crowAudio||!sound){crow.pending=true;return}
+ try{
+  crowSource=sound.createBufferSource();crowSource.buffer=crowAudio;
+  crowPanner=sound.createPanner();crowPanner.panningModel='equalpower';crowPanner.distanceModel='inverse';crowPanner.refDistance=3;crowPanner.maxDistance=30;crowPanner.rolloffFactor=1.25;
+  crowGain=sound.createGain();crowGain.gain.value=.55;crowSource.connect(crowPanner).connect(crowGain).connect(sound.destination);
+  crowPanner.positionX.value=bird.position.x;crowPanner.positionY.value=bird.position.y;crowPanner.positionZ.value=bird.position.z;
+  crowSource.start();crow.played++;crow.pending=false;
+ }catch(e){crowAudioError=String(e)}
+}
+function atmosphere(v,adjustCamera=false){
+ atmosphereOn=!!v;atmosRoot.setEnabled(atmosphereOn);
+ scene.clearColor.set(.204,.294,.314,1);scene.fogColor.copyFrom(C('#344b50'));scene.fogDensity=atmosphereOn?.042:.032;
+ sky.intensity=atmosphereOn?.46:.54;sun.intensity=atmosphereOn?.42:.50;
+ if(adjustCamera){cam.position.set(...(atmosphereOn?[2.7,5.9,-15.4]:[3.8,7,-14.4]));cam.setTarget(V(0,1.1,.8));cam.fov=atmosphereOn?.71:.76;}
+}
+function stepAtmosphere(dt){
+ if(!atmosphereOn)return;
+ for(const [i,g] of hanging.entries())g.rotation.x=.045*Math.sin(state.clock*1.3+i);
+ if(crow.stage==='perched'&&hero.position.z>-5.65&&hero.position.z<-2.0){
+  crow.stage='flight';crow.age=0;crow.triggers++;playCrow();
+ }
+ if(crow.stage==='flight'){
+  crow.age=Math.min(4.3,crow.age+dt);const u=crow.age/4.3;
+  bird.position.set(-3.74+11.5*u,5.1+2.35*Math.sin(u*Math.PI)+.85*u,-3.7+15*u);
+  bird.rotation.y=Math.atan2(-11.5,-15);bird.rotation.z=.08*Math.sin(u*6);
+  for(const q of wings)q.g.rotation.z=q.s*(.08+.70*Math.sin(crow.age*18));
+  if(crowPanner){crowPanner.positionX.value=bird.position.x;crowPanner.positionY.value=bird.position.y;crowPanner.positionZ.value=bird.position.z;}
+  if(crow.age>=4.3){crow.stage='gone';crow.pending=false;bird.setEnabled(false);}
+ }else if(crow.stage==='perched'){for(const q of wings)q.g.rotation.z=q.s*1.14;}
+ if(sound&&sound.listener.positionX){sound.listener.positionX.value=hero.position.x;sound.listener.positionY.value=1.6;sound.listener.positionZ.value=hero.position.z}
+}
+function atmosphereInspect(){
+ const meshes=bird.getChildMeshes();let ymin=Infinity,ymax=-Infinity;for(const m of meshes){m.computeWorldMatrix(true);const bb=m.getBoundingInfo().boundingBox;ymin=Math.min(ymin,bb.minimumWorld.y);ymax=Math.max(ymax,bb.maximumWorld.y)}
+ return {enabled:atmosphereOn,photo:{source:ATMOS_ART.photoSha,derived:ATMOS_ART.gradedSha,dimensions:[realValley.naturalWidth,realValley.naturalHeight],enabled:farCard.isEnabled(),texture:farTex.getSize()},camera:{position:cam.position.asArray(),rotation:cam.rotation.asArray(),fov:cam.fov},crow:{stage:crow.stage,age:crow.age,triggers:crow.triggers,position:bird.position.asArray(),wings:wings.map(q=>q.g.rotation.z),bounds:[ymin,ymax],visible:bird.isEnabled()},audio:{source:ATMOS_ART.crowSha,ready:!!crowAudio,frames:crowAudio?.length??0,duration:crowAudio?.duration??0,played:crow.played,error:crowAudioError,panner:crowPanner?{ref:crowPanner.refDistance,rolloff:crowPanner.rolloffFactor,gain:crowGain.gain.value}:null},fog:scene.fogDensity,sky:sky.intensity,sun:sun.intensity};
+}
 const state={phase:0,clock:0,paused:false,clue:false,lit:false,wrong:0,chosen:null,ending:0,finished:false,near:null,pending:null};
+atmosphere(true,true);
+
 const objectives=['找那顶送你名字来的纸轿','到阴灯前，照出名帖暗印','辨认两张名帖，找与纸轿相同的山纹','带着残契去渡口','此回终 · 名字仍未归来'];
 let keys={},joy={x:0,y:0,id:null},near=null,dialogMode='pause',tagAge=0;
 const extra=document.createElement('button');extra.id='choiceConfirm';extra.textContent='认下此名';extra.hidden=true;$('resume').after(extra);
 const back=document.createElement('button');back.id='backVillage';back.textContent='返回纸村';back.className='alt';$('restart').after(back);
 function tell(who,text,tag=''){$('speaker').textContent=who;$('line').textContent=text;$('tag').textContent=tag;$('tag').classList.toggle('show',!!tag);tagAge=tag?2.3:0}
 function release(){keys={};joy={x:0,y:0,id:null};$('knob').style.transform=''}
-function show(title,bodyText,mode='pause'){dialogMode=mode;state.paused=true;release();$('dialogTitle').textContent=title;$('dialogBody').textContent=bodyText;$('dialogBody').style.whiteSpace='pre-line';$('resume').textContent=mode==='choice'?'暂不认名':mode==='end'?'留在阴市':'继续';extra.hidden=mode!=='choice';$('dialog').hidden=false;refresh()}
-function close(){state.pending=null;state.paused=false;$('dialog').hidden=true;extra.hidden=true;refresh()}
+function show(title,bodyText,mode='pause'){dialogMode=mode;state.paused=true;release();if(sound)sound.suspend().catch(()=>{});$('dialogTitle').textContent=title;$('dialogBody').textContent=bodyText;$('dialogBody').style.whiteSpace='pre-line';$('resume').textContent=mode==='choice'?'暂不认名':mode==='end'?'留在阴市':'继续';extra.hidden=mode!=='choice';$('dialog').hidden=false;refresh()}
+function close(){state.pending=null;state.paused=false;if(sound)sound.resume().catch(()=>{});$('dialog').hidden=true;extra.hidden=true;refresh()}
 function refresh(){
  near=null;if(!state.paused&&!state.finished){const allowed=state.phase===0?['sedan']:state.phase===1?['lamp']:state.phase===2?['false','true']:['exit'];near=spots.find(q=>allowed.includes(q.id)&&Math.hypot(hero.position.x-q.x,hero.position.z-q.z)<1.04)||null}
  state.near=near?.id??null;$('act').disabled=!near;$('act').textContent=near?.label??'观';$('objective').textContent=objectives[state.phase];
  markers.forEach((m,i)=>m.setEnabled(!state.finished&&((state.phase===0&&i===0)||(state.phase===1&&i===1)||(state.phase===2&&(i===2||i===3))||(state.phase===3&&i===4))));
 }
-let sound=null;function cue(f){try{sound??=new (window.AudioContext||window.webkitAudioContext)();sound.resume();const n=sound.currentTime;for(const k of [1,1.498]){const o=sound.createOscillator(),g=sound.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(.045,n);g.gain.exponentialRampToValueAtTime(.0001,n+.75);o.connect(g).connect(sound.destination);o.start(n);o.stop(n+.8)}}catch(_){}}
+let sound=null;window.addEventListener('pointerdown',unlockCrow,{once:true,capture:true});window.addEventListener('keydown',unlockCrow,{once:true,capture:true});function cue(f){try{sound??=new (window.AudioContext||window.webkitAudioContext)();sound.resume();const n=sound.currentTime;for(const k of [1,1.498]){const o=sound.createOscillator(),g=sound.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(.045,n);g.gain.exponentialRampToValueAtTime(.0001,n+.75);o.connect(g).connect(sound.destination);o.start(n);o.stop(n+.8)}}catch(_){}}
 function interact(){
  if(state.paused||!near||state.finished)return;
  if(near.id==='sedan'&&state.phase===0){state.clue=true;state.phase=1;tell('纸轿','轿帘无风自开。轿身留着一枚山纹朱印。两处售名摊，真名的印与它相同。','山纹朱印');cue(174)}
@@ -164,10 +273,11 @@ function step(dt){
  for(const q of lanterns)q.g.rotation.z=.035*Math.sin(state.clock*1.8+q.phase);
  flame.scaling.y=.50*(1+.12*Math.sin(state.clock*7));
  for(const q of figures){q.g.position.z=q.z+.34*Math.sin(state.clock*.52+q.phase);q.g.rotation.y=state.lit?Math.atan2(hero.position.x-q.g.position.x,hero.position.z-q.g.position.z)+Math.PI:Math.PI*.8;q.g.rotation.z=.018*Math.sin(state.clock*1.7+q.phase)}
+ stepAtmosphere(dt);
  if(tagAge>0){tagAge-=dt;if(tagAge<=0)$('tag').classList.remove('show')}
  refresh();
 }
 const qa=window.__journeyQA===true||new URLSearchParams(location.search).has('qa');
 engine.runRenderLoop(()=>{if(!qa)step(engine.getDeltaTime()/1000);scene.render()});window.addEventListener('resize',()=>{engine.resize();release()});window.addEventListener('pagehide',()=>{scene.dispose();engine.dispose();if(sound)sound.close().catch(()=>{})},{once:true});refresh();
-if(qa)window.__market={advance:(n=1)=>{for(let i=0;i<n;i++)step(.025);scene.render()},inspect:()=>({state:{...state},player:hero.position.asArray(),figures:figures.map(q=>[...q.g.position.asArray(),q.g.rotation.y]),lanterns:lanterns.map(q=>q.g.rotation.z),flame:flame.scaling.asArray(),notes:notes.map(q=>({kind:q.kind,revealed:q.m.diffuseTexture===q.revealed})),light:light.intensity,exitOpen:!exitSeal.isEnabled(),mesh:scene.meshes.length,triangles:scene.meshes.reduce((s,m)=>s+m.getTotalIndices()/3,0),engine:engine.getGlInfo(),viewport:[engine.getRenderWidth(),engine.getRenderHeight()],visible:!$('dialog').hidden,objective:$('objective').textContent})};
+if(qa)window.__market={atmosphereInspect,setAtmosphere:(v,camera=false)=>{atmosphere(v,camera);scene.render()},advance:(n=1)=>{for(let i=0;i<n;i++)step(.025);scene.render()},inspect:()=>({state:{...state},player:hero.position.asArray(),figures:figures.map(q=>[...q.g.position.asArray(),q.g.rotation.y]),lanterns:lanterns.map(q=>q.g.rotation.z),flame:flame.scaling.asArray(),notes:notes.map(q=>({kind:q.kind,revealed:q.m.diffuseTexture===q.revealed})),light:light.intensity,exitOpen:!exitSeal.isEnabled(),mesh:scene.meshes.length,triangles:scene.meshes.reduce((s,m)=>s+m.getTotalIndices()/3,0),engine:engine.getGlInfo(),viewport:[engine.getRenderWidth(),engine.getRenderHeight()],visible:!$('dialog').hidden,objective:$('objective').textContent})};
 })();

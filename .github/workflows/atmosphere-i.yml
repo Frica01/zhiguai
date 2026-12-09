@@ -1,0 +1,36 @@
+name: ATMOSPHERE I · real landscape and crow
+on:
+  push:
+    branches: [rebirth/06-atmosphere]
+permissions:
+  contents: read
+jobs:
+  journey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install Pillow==11.3.0 playwright==1.57.0
+          python journey/build.py
+          node --check journey/market.js
+          node --check journey/village-bridge.js
+          python -m playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+      - run: |
+          python -m http.server 8767 --bind 127.0.0.1 --directory journey-dist >/tmp/journey-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8767/ >/dev/null && break; sleep 1; done
+          python journey/test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atmosphere-i-evidence
+          path: journey-evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atmosphere-i-preview-candidate
+          path: journey-dist/

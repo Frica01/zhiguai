@@ -51,11 +51,40 @@ with sync_playwright() as p:
  api='__market';start=snap(api);check('chapter II natural handoff, one active iframe',page.evaluate('__journey.inspect()')=={'chapter':2,'transitions':2,'frames':1} and start['state']['phase']==0 and start['engine']['renderer'])
  check('market budget',start['mesh']<=500 and start['triangles']<=160000)
  shoot(api,'03-market-arrival')
+ def atmos():return page.evaluate("document.querySelector('iframe').contentWindow.__market.atmosphereInspect()")
+ def setatmos(v,cam=False):page.evaluate(f"document.querySelector('iframe').contentWindow.__market.setAtmosphere({str(v).lower()},{str(cam).lower()})")
+ from PIL import Image,ImageChops
+ # B/A/B: same enhanced camera and same simulation instant; separately compare original camera.
+ initial=atmos();check('real photograph decoded as runtime texture',initial['photo']['dimensions']==[1024,768] and initial['photo']['enabled'] and len(initial['photo']['source'])==64)
+ page.screenshot(path=str(root/'atmos-B.png'));setatmos(False);a=atmos();page.screenshot(path=str(root/'atmos-A.png'));setatmos(True);restore=atmos();page.screenshot(path=str(root/'atmos-B-restored.png'))
+ diff=ImageChops.difference(Image.open(root/'atmos-B.png').convert('RGB'),Image.open(root/'atmos-B-restored.png').convert('RGB'))
+ ab=ImageChops.difference(Image.open(root/'atmos-B.png').convert('RGB'),Image.open(root/'atmos-A.png').convert('RGB'))
+ (root/'atmos-comparison.json').write_text(json.dumps({'B':initial,'A':a,'restored':restore,'restore_bbox':diff.getbbox(),'difference_bbox':ab.getbbox()},indent=2))
+ check('atmos fixed camera B/A/B exact restoration',initial==restore and a['camera']==initial['camera'] and not diff.getbbox() and bool(ab.getbbox()))
+ setatmos(False,True);page.screenshot(path=str(root/'atmos-original-camera.png'));setatmos(True,True)
+ check('new closer composition is independent of puzzle state',snap(api)['state']==start['state'] and atmos()['camera']['fov']<.76)
  # Real touch joystick and input events; no state injection.
  page.evaluate("""()=>{const d=document.querySelector('iframe').contentDocument;window.touchLog=[];for(const n of ['pointerdown','pointerup'])d.addEventListener(n,e=>{if(e.target.closest('#pad,#act,#choiceConfirm'))window.touchLog.push({type:n,trusted:e.isTrusted,pointer:e.pointerType,id:e.target.closest('#pad,#act,#choiceConfirm').id})},true)}""")
  cdp=ctx.new_cdp_session(page);r=f().locator('#pad').bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
  cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y-27,'id':1}]});advance(api,16);cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});advance(api)
  check('actual market touch movement',snap(api)['player'][2]>start['player'][2]+.4)
+ page.wait_for_function("document.querySelector('iframe').contentWindow.__market.atmosphereInspect().audio.ready",timeout=8000)
+ go(api,0,-4.8)
+ check('one location-triggered crow takeoff',atmos()['crow']['triggers']==1 and atmos()['crow']['stage']=='flight')
+ samples=[]
+ for k in range(12):
+  advance(api,5);samples.append(atmos())
+  if k==5:shoot(api,'atmos-crow-in-flight')
+ f().locator('#pause').tap();paused=atmos();advance(api,80);held=atmos()
+ check('crow motion and flight clock freeze during pause',paused['crow']==held['crow'])
+ f().locator('#resume').tap()
+ for k in range(26):advance(api,5);samples.append(atmos())
+ (root/'crow-flight.json').write_text(json.dumps(samples,indent=2))
+ flying=[q['crow'] for q in samples if q['crow']['stage']=='flight']
+ check('crow wing motion and upward passage',len(flying)>12 and min(q['bounds'][0] for q in flying)>4.4 and max(q['position'][1] for q in flying)>6 and len({round(q['wings'][0],3) for q in flying})>8)
+ check('real crow audio decoded and started exactly once',atmos()['audio']['ready'] and atmos()['audio']['played']==1 and atmos()['audio']['frames']>1000 and atmos()['audio']['panner']['rolloff']>0 and not atmos()['audio']['error'])
+ check('crow returns scene to quiet, no repeated trigger',atmos()['crow']['stage']=='gone' and not atmos()['crow']['visible'] and atmos()['crow']['triggers']==1)
+ shoot(api,'atmos-after-crow')
  go(api,2.35,2.55);check('cannot skip clue and lamp',f().locator('#act').is_disabled() and snap(api)['state']['phase']==0)
  go(api,-2.25,-2.5);act(api);check('sedan gives mountain clue',snap(api)['state']['clue'] and snap(api)['state']['phase']==1);shoot(api,'04-sedan-clue')
  go(api,2.35,-1.25);act(api);v=snap(api);check('lamp reveals both actual seal textures',v['state']['lit'] and v['light']>.7 and all(q['revealed'] for q in v['notes']));shoot(api,'05-shadow-lamp')
@@ -69,6 +98,7 @@ with sync_playwright() as p:
  f().locator('#resume').tap();check('ending cannot repeat',f().locator('#act').is_disabled() and snap(api)['state']['ending']==1)
  before=snap(api);advance(api,100);after=snap(api);check('no runtime geometry growth',before['mesh']==after['mesh']==start['mesh'] and before['triangles']==after['triangles']==start['triangles'])
  check('market figures and lanterns animate',before['figures']!=after['figures'] and before['lanterns']!=after['lanterns'])
+ check('crow never retriggers after later journey',atmos()['crow']['triggers']==1 and atmos()['audio']['played']==1)
  for w,h in [(667,375),(844,390),(1280,720)]:
   page.set_viewport_size({'width':w,'height':h});advance(api,6)
   for sel in ['#act','#pad','#pause']:

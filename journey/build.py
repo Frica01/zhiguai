@@ -1,6 +1,7 @@
 """Independent two-chapter bundle; never overwrite the frozen I release."""
 from pathlib import Path
 import hashlib,json,os,shutil,subprocess,sys
+from acquire_atmos import make_atmos
 root=Path(__file__).resolve().parent.parent
 subprocess.run([sys.executable,str(root/'rebirth/build.py')],check=True)
 sha=lambda b:hashlib.sha256(b).hexdigest()
@@ -16,7 +17,8 @@ bridge=Path(root/'journey/village-bridge.js').read_text()
 first=first.replace('</head>','<script>window.__journeyQA=parent.__journeyQA===true;</script></head>',1)
 first=first.replace('</body>','<script>'+bridge.replace('</script','<\\/script')+'</script></body>',1)
 second=(root/'journey/market.html').read_text()
-market=(root/'journey/market.js').read_text()
+atmos,source_receipt=make_atmos(root)
+market='const ATMOS_ART='+json.dumps(atmos,separators=(',',':'))+';\n'+(root/'journey/market.js').read_text()
 second=second.replace('</head>','<script>window.__journeyQA=parent.__journeyQA===true;</script></head>',1)
 second=second.replace('<script src="assets/babylon.js"></script>','<script>'+engine.replace('</script','<\\/script')+'</script>').replace('<script src="market.js"></script>','<script>'+market.replace('</script','<\\/script')+'</script>')
 # JSON escaping protects inline script from closing markup in either nested document.
@@ -31,6 +33,7 @@ assert match and json.loads(match.group(1))==first and json.loads(match.group(2)
 assert '__VERSION__' in engine and engine.replace('</script','<\\/script') in first and engine.replace('</script','<\\/script') in second
 (out/'village-original.html').write_bytes((root/'REBIRTH-I-PLAYABLE.html').read_bytes())
 (out/'.nojekyll').touch()
+(out/'ASSET-SOURCES.json').write_text(json.dumps(source_receipt,ensure_ascii=False,indent=2))
 manifest={'candidate':os.environ.get('GITHUB_SHA','local'),'base':'2c47bfd91fc077d49d2360d886e643818b6287af','channel':'preview-candidate','public_release':False,'files':{p.name:sha(p.read_bytes()) for p in sorted(out.iterdir()) if p.is_file() and p.name!='version.json'}}
 (out/'version.json').write_text(json.dumps(manifest,indent=2))
 e=root/'journey-evidence';e.mkdir(exist_ok=True)

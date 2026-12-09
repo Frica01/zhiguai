@@ -1,0 +1,36 @@
+[
+  {
+    "id": "jiuhuashan",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Jiuhuashan_valley.jpg",
+    "record": "https://commons.wikimedia.org/wiki/File:Jiuhuashan_valley.jpg",
+    "revision": "https://commons.wikimedia.org/w/index.php?title=File:Jiuhuashan_valley.jpg&oldid=453659873",
+    "author": "Nat Krause",
+    "date": "2005-07-02",
+    "rights": "PD-self worldwide dedication with unconditional fallback permission",
+    "dimensions": [
+      1024,
+      768
+    ],
+    "purpose": "real photographic valley, cool graded and edge-fogged; not a claim of abandoned village"
+  },
+  {
+    "id": "crow",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/91/Corvus_cornix.ogg",
+    "record": "https://commons.wikimedia.org/wiki/File:Corvus_cornix.ogg",
+    "revision": "https://commons.wikimedia.org/w/index.php?title=File:Corvus_cornix.ogg&oldid=868797060",
+    "author": "Oona Räisänen (Mysid)",
+    "date": "2008-06-05",
+    "rights": "PD-self worldwide dedication with unconditional fallback permission",
+    "sha1": "00b9e66823f733aae67918f4c4dd3cfe6c1d4a41",
+    "bytes": 41517,
+    "purpose": "real hooded crow recording, Finland, fictional ambience not Chinese species identification"
+  },
+  {
+    "id": "historical-village-study",
+    "record": "https://www.loc.gov/item/2008678976/",
+    "author": "Keystone View Company / B. L. Singley",
+    "date": "1901",
+    "rights": "LOC no known restrictions on publication; public distribution scope needs review",
+    "purpose": "research record only, NOT downloaded or embedded in this candidate"
+  }
+]
