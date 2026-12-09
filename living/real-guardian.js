@@ -39,7 +39,7 @@ function guardianBuild(){
  // Low rectangular ceramic mounting slab, fixed at ground level, original reference proportion.
  const slab=box('guardian ceramic plinth',0,.018,.07,.52,.036,1.20,mat('guardian plinth','#796253'),root);
  function make(name,g,m,weather){
-  const o=mesh(name,g.p,g.i,m,root);
+  const o=new B.Mesh(name,scene),d=new B.VertexData();d.positions=g.p;d.indices=g.i;const normals=[];B.VertexData.ComputeNormals(g.p,g.i,normals,{useRightHandedSystem:true});d.normals=normals;d.applyToMesh(o);finish(o,0,0,0,m,root);
   if(weather){const p=o.getVerticesData(B.VertexBuffer.PositionKind),colors=[];for(let k=0;k<p.length;k+=3){const x=p[k],y=p[k+1],z=p[k+2],v=.5+.5*Math.sin(x*43+y*27+Math.sin(z*39)*2.1);const w=.5+.5*Math.sin(z*23-x*31+y*37);colors.push(.75+.22*v,.60+.28*w,.52+.25*w,1);}o.setVerticesData(B.VertexBuffer.ColorKind,colors,false);}
   return o;
  }
@@ -47,7 +47,7 @@ function guardianBuild(){
  const eyeMat=mat('guardian amber eyes','#78553d');eyeMat.emissiveColor=C('#000000');const pupils=make('guardian eyes',eyes,eyeMat,false);
  return {root,parts:[slab,body,fangs,pupils],eyeMat,glow:0,saved:null};
 }
-function guardianStep(g,gust){if(!g)return;g.glow=.7*gust;g.eyeMat.emissiveColor=C('#d66a32').scale(g.glow);}
+function guardianStep(g,gust){if(!g)return;g.glow=gust<1e-12?0:.7*gust;g.eyeMat.emissiveColor=C('#d66a32').scale(g.glow);}
 function guardianInspect(g){
  if(!g)return null;const bounds=[];let triangles=0,finite=true,validIndices=true,nondegenerate=true;
  for(const m of g.parts){m.computeWorldMatrix(true);const v=m.getVerticesData(B.VertexBuffer.PositionKind),ix=m.getIndices();triangles+=ix.length/3;
@@ -60,5 +60,5 @@ function guardianInspect(g){
 function guardianDetail(view){const g=moonWild?.guardian;if(!g)return false;
  if(view==='restore'){if(!g.saved)return false;cam.target=g.saved.target;cam.alpha=g.saved.alpha;cam.beta=g.saved.beta;cam.radius=g.saved.radius;g.saved=null;return true;}
  if(!g.saved)g.saved={target:cam.target.clone(),alpha:cam.alpha,beta:cam.beta,radius:cam.radius};
- cam.target=g.root.position.add(V(0,.65,0));cam.alpha=view==='front'?Math.PI:Math.PI*.57;cam.beta=1.32;cam.radius=3.4;return true;
+ cam.target=g.root.position.add(V(0,.65,0));cam.alpha=view==='front'?Math.PI:Math.PI/2;cam.beta=1.32;cam.radius=2.1;return true;
 }

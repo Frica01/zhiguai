@@ -13,7 +13,8 @@ rows=[]
 try:
  raw=get('https://collectionapi.metmuseum.org/public/collection/v1/objects/44797',1000000,{'collectionapi.metmuseum.org'})
  (E/'museum-object.json').write_bytes(raw);o=json.loads(raw)
- assert o['objectID']==44797 and o['objectNumber']=='1979.438' and o['isPublicDomain'] is True
+ assert o['objectID']==44797 and o['accessionNumber']=='1979.438' and o['isPublicDomain'] is True
+ assert set(record['images'])<=set([o['primaryImage'],*o['additionalImages']])
  for i,url in enumerate(record['images']):
   b=get(url,20000000,{'images.metmuseum.org','collectionapi.metmuseum.org'})
   im=Image.open(io.BytesIO(b));assert im.format=='JPEG';im.verify();im=Image.open(io.BytesIO(b));im.load()

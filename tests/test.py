@@ -51,8 +51,8 @@ with sync_playwright() as p:
  page.locator('#menuOpen').click();paused=state()['moonWild'];page.evaluate('for(let i=0;i<20;i++)qa.step(.05)');check('moon wilderness pauses',state()['moonWild']==paused);page.locator('#menuClose').click()
  crow=page.evaluate("qa.fxPCM('crow')");check('crow synthetic PCM nonzero and bounded',.01<math.sqrt(sum(v*v for v in crow)/len(crow))<.8 and .05<max(map(abs,crow))<1)
  page.evaluate('for(let i=0;i<150;i++)qa.step(.05)');check('flock leaves without lingering nodes',not state()['moonWild']['active'] and not any(b['enabled'] for b in state()['moonWild']['birds']))
- art2=state()['moonWild']['guardian'];check('guardian glow returns to zero after gust',art2['glow']==0 and art2['emissive']==art0['emissive'] and art2['bounds']==art0['bounds'])
- (root/'guardian-samples.json').write_text(json.dumps({'rest':art0,'gust':art1,'after':art2,'total':{k:state()[k] for k in ('meshes','triangles')}},indent=2))
+ art2=state()['moonWild']['guardian'];(root/'guardian-samples.json').write_text(json.dumps({'rest':art0,'gust':art1,'after':art2,'total':{k:state()[k] for k in ('meshes','triangles')}},indent=2))
+ check('guardian glow returns to zero after gust',art2['glow']==0 and art2['emissive']==art0['emissive'] and art2['bounds']==art0['bounds'])
  moon_evidence['after']=state()['moonWild'];moon_evidence['geometryAfter']={k:state()[k] for k in ('meshes','triangles')}
  (root/'rebirth-moon-samples.json').write_text(json.dumps(moon_evidence,indent=2))
  page.evaluate('qa.draw()');page.screenshot(path=str(root/'rebirth-moon-after-flight.png'))
