@@ -61,6 +61,7 @@ with sync_playwright() as p:
  (root/'initial-state.json').write_text(json.dumps(start,ensure_ascii=False,indent=2))
  print('initial geometry',start['mesh'],start['triangles'],flush=True)
  check('one micro courtyard budget',start['mesh']<=500 and start['triangles']<=160000)
+ check('reconstructed bronze has hollow profile and real suspension meshes',start['bell']['shellVertices']>1000 and start['bell']['shellTriangles']>2000 and start['bell']['mouthWall']>.03 and start['bell']['suspensionLoop']>100 and start['bell']['hanger']>0)
  # actual trusted touch joystick; no test teleport
  cdp=ctx.new_cdp_session(page);r=page.locator('#pad').bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
  page.evaluate("""() => {window.events=[];for(const type of ['pointerdown','pointerup'])document.addEventListener(type,e=>{if(e.target.closest?.('#pad,#act'))window.events.push({type,trusted:e.isTrusted,pointerType:e.pointerType,target:e.target.closest('#pad,#act').id})},true)}""")
@@ -135,6 +136,10 @@ with sync_playwright() as p:
  check('trusted real touch events',all(any(e['type']==typ and e['trusted'] and e['pointerType']=='touch' and e['target']==target for e in events) for typ in ['pointerdown','pointerup'] for target in ['pad','act']))
  check('no page errors',not errors)
  end=snap()
+ # Actual game-engine close-up at end; no gameplay changes.
+ page.evaluate('__rebirth.bellStudy(true)');page.screenshot(path=str(root/'bell-reconstructed-detail.png'))
+ page.evaluate('__rebirth.bellStudy(false)');restored=snap()
+ check('bronze detail camera restores original view',all(restored[k]==end[k] for k in ['state','player','paper','door','beam','mirror','mesh','triangles','viewport']) and restored['soul']['camera']['position']==end['soul']['camera']['position'] and max(abs(a-b) for a,b in zip(restored['soul']['camera']['rotation'],end['soul']['camera']['rotation']))<1e-6)
  # clean reload; no hidden durable progression
  page.reload(wait_until='load');page.wait_for_function('!!window.__rebirth')
  check('restart new journey',snap()['state']['phase']==0 and snap()['state']['ending']==0 and snap()['door']==[0,0])

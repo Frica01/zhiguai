@@ -1,0 +1,20 @@
+[
+  {
+    "id": "guardian-a",
+    "url": "https://www.gutenberg.org/files/15250/15250-h/img/p174-1.jpg",
+    "record": "https://www.gutenberg.org/files/15250/15250-h/15250-h.htm",
+    "license": "1922 Chinese artists' illustration; Project Gutenberg #15250 public domain in USA; research only pending visual and jurisdiction review"
+  },
+  {
+    "id": "guardian-b",
+    "url": "https://www.gutenberg.org/files/15250/15250-h/img/p174-2.jpg",
+    "record": "https://www.gutenberg.org/ebooks/15250",
+    "license": "Same 1922 source, second illustration; research only"
+  },
+  {
+    "id": "bronze-reference",
+    "url": "https://images.metmuseum.org/CRDImages/mi/original/MIDP89.4.2896.jpg",
+    "record": "https://www.metmuseum.org/art/collection/search/505405",
+    "license": "The Metropolitan Museum of Art, Public Domain, 89.4.2896a,b; reference only"
+  }
+]
