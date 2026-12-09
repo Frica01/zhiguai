@@ -67,7 +67,7 @@ function lantern(n,x,y,z,lit,phase=0,p=null){
 }
 const booths=[];
 function stall(s,z,word,main){
- const g=group('old market stall '+word,s*4.2,0,z);g.rotation.y=-s*Math.PI/2;
+ const g=group('old market stall '+word,s*4.2,0,z);g.rotation.y=s*Math.PI/2;
  box('aged stone platform',0,.15,0,3.1,.30,1.85,M.stone,g);
  for(const x of [-1.35,1.35])for(const d of [-.72,.72])box('stall cypress pillar',x,1.52,d,.14,2.75,.15,M.wood,g);
  box('stall rear wall',0,1.57,.78,2.85,2.55,.12,dark,g);
