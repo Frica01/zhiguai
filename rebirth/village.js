@@ -151,7 +151,7 @@ function soulInspect(){
  return {enabled:paperSoul,paper:paperArts.map(q=>({awake:q.awake,gaze:q.gaze,eyeHash:q.eyeHash})),guardians:guardianReliefs.map(q=>{
   const p=q.o.getVerticesData(B.VertexBuffer.PositionKind),z=p.filter((_,i)=>i%3===2);
   return {enabled:q.g.isEnabled(),painting:q.face.isEnabled(),position:q.g.position.asArray(),rotation:q.g.rotation.asArray(),scale:q.g.scaling.asArray(),depth:Math.max(...z)-Math.min(...z),vertices:q.o.getTotalVertices(),triangles:q.o.getTotalIndices()/3};
- }),camera:{position:cam.position.asArray(),target:cam.getTarget().asArray(),fov:cam.fov}};
+ }),camera:{position:cam.position.asArray(),rotation:cam.rotation.asArray(),target:cam.getTarget().asArray(),fov:cam.fov}};
 }const objectives=['循铃入村，观察纸人','到铜铃旁，唤醒纸影','转动照影镜，让光落在归名门','回到铜铃旁，再鸣一声','走近归名门，询问自己的名字','此回已终 · 名字在阴市'];let bellAge=10,keys={},joy={x:0,y:0,id:null},near=null,tagAge=0;let sound=null;
 function ring(){try{sound??=new (window.AudioContext||window.webkitAudioContext)();sound.resume();let now=sound.currentTime;[220,439,648,1030].forEach((f,i)=>{let o=sound.createOscillator(),g=sound.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.07/(i+1),now);g.gain.exponentialRampToValueAtTime(.0001,now+1.4+i*.14);o.connect(g).connect(sound.destination);o.start(now);o.stop(now+1.6+i*.14)})}catch(_){}} // original synthesized ritual cue, not recorded human voice
 function tell(who,line,tag=''){ $('speaker').textContent=who;$('line').textContent=line;$('tag').textContent=tag;$('tag').classList.toggle('show',!!tag);tagAge=tag?2.3:0; }

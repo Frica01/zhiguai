@@ -23,8 +23,15 @@ with sync_playwright() as p:
   b=snap();page.screenshot(path=str(root/(name+'-B.png')))
   page.evaluate('__rebirth.setPaperSoul(false)');a=snap();page.screenshot(path=str(root/(name+'-A.png')))
   page.evaluate('__rebirth.setPaperSoul(true)');c=snap();page.screenshot(path=str(root/(name+'-B-restored.png')))
-  check(name+' reversible art-only toggle',all(a[k]==b[k]==c[k] for k in ['state','player','paper','door','beam','mirror','mesh','triangles','viewport']) and a['soul']['camera']==b['soul']['camera']==c['soul']['camera'] and b['soul']==c['soul'] and not a['soul']['enabled'])
-  (root/(name+'-comparison.json')).write_text(json.dumps({'A':a,'B':b,'restored':c},ensure_ascii=False,indent=2))
+  # Authoritative camera pose is exact; derived target from view-matrix inversion is float32.
+  cameras=[v['soul']['camera'] for v in [a,b,c]]
+  state_fields=['state','player','paper','door','beam','mirror','mesh','triangles','viewport']
+  stable={k:a[k]==b[k]==c[k] for k in state_fields}
+  pose=all(cameras[0][k]==cameras[1][k]==cameras[2][k] for k in ['position','rotation','fov'])
+  target_error=max(abs(x-y) for v in cameras for x,y in zip(v['target'],cameras[1]['target']))
+  art={k:b['soul'][k]==c['soul'][k] for k in ['enabled','paper','guardians']}
+  (root/(name+'-comparison.json')).write_text(json.dumps({'A':a,'B':b,'restored':c,'diagnostics':{'stable':stable,'pose':pose,'target_error':target_error,'art':art}},ensure_ascii=False,indent=2))
+  check(name+' reversible art-only toggle',all(stable.values()) and pose and target_error<=1e-6 and all(art.values()) and not a['soul']['enabled'])
   return a,b,c
  def axis(key,n):
   page.keyboard.down(key)
