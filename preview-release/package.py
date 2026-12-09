@@ -20,8 +20,13 @@ with tarfile.open(R/'_official/artifact.tar') as t:
 preview=R/'_candidate';assert {p.relative_to(preview).as_posix() for p in preview.rglob('*') if p.is_file()}==set(L['preview'])
 for name,h in L['preview'].items():
  p=preview/name;assert p.is_file() and not p.is_symlink() and sha(p.read_bytes())==h,name
- dest=site/'preview'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest)
+ dest=site/'preview'/'paper'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest)
 assert json.loads((preview/'version.json').read_bytes())['candidate']==L['candidate']
+moon=R/'_moon';assert {p.relative_to(moon).as_posix() for p in moon.rglob('*') if p.is_file()}==set(L['moon']['files'])
+for name,h in L['moon']['files'].items():
+ p=moon/name;assert p.is_file() and not p.is_symlink() and sha(p.read_bytes())==h,name
+ dest=site/'preview'/'moon'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest)
+shutil.copyfile(R/'preview-release/hub.html',site/'preview/index.html')
 # The original production worker serves cached index.html for EVERY in-scope navigation.
 # Exclude preview subtree only, preserve all old official cache keys and file list.
 p=site/'sw.js';old=p.read_text()
@@ -34,10 +39,12 @@ p.write_text(new)
 # Keep the original exact worker in evidence only, not publicly exposed.
 (E/'stable-original-sw.js').write_text(old)
 (E/'published-sw.js').write_text(new)
-release={'publisher':os.environ['GITHUB_SHA'],'stable':L['stable'],'stable_ci':L['stableRun'],'candidate':L['candidate'],'candidate_ci':L['candidateRun'],'channel':'preview','fixed_path':'/zhiguai/preview/','main_merged':False,'source_rights':'Historical 1922 plates are public-domain in the United States per Project Gutenberg #15250; applicability outside the United States has not been independently established. Other source records: ASSET-SOURCES.json. Preview is not the formal release.'}
+release={'publisher':os.environ['GITHUB_SHA'],'stable':L['stable'],'stable_ci':L['stableRun'],'candidate':L['candidate'],'candidate_ci':L['candidateRun'],'channel':'preview','fixed_path':'/zhiguai/preview/','main_merged':False,'moon':L['moon']['candidate'],'moon_ci':L['moon']['run'],'channels':{'moon':'moon/','paper':'paper/'},'source_rights':'Historical 1922 plates are public-domain in the United States per Project Gutenberg #15250; applicability outside the United States has not been independently established. Other source records: ASSET-SOURCES.json. Preview is not the formal release.'}
+(site/'preview/paper/release.json').write_text(json.dumps(release,ensure_ascii=False,indent=2)+'\n')
 (site/'preview/release.json').write_text(json.dumps(release,ensure_ascii=False,indent=2)+'\n')
 files={p.relative_to(site).as_posix():sha(p.read_bytes()) for p in sorted(site.rglob('*')) if p.is_file()}
 assert all(files[k]==v for k,v in L['root'].items() if k!='sw.js')
-assert all(files['preview/'+k]==v for k,v in L['preview'].items())
+assert all(files['preview/paper/'+k]==v for k,v in L['preview'].items())
+assert all(files['preview/moon/'+k]==v for k,v in L['moon']['files'].items())
 (E/'publication-lock.json').write_text(json.dumps({'release':release,'files':files,'original_root':L['root']},indent=2))
 print(json.dumps({'stable_files_unchanged':len(L['root'])-1,'preview_files_exact':len(L['preview']),'sw_only_change':True,'files':files},indent=2))

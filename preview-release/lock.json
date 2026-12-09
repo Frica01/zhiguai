@@ -21,5 +21,20 @@
     "index.html": "06ac479fee825ee22fe038290c8eb34753d92e46b5971baa36ae6db0f50d02b5",
     "version.json": "2d5f3c01fcacbd2c9ae883edf5d0fee46f70863a5956ceaf675ac9eeefc8480c",
     "village-original.html": "631251bc02ba88b9d39803efe6c25350c6bb2fa988aef6a3d897659117113b64"
+  },
+  "moon": {
+    "candidate": "090e7b785544ea02bc7de9ba3088ecc6bb0a76e6",
+    "run": 48333330030,
+    "artifact": 16300647579,
+    "archiveSha256": "10e9a349f86e79292c762d3ba91bc54d7f5be8fb00517bc09f0c06bd498ce238",
+    "files": {
+      "assets/babylon-9.38.1.d7d3bb93f01d.js": "d7d3bb93f01d3dbdfca8a0ec8bd3baf3a8f5979ae7585535c12efc28a489686c",
+      "assets/boot.6645d9fdde3f.js": "6645d9fdde3f5aff4ae02f7cffa373dc855c75320515c7dc68542ae2f9f9c282",
+      "assets/game.b3e0e9f47dc2.js": "b3e0e9f47dc20c69e5973d85cc209877d17b149cb1e2bdb6ab9d200af34d1eaf",
+      "assets/rock.dc7460e71263.js": "dc7460e71263d5d7f4d71e280065551e2186294adf7f5185cf88b3b2a9351ca3",
+      "index.html": "be3f0f36405f9e6209da4724ad3ed974243200899b5db898c17e645a5a40b040",
+      "manifest.json": "3f9e5e3fd516e61e0c57de5fe4cdfbe5aa6965146dc43b190ae8885222d2dc92",
+      "sw.js": "feee758b8f96f9df9004fb53b782accd1f92111c36b1997766ef99af6ae86dc0"
+    }
   }
 }

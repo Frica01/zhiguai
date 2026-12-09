@@ -26,6 +26,12 @@ jobs:
           run-id: 48303138365
           github-token: ${{ github.token }}
           path: _candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: rebirth-moon-preview
+          run-id: 48333330030
+          github-token: ${{ github.token }}
+          path: _moon
       - run: |
           python preview-release/package.py
           node --check _site/sw.js

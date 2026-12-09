@@ -4,10 +4,11 @@ R=pathlib.Path.cwd();E=R/'preview-evidence';E.mkdir(exist_ok=True)
 L=json.loads((R/'preview-release/lock.json').read_text());mode=sys.argv[1]
 P=json.loads((E/'publication-lock.json').read_text())
 base='https://frica01.github.io/zhiguai/'
-expected=L['root'] if mode=='before' else P['files']
+expected=({**L['root'],'sw.js':P['files']['sw.js']} if mode=='before' else P['files'])
 paths={k:v for k,v in expected.items() if not k.endswith('.nojekyll')}
 paths['']=expected['index.html']
-if mode=='after':paths['preview/']=expected['preview/index.html']
+if mode=='after':
+ for route in ['preview/','preview/moon/','preview/paper/']:paths[route]=expected[route+'index.html']
 attempts=[];deadline=time.monotonic()+(480 if mode=='after' else 0)
 while True:
  rows=[]
@@ -18,7 +19,7 @@ while True:
    with urllib.request.urlopen(req,timeout=15) as res:
     raw=res.read();u=urllib.parse.urlparse(res.url)
     row.update(status=res.status,url=res.url,sha256=hashlib.sha256(raw).hexdigest(),size=len(raw))
-    row['pass']=res.status==200 and u.scheme=='https' and u.hostname in ('frica01.github.io','www.frica01.cn','frica01.cn') and u.path=='/zhiguai/'+path and row['sha256']==h
+    row['pass']=res.status==200 and u.scheme=='https' and u.hostname in ('frica01.github.io','www.frica01.cn','frica01.cn') and u.path=='/zhiguai/'+path and (row['sha256']==h or (mode=='before' and path=='sw.js' and row['sha256']==L['root']['sw.js']))
   except Exception as e:row.update(error=str(e),**{'pass':False})
   rows.append(row)
  ok=all(r['pass'] for r in rows);attempts.append({'rows':rows,'pass':ok})
