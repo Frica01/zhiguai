@@ -1,0 +1,54 @@
+name: Lantern VII · public Pages byte audit
+on:
+  push:
+    branches: [audit/lantern-vii-online]
+permissions:
+  contents: read
+jobs:
+  online:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify actual public HTTPS bytes against accepted release
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request, hashlib, json, base64, pathlib
+          root='https://frica01.github.io/zhiguai/'
+          expected={
+            'assets/game.30f35e669ece.js':'30f35e669ecec2335863aeb997ae3fde5f1de42050c3a981673486077d1a1921',
+            'assets/babylon-9.38.1.d7d3bb93f01d.js':'d7d3bb93f01d3dbdfca8a0ec8bd3baf3a8f5979ae7585535c12efc28a489686c',
+            'assets/rock.dc7460e71263.js':'dc7460e71263d5d7f4d71e280065551e2186294adf7f5185cf88b3b2a9351ca3',
+            'assets/boot.6645d9fdde3f.js':'6645d9fdde3f5aff4ae02f7cffa373dc855c75320515c7dc68542ae2f9f9c282',
+            'index.html':'27d605db2536feea6aa1796fee3e234b67397f24131dffb3eca15c26c1144693',
+            'sw.js':'6a28ce598109cf58f395a4cb83bcaec9457de59fcda49b771b6365a5179c54fd',
+            'manifest.json':'3f9e5e3fd516e61e0c57de5fe4cdfbe5aa6965146dc43b190ae8885222d2dc92'
+          }
+          expected_audio={'earth':'bbf699b86cd46f24964454011c7c844d9fcb50125fbdd07628a278251bf75fb1','granny':'f697e21443553c078e7b03e759f163cde1501a97761cbf51dc7bf562c816cb65','watch':'5293925dd6bae59d652e6f8eac5879d88cc573ceb864bd23f27f35bb752c3ce2','guardian':'5bda32216171f88d93157e11f0f8fd2b39b215ecf294b78648031b8ef1fa48c8','priest':'e2ed1c9a41c56b78e6d4de0595dc0984f66873ef4f2afdeb3735cc783358f358','narration1':'079b4790db1375c46cdc7a45c75985afc3ec6cb0845c83358dab6adb51b19204','narration2':'d1bd82ca791fa01071ee5f50800fc11cc05fd2688b5866efaf8263d441709078','narration3':'f96568a1d8e67db940fd5197384eb67dfbfee8465d674e5e1087ed862b0f48d7','narration4':'fa37e3a87abdfe99441d6aad3fe3650d7d3f4449d0eb8b20e8d4d21626c00203'}
+          out=pathlib.Path('online-evidence'); out.mkdir()
+          report={'accepted_commit':'057a1cc1ec1afb7800c3cb949129eefadb86b89d','deployment_run':48229162794,'origin':root,'files':{},'audio':{}}
+          sha=lambda data:hashlib.sha256(data).hexdigest()
+          for name,digest in expected.items():
+            try:
+              req=urllib.request.Request(root+name,headers={'Cache-Control':'no-cache','Accept-Encoding':'identity','User-Agent':'ZHIGUAI-Release-Audit/1.0'})
+              with urllib.request.urlopen(req,timeout=30) as r:
+                raw=r.read()
+                record={'status':r.status,'url':r.url,'bytes':len(raw),'sha256':sha(raw),'expected':digest,'pass':r.status==200 and sha(raw)==digest and r.url==root+name}
+              if name.startswith('assets/game.'):
+                pack=json.JSONDecoder().raw_decode(raw.decode().split('const voicePack=',1)[1])[0]
+                for k,v in pack.items():
+                  report['audio'][k]=sha(base64.b64decode(v.get('wav',v.get('mp3')),validate=True))
+              dest=out/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(raw)
+            except Exception as e:
+              record={'pass':False,'error':str(e),'expected':digest}
+            report['files'][name]=record
+          report['pass']=all(x['pass'] for x in report['files'].values()) and report['audio']==expected_audio
+          (out/'online-results.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
+          print(json.dumps(report,indent=2,ensure_ascii=False))
+          assert report['pass'],'Actual public release hash mismatch or unavailable'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lantern-vii-online-byte-evidence
+          path: online-evidence/
