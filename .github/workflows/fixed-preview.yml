@@ -21,38 +21,38 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16424880521
-          run-id: 48586017644
+          artifact-ids: 16430431036
+          run-id: 48598726364
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _accepted_site
+          path: _site_v10
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16426258370
-          run-id: 48589173552
+          artifact-ids: 16431360019
+          run-id: 48598726364
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _public_v09
+          path: _public_v10
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16425439088
-          run-id: 48589020829
+          artifact-ids: 16432868702
+          run-id: 48604927578
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _visitor_evidence
+          path: _visual
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16425487596
-          run-id: 48589028147
+          artifact-ids: 16430314839
+          run-id: 48603917146
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _art_evidence
-      - name: Integrate only and verify live V0.9 baseline
+          path: _crow
+      - name: Verify frozen visual package and audio-only delta
         run: |
-          python preview-release/package-integration-v10.py
+          python preview-release/package-v11-release.py
           node --check _site/sw.js
           python preview-release/public.py before
-      - name: Integrated runtime gates only
+      - name: Audio integration gates only
         run: |
           python -m pip install playwright==1.57.0
           python -m playwright install --only-shell chromium
@@ -63,7 +63,7 @@ jobs:
           cp -a _site/. /tmp/zhiguai-fixed/zhiguai/
           python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/zhiguai-fixed >/tmp/preview-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/zhiguai/ >/dev/null && break; sleep 1; done
-          python preview-release/integration-v10.py
+          python preview-release/v11-audio-integration.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
