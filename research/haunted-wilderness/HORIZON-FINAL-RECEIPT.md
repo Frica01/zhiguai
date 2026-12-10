@@ -1,0 +1,9 @@
+# 山外有山 FINAL · 独立艺术候选验收回执
+候选 rebirth/07-haunted-horizon 58273f43f76457c7e6faa51ba6d0a7738849bd59 / tree 2f995a1d370bea901b48d34f4629caaa26e1595a。CI48475201579 attempt1 job148908946472 completed success，构建/缓存/专项/实际整章均成功。
+实际三份ZIP下载、CRC及独立SHA：
+- preview16367933456 31411c286a16dc23e4b85f1310abd79eca4fb4a6b284490f3eb6661db99bb693，3965357字节，7文件；实际 game.f9c564534804.js SHA f9c5645348041241dbb49e9e1294b60e15b8633f53e9c9a37cbf993705dfc02e。七文件独立复算与receipt一致；源七文件也与上轮实际haunted-final-preview.zip一致。
+- comparison16367109416 cc96851aee665af3e55c448258202052f18d9ef0cc1612f104916019ffbbbfc7，16文件，66/66。A/B/A三个同路点(0.2,0,5.6/0.7/-4.2)，九张真实软件WebGL2图均428 mesh / 49984 triangles；A与A2逐像素完全一致，B vs A平均RGB绝对差25.7327/26.4743/23.5247（差异不是美术得分）。B的96个树根中心接地求交误差<=3.54e-16，384地形+384远林面不变。实际主角投影/进度/移动路径同源；B beta1.16，A/A2 beta.92。地表原创纹理SHA1996460e97e7fb308621831d8c8aa8c47c3a4c65b599083621032b7a55e33254。
+- regression16367114449 a224e8d171002dec27dfe803fe915f93feaf34be90f2b261f1f7489920b1be03，87文件，soft-chapters/test-results.json 253/253 errors=[]，原完整漫游闭合。
+实际解码新旧game完整voicePack及HAUNTED_STATIC JSON对象完全一致。VOICE-006 WAV SHA966e9fe78454019c15b4127c77a9490174bf704e0a45b735c8f894cfe4df74bc，9.92s，24kHz，RMS .09459363018832183，peak .7938232421875。真实播放B三个650ms窗口RMS .0143711113/.0589948152/.0378080248，最大峰值.2696093023，A/A2也通过同原声、单节点、取消断言。无新合成。
+前序保留：de336c4a/48473978899 attempt2完整253、comfort14、intro16（总体失败的A/B/A不再采用，本轮66补闭）；df91e094/48466684740 speech57及visual8；9f7617ac/48463235506 attempt2原552成功项。复用证据不宣称目标SHA重复跑过这些套件，不相加冒称独立门禁或FULL。当前仅冻结独立艺术候选，不作正式发布闭包证明。
+目视九图：原斜纹消除、地表自然度改善、底座衔接有所改善、低角度有益。正常镜头远山仍未有宏大层次，圆形地面色差、光滑墓丘、石板规则感、几何枯树与真实照片资产风格割裂仍存在。保留收益，停止同一地形参数循环；后续若授权以真人体验和代表性风格样板决定方向。公鸡61/241姿态实验不接入，镇墓兽眼光仍开放。软件WebGL不等同实体GPU/真机。构建依赖上轮Artifact，正式发布前应固化输入并核查完整闭包。生产候选SHA不动，回执只写独立audit分支，不触发目标候选CI。main e72da1ba33d0ac8bdd0d96ffd52530d94262656e、release/preview 353cfcbfd9c091041612794e1cc907a1415404f4 均已回读未变。不部署，不修改Skill，不使用Codex或付费API。
