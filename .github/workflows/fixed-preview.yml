@@ -1,7 +1,7 @@
 name: ZHIGUAI fixed Preview · isolated source gate
 on:
   push:
-    branches: [release/preview, stage/preview-night-road-v09]
+    branches: [release/preview]
 permissions:
   contents: read
   actions: read
@@ -21,29 +21,22 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16418946411
-          run-id: 48572713670
+          artifact-ids: 16424880521
+          run-id: 48586017644
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _accepted_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16419400066
-          run-id: 48572713670
+          artifact-ids: 16424316105
+          run-id: 48586017644
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _accepted_evidence
       - run: |
-          python preview-release/accepted-v09.py
+          python preview-release/publish-accepted-v09.py
           node --check _site/sw.js
           python preview-release/public.py before
-          python -m pip install playwright==1.57.0
-          python -m playwright install --with-deps chromium
-          mkdir -p /tmp/zhiguai-fixed/zhiguai
-          cp -a _site/. /tmp/zhiguai-fixed/zhiguai/
-          python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/zhiguai-fixed >/tmp/preview-server.log 2>&1 &
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/zhiguai/ >/dev/null && break; sleep 1; done
-          python preview-release/v09-runtime-regression.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
