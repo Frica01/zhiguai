@@ -1,0 +1,21 @@
+{
+  "schema": "vg-final-candidate-0.1",
+  "source_commit": "d8c5c50ba91739bfcefebc8c4f5a82e055fd9dec",
+  "source_run": 48468785057,
+  "source_artifact": 16365211555,
+  "source_archive_sha256": "8d227534dc93d9f7081f712adac2ec5617a5bf42a36f52385413b51d5ae3cdfe",
+  "raw_sha256": "5d596500f759c5e3ae771ef5f5cdb689d9028b750dc07ccf9b981d648a3d5f8c",
+  "local_reference": {
+    "1000": "0fe67d9879cb4c3b9b4ead2153f0e51a05c46261afbc90fe27ddab9b68007dfa",
+    "1500": "0a16744a13dce86f7a820fde62ce56f2ba28e5a87b985351b1e980871fff352b"
+  },
+  "required": {
+    "components": 9,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0,
+    "degenerate_faces": 0,
+    "watertight": true,
+    "winding": true
+  },
+  "adoption": "distant static candidate only; no game adoption"
+}

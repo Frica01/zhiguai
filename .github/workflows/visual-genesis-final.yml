@@ -1,0 +1,48 @@
+name: VISUAL GENESIS FINAL strict refinement reproduction
+on:
+  push:
+    branches: [experiment/visual-genesis-iii]
+    paths: ['visual-genesis-final/**','.github/workflows/visual-genesis-final.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: visual-genesis-final
+  cancel-in-progress: false
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pine-reconstruction-evidence
+          run-id: 48468785057
+          github-token: ${{ github.token }}
+          path: _prior_pine
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.5'
+      - name: Reproduce local topology refinement without inference
+        run: |
+          mkdir -p final-evidence
+          git rev-parse HEAD > final-evidence/checkout.txt
+          cp visual-genesis-final/lock.json final-evidence/
+          python -m pip install numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 Pillow==12.3.0
+          python -m pip check
+          python -m pip freeze > final-evidence/environment.txt
+          timeout 420s python visual-genesis-final/strict.py _prior_pine/pine/raw.glb final-evidence
+          python visual-genesis-final/verify.py _prior_pine final-evidence
+          sha256sum final-evidence/*.glb final-evidence/*.png final-evidence/*.json > final-evidence/SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: visual-genesis-final-evidence
+          path: final-evidence/
+          retention-days: 1
+          if-no-files-found: error
