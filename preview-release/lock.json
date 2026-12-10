@@ -23,32 +23,33 @@
     "village-original.html": "631251bc02ba88b9d39803efe6c25350c6bb2fa988aef6a3d897659117113b64"
   },
   "moon": {
-    "candidate": "c77dc28ba99215ae36cf8ab3977e1ed307148d01",
-    "run": 48493530575,
-    "artifact": 16375264897,
-    "archiveSha256": "84d161b61344911e849c46f3228e2ff72d3d898294cbf10ddca39e724b9a4b53",
-    "evidence": 16376425572,
-    "evidenceSha256": "360a473e3b1daa979231dce24a525ac7d8b380173831cf59118ebbc56c310b51",
-    "gameSha256": "0b11a3f1a215d3eaa07bccadca8c698fb6c3da59f9b59b2f7a3b5f84f02f6c19",
-    "photoSha256": "aa392674fe32de0b85d3cc430e7288060a77b24ba6ecd6384cfb616e4eaabd6b",
-    "regression": 16376465549,
-    "regressionSha256": "f8ffe303f3eff32d91176d301056edb00aee5980ec6bd4e59e0e4d284abd54fd",
+    "candidate": "ad9fbd9098f7f27f78bcfb820e2a5774c30eeb63",
+    "run": 48530675656,
+    "artifact": 16399186135,
+    "archiveSha256": "387625547392a5650042fa4fc126e19f62985e8452473193b56e44155d95d1b9",
+    "evidence": 16399221093,
+    "evidenceSha256": "c1a473bdbe66a42063bcd908d3e43df9a61a6249d7469e80cedf11af7a0efcdd",
+    "gameSha256": "fd2ac301009f3bfdab9cbdfa6330ef2482a814847a1541608ef209c1380c5ba1",
+    "photoSha256": "106a3cc2567e9b0dc534ed5f743bbc751728186af931af55daa4b51449e222f4",
+    "sourceSha256": "b1032e62168837b4395a6dfb772dd774e64d16cbbb9b3e7929e4f333febc5219",
+    "regression": 16399096144,
+    "regressionSha256": "22cb874ba38b18d34d36797eb6328cf4740f734a08a8acdea96b4cd58d49112f",
     "files": {
-      "sw.js": "a0e31474e01be465512359b8d1d90078e5e112bee3cd94b17d8f4d77e518e958",
-      "index.html": "efd015be03db81c4e1d627ab727146161d27b1beab11a9e881fb5776b54b9ecb",
+      "sw.js": "3430ffa8c1588c3d56e2815fa5963531aa658fc5e0fdff66549f9370fcf66053",
+      "index.html": "3a125e46f7a36d449a007a94dc18f8ff1c0a8bd5a33f7d3c49bda3f93cf6470c",
       "manifest.json": "3f9e5e3fd516e61e0c57de5fe4cdfbe5aa6965146dc43b190ae8885222d2dc92",
       "assets/babylon-9.38.1.d7d3bb93f01d.js": "d7d3bb93f01d3dbdfca8a0ec8bd3baf3a8f5979ae7585535c12efc28a489686c",
       "assets/boot.6645d9fdde3f.js": "6645d9fdde3f5aff4ae02f7cffa373dc855c75320515c7dc68542ae2f9f9c282",
       "assets/rock.dc7460e71263.js": "dc7460e71263d5d7f4d71e280065551e2186294adf7f5185cf88b3b2a9351ca3",
-      "assets/game.0b11a3f1a215.js": "0b11a3f1a215d3eaa07bccadca8c698fb6c3da59f9b59b2f7a3b5f84f02f6c19"
+      "assets/game.fd2ac301009f.js": "fd2ac301009f3bfdab9cbdfa6330ef2482a814847a1541608ef209c1380c5ba1"
     }
   },
   "previousPublication": {
-    "publisher": "c56934b7827580cefc1d5cdedf6c31cf79474e29",
-    "run": 48488965399,
-    "artifact": 16373517349,
-    "archiveSha256": "45e23d68d378b8cde6bb9880018bfa22a639cb30e8f82a074eabec68c40a38e5",
-    "evidence": 16373722088,
-    "evidenceSha256": "23e35d96683509e48bb64c63b06905c22e6fda255f8ac7a60c04bf49fd1a9e70"
+    "publisher": "17e993ee77d7a7f3327b3a0147b936ec8f2a7f7d",
+    "run": 48495928607,
+    "artifact": 16376442929,
+    "archiveSha256": "15f9ac1a30d521d229335142d8bbb573179a02005b2592db629ef30f16deccba",
+    "evidence": 16376193412,
+    "evidenceSha256": "8a881df1be6d78136d682e7e04d6d045f8eb49cb827554c4d00ad4c23b3e6775"
   }
 }
