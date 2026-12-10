@@ -14,11 +14,17 @@ with sync_playwright() as p:
   pg=ctx.new_page();errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
   url='http://127.0.0.1:'+str(port)+('/zhiguai/' if port==8765 else '/')+'?qa=1'
   pg.goto(url,wait_until='load');pg.wait_for_function('window.qa');pg.evaluate('qa.stop()')
-  pg.locator('#modalGo').click();pg.wait_for_function("qa.inspect().sound.context==='running'")
+  pg.locator('#modalGo').tap();pg.wait_for_function("qa.inspect().sound.context==='running'")
   pg.evaluate('qa.step(.05)')
   pg.wait_for_function("qa.inspect().speech.active && qa.inspect().speech.id==='narration1'")
-  pcm=pg.evaluate('qa.speechProbe(500)')
-  check(tag+' exact accepted voice and PCM',pg.evaluate("qa.inspect().speech.sourceSha")=='966e9fe78454019c15b4127c77a9490174bf704e0a45b735c8f894cfe4df74bc' and pcm['rms']>.003 and pcm['peak']<.8)
+  voice=pg.evaluate('qa.inspect().speech')
+  windows=[pg.evaluate('qa.speechProbe(650)') for _ in range(3)]
+  pcm={'windows':windows,'speech':voice,'peak':max(w['peak'] for w in windows),'rms':max(w['rms'] for w in windows)}
+  (E/(tag+'-voice.json')).write_text(json.dumps(pcm,indent=2))
+  # Keep independent audio failure visible, without preventing visual capture.
+  audio_ok=voice['sourceSha']=='966e9fe78454019c15b4127c77a9490174bf704e0a45b735c8f894cfe4df74bc' and voice['activeNodes']==1 and pcm['rms']>.003 and pcm['peak']<.8
+  rows.append({'test':tag+' exact accepted voice and PCM','pass':audio_ok})
+  (E/'checks.json').write_text(json.dumps(rows,indent=2))
   pg.locator('#introSkip').click();pg.evaluate('qa.step(.05)')
   check(tag+' skip cancels speech',not pg.evaluate('qa.inspect().speech.active'))
   pg.wait_for_function("""()=>{const s=BABYLON.EngineStore.LastCreatedScene;return ['photo traced ancient tree','photo reconstructed perched crow'].every(n=>s.getMeshByName(n)?.material?.albedoTexture?.isReady())&&s.meshes.filter(m=>m.name==='haunted weathered stele').every(m=>m.material.diffuseTexture?.isReady())}""")
@@ -48,3 +54,4 @@ for i in range(3):
  for k in ('player','items','total','collected','needed','chapter','stage','gateReady'):
   check('same deterministic path state '+str(i)+' '+k,aa[k]==bb[k]==rr[k])
 # Images are delivered for human review. Pixel difference alone is not art improvement.
+assert all(r['pass'] for r in rows),'one or more independent voice gates failed; visual evidence retained'

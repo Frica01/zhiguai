@@ -8,16 +8,23 @@ BASE={"assets/babylon-9.38.1.d7d3bb93f01d.js":"d7d3bb93f01d3dbdfca8a0ec8bd3baf3a
 assert {p.relative_to(P).as_posix():sha(p.read_bytes()) for p in P.rglob('*') if p.is_file()}==BASE
 # Original seamless grayscale earth grain, no copied photo or historical inscription.
 n=256
+# Periodic isotropic value-noise octaves. Fixed seed, no directional sin waves.
+import random
+rng=random.Random(20261210)
+levels=[(6,13),(13,8),(29,5),(61,3)]
+grids=[(k,amp,[[rng.uniform(-1,1) for _ in range(k)] for _ in range(k)]) for k,amp in levels]
+def smooth(t):return t*t*(3-2*t)
+def noise(x,y,k,g):
+ u=x*k/n;v=y*k/n;i=int(u);j=int(v);a=smooth(u-i);b=smooth(v-j)
+ return (1-b)*((1-a)*g[j%k][i%k]+a*g[j%k][(i+1)%k])+b*((1-a)*g[(j+1)%k][i%k]+a*g[(j+1)%k][(i+1)%k])
 rows=[]
 for y in range(n):
  row=bytearray([0])
  for x in range(n):
-  a=2*math.pi*x/n;b=2*math.pi*y/n
-  coarse=17*math.sin(3*a+2*b+.8*math.sin(b))+11*math.sin(5*b-4*a)+8*math.cos(9*a+7*b)
-  fine=7*math.sin(31*a+27*b)+5*math.cos(63*a-57*b)
-  v=max(145,min(244,round(199+coarse+fine)))
+  v=max(170,min(235,round(204+sum(amp*noise(x,y,k,g) for k,amp,g in grids))))
   row.extend((v,v,v))
  rows.append(bytes(row))
+
 def chunk(tag,b):return struct.pack('>I',len(b))+tag+b+struct.pack('>I',zlib.crc32(tag+b)&0xffffffff)
 png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',n,n,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(b''.join(rows),9))+chunk(b'IEND',b'')
 (E/'earth-grain.png').write_bytes(png)

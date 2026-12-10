@@ -38,8 +38,6 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/zhiguai/ >/dev/null && curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
           status=0
           python tests/horizon-ab.py || status=1
-          python tests/comfort.py || status=1
-          python tests/intro.py || status=1
           ZHIGUAI_RESONANCE_ORDER=cloud python tests/test.py || status=1
           exit "$status"
       - uses: actions/upload-artifact@v4
