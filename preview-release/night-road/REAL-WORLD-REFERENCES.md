@@ -1,0 +1,5 @@
+# Real-world reference register · Night Road
+
+- Hong Kong Antiquities and Monuments Office, Ping Shan Heritage Trail, Shrine of the Earth God: https://www.amo.gov.hk/en/heritage-trails/ping-shan-heritage-trail/shrine-of-the-earth-god/index.html — factual reference for outdoor village earth-god worship. No government photograph copied.
+- ystsoi, Ping Shan - Shrine of the Earth God.jpg, 5 April 2017: https://commons.wikimedia.org/wiki/File:Ping_Shan_-_Shrine_of_the_Earth_God.jpg — CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Visual reference only; no image bytes embedded or redistributed. Current game shrine is an original stylized composite, not a measured replica or assertion of historical accuracy. The fictional guest and extinguishing lantern are invented events, not claims about this actual shrine.
+- Metropolitan Museum of Art, Rank Badge, Qing dynasty: https://www.metmuseum.org/art/collection/search/65677 — museum Open Access/public-domain image policy; reference only. Existing fictional badge and costume geometry are not copies of this object or a claim of exact rank.
