@@ -1,0 +1,56 @@
+name: 荒山诡夜 · rooster observe direct lore hotfix
+on:
+  push:
+    branches: [hotfix/rooster-observe]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  rooster:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ZHIGUAI_TEST_MODE: http
+      ZHIGUAI_USE_BUNDLED: '1'
+      ZHIGUAI_CHAPTER_PROMPTS: soft
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16375264897
+          run-id: 48493530575
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m pip install --timeout 30 --retries 2 playwright==1.57.0 Pillow==12.3.0
+          python research/haunted-wilderness/rooster-observe-build.py
+          node --check docs/assets/game.*.js
+          node tests/cache-test.cjs
+          python -m playwright install --with-deps chromium
+      - run: |
+          mkdir -p evidence
+          python tests/serve.py >/tmp/horizon-new.log 2>&1 &
+          python -m http.server 8766 --bind 127.0.0.1 --directory _baseline >/tmp/horizon-old.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/zhiguai/ >/dev/null && curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          status=0
+          ZHIGUAI_RESONANCE_ORDER=cloud python tests/test.py || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: haunted-rooster-observe-comparison
+          path: rooster-observe-evidence/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: haunted-rooster-observe-regression
+          path: evidence/
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: haunted-rooster-observe-preview
+          path: docs/

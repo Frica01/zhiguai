@@ -86,7 +86,24 @@ with sync_playwright() as p:
    page.locator('#npcNext').click()
   after=state();check('dialogue closes '+id,after['npc']['dialogue'] is None and after['npc']['talks'][id]>=1 and after['memories']==before['memories'] and after['total']==before['total'])
 
- optional_site('foxfire');optional_site('rooster')
+ optional_site('foxfire')
+ def rooster_visit(z,name,fresh):
+  for _ in range(12):
+   a=next(a for a in state()['actors'] if abs(a['z']-z)<.01)
+   move(max(-1.58,min(1.58,a['x'])),z);page.evaluate('qa.step(.05)')
+   site=next(s for s in state()['loreSites'] if s['id']=='lore:rooster')
+   if state()['near']=='lore:rooster' and abs(site['position'][2]-z)<.01:break
+  check(name+' correct nearest rooster observation',state()['near']=='lore:rooster' and abs(site['position'][2]-z)<.01 and page.locator('#interact').inner_text()=='观 · 公鸡')
+  before=state();check(name+' correct pre-unlock state',('rooster' not in before['lore'])==fresh)
+  page.locator('#interact').tap()
+  page.wait_for_function("!document.getElementById('loreCard').hidden && document.querySelector('#roosterLorePhoto img')?.complete && document.querySelector('#roosterLorePhoto img').naturalWidth===512")
+  after=state();check(name+' direct opening, unique unlock and no progression',page.locator('#loreTitle').inner_text()=='金鸡报晓' and after['lore'].count('rooster')==1 and all(before[k]==after[k] for k in ['memories','total','collected','stage','player']))
+  page.evaluate('qa.draw()');page.screenshot(path=str(root/(name+'.png')))
+  run('w',20);check(name+' reading freezes game',state()['player']==after['player'] and state()['elapsed']==after['elapsed'])
+  page.locator('#loreClose').tap();page.evaluate('qa.step(.05)')
+ rooster_visit(-3.8,'rooster-second-first-observe',True)
+ rooster_visit(1.7,'rooster-first-repeat-observe',False)
+ rooster_visit(-3.8,'rooster-second-repeat-observe',False)
  page.locator('#menuOpen').click();page.locator('#lorePeek').click();check('book three unlocked',page.locator('#loreCount').inner_text()=='3 / 12 篇' and page.locator('#loreList button:enabled').count()==3);page.locator('[data-lore="coffin-custom"]').click();check('prior entry and source',page.locator('#loreTitle').inner_text()=='棺与葬俗' and page.locator('#loreSource a').count()==1);check('coffin fictional note and fact source preserved','荒山手记 · 原创虚构' in page.locator('#hauntedStoryNote').inner_text() and '丧葬器物' in page.locator('#loreBody').inner_text());page.locator('[data-lore="foxfire"]').click();check('foxfire fictional note isolated','青光在坟间浮动' in page.locator('#hauntedStoryNote').inner_text());page.locator('[data-lore="rooster"]').click();check('rooster fictional note isolated','鸡鸣是黑夜将尽' in page.locator('#hauntedStoryNote').inner_text());page.wait_for_function("document.querySelector('#roosterLorePhoto img')?.complete && document.querySelector('#roosterLorePhoto img').naturalWidth===512");check('real rooster image decoded',page.locator('#roosterLorePhoto img').count()==1 and page.locator('#roosterLorePhoto img').evaluate("(e)=>e.naturalHeight") ==512);check('real source and original culture source preserved',page.locator('#roosterLorePhoto a').get_attribute('href')=='https://commons.wikimedia.org/wiki/File:Rooster_-_Public_Domain.jpg' and page.locator('#loreSource a[href*="metmuseum"]').count()==1 and 'CC0' in page.locator('#roosterLorePhoto').inner_text());page.locator('#roosterLorePhoto').scroll_into_view_if_needed();page.evaluate('qa.draw()');page.screenshot(path=str(root/'rooster-real-lore.png'));page.locator('[data-lore="coffin-custom"]').click();check('rooster photo isolated from coffin',page.locator('#roosterLorePhoto').count()==0)
  before=state()['player'];run('w',20);check('reading freezes gameplay',state()['player']==before);page.evaluate('qa.draw()');page.screenshot(path=str(root/'lore-graveyard.png'));page.locator('#loreClose').click()
  prev=state()['player'];move(1.42,5.75);page.evaluate('qa.step(.05)');check('natural tomb guardian observation range',state()['near']=='lore:real-guardian')
