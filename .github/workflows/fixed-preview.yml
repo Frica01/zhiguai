@@ -1,7 +1,7 @@
 name: ZHIGUAI fixed Preview · isolated source gate
 on:
   push:
-    branches: [release/preview, stage/preview-lantern-memory]
+    branches: [release/preview, stage/preview-night-road-v08]
 permissions:
   contents: read
   actions: read
@@ -21,41 +21,20 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16376442929
-          run-id: 48495928607
+          artifact-ids: 16398683636
+          run-id: 48534086943
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16376193412
-          run-id: 48495928607
+          artifact-ids: 16400042610
+          run-id: 48534086943
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_evidence
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16399186135
-          run-id: 48530675656
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _moon
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16399221093
-          run-id: 48530675656
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _moon_evidence
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16399096144
-          run-id: 48530675656
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _regression
       - run: |
-          python preview-release/package.py
+          python preview-release/night-road-package.py
           node --check _site/sw.js
           python preview-release/public.py before
           python -m pip install playwright==1.57.0
@@ -64,17 +43,17 @@ jobs:
           cp -a _site/. /tmp/zhiguai-fixed/zhiguai/
           python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/zhiguai-fixed >/tmp/preview-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/zhiguai/ >/dev/null && break; sleep 1; done
-          python preview-release/browser.py
+          python preview-release/night-road-browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: preview-package-evidence
           path: preview-evidence/
       - name: Retain isolated staging tar (not a deployment)
-        if: github.ref == 'refs/heads/stage/preview-lantern-memory'
+        if: github.ref == 'refs/heads/stage/preview-night-road-v08'
         run: tar -C _site -cf staged-site.tar .
       - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/stage/preview-lantern-memory'
+        if: github.ref == 'refs/heads/stage/preview-night-road-v08'
         with:
           name: staged-preview-site
           path: staged-site.tar
