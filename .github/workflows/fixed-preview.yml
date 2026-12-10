@@ -28,29 +28,47 @@ jobs:
           path: _accepted_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16424316105
-          run-id: 48586017644
+          artifact-ids: 16426258370
+          run-id: 48589173552
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _accepted_evidence
-      - run: |
-          python preview-release/publish-accepted-v09.py
+          path: _public_v09
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16425439088
+          run-id: 48589020829
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _visitor_evidence
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16425487596
+          run-id: 48589028147
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _art_evidence
+      - name: Integrate only and verify live V0.9 baseline
+        run: |
+          python preview-release/package-integration-v10.py
           node --check _site/sw.js
           python preview-release/public.py before
+      - name: Integrated runtime gates only
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          mkdir -p /tmp/zhiguai-fixed/zhiguai
+          cp -a _site/. /tmp/zhiguai-fixed/zhiguai/
+          python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/zhiguai-fixed >/tmp/preview-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/zhiguai/ >/dev/null && break; sleep 1; done
+          python preview-release/integration-v10.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: preview-package-evidence
           path: preview-evidence/
-      - name: Retain isolated staging tar (not a deployment)
-        if: github.ref == 'refs/heads/stage/preview-night-road-v09'
-        run: tar -C _site -cf staged-site.tar .
-      - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/stage/preview-night-road-v09'
-        with:
-          name: staged-preview-site
-          path: staged-site.tar
-          retention-days: 90
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/release/preview'
         with:
