@@ -1,7 +1,7 @@
 name: ZHIGUAI fixed Preview · isolated source gate
 on:
   push:
-    branches: [release/preview, stage/preview-rooster-reference]
+    branches: [release/preview, stage/preview-lantern-memory]
 permissions:
   contents: read
   actions: read
@@ -21,36 +21,36 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16373517349
-          run-id: 48488965399
+          artifact-ids: 16376442929
+          run-id: 48495928607
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16373722088
-          run-id: 48488965399
+          artifact-ids: 16376193412
+          run-id: 48495928607
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_evidence
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16375264897
-          run-id: 48493530575
+          artifact-ids: 16399186135
+          run-id: 48530675656
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _moon
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16376425572
-          run-id: 48493530575
+          artifact-ids: 16399221093
+          run-id: 48530675656
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _moon_evidence
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16376465549
-          run-id: 48493530575
+          artifact-ids: 16399096144
+          run-id: 48530675656
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _regression
@@ -71,10 +71,10 @@ jobs:
           name: preview-package-evidence
           path: preview-evidence/
       - name: Retain isolated staging tar (not a deployment)
-        if: github.ref == 'refs/heads/stage/preview-rooster-reference'
+        if: github.ref == 'refs/heads/stage/preview-lantern-memory'
         run: tar -C _site -cf staged-site.tar .
       - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/stage/preview-rooster-reference'
+        if: github.ref == 'refs/heads/stage/preview-lantern-memory'
         with:
           name: staged-preview-site
           path: staged-site.tar
