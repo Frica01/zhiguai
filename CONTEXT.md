@@ -9,6 +9,11 @@
 - 已授权项目内必要GitHub读写；按AGENTS继承有效授权、最小CI、滚动开发及有限重试，不重复确认。预览与正式发布分离；仅获相应发布授权才同步release/preview，勿覆盖纸村/根站。此次治理不运行CI、不部署、不修改游戏或Skill。
 
 ## 最近修改（三问）
+### 灯火照幽｜独立候选待验
+为什么：荒山的现实物件和异象尚未与古村建立故事联系。
+解决什么：古村灯火图鉴新增真实西汉青铜雁足灯（Met 1991.340，Public Domain），原创叙事呼应荒山；仅已解锁镇墓兽时可回看，未解锁不泄漏，不增收集或改进度。
+修改什么：rebirth/11-lantern-memory，research/haunted-wilderness/lantern-{source.json,memory.js,memory-build.py}、tests/test.py及专属CI。源七文件精确锁定c77dc28/48493530575 artifact16375264897（未过期）；官方原图构建时获取并记录哈希，运行离线内嵌。容器DNS失败，图像字节/真实浏览器/艺术待CI，不能宣称已验。原模型、音源、玩法及发布分支不变。
+
 ### 金鸡有灵｜技术与发布通过
 为什么：现实公鸡原型接入，避免持续动作研究。
 解决什么：新四骨模型几何可用但预计步距不匹配，单轮止损；原卡通公鸡继续自然动作，图鉴加入真实CC0照片、出处与虚实说明。
@@ -27,4 +32,4 @@
 ## 按需索引（完整历史，不默认全文读取）
 - 当前压缩前全文：c77dc28ba99215ae36cf8ab3977e1ed307148d01:CONTEXT.md（blob 727d47f4fa3ab64bd038e3c75af5853c5dfb2659）；正式旧线：e72da1ba33d0ac8bdd0d96ffd52530d94262656e:CONTEXT.md（blob efdd8d20a091873fce7fcfe4b0b513e997b4f4e7）。旧记录全部留在Git，非现行指令。
 - 按影响查 DEVELOPMENT-CHARTER.md、DEVELOPMENT.md、research/real-guardian/ART-CONTRACT.md、source.json、research/haunted-wilderness/CONTRACT.md、INTEGRATION.md、ROOSTER-SINGLE-TRIAL.md；旧独立分支、真实CI、失败证据及来源锁均保留。发布详见上述固定release提交的 README/lock。
-- 下一步：以已发布金鸡有灵为真实开发基线；恢复重生线的现实映射、故事与环境艺术创作，按用户最新方向选最小高收益阶段，不重复旧验收。本轮仅治理，不启动新游戏开发。
+- 下一步：灯火照幽候选通过实际图鉴、原旅程及视觉门禁后，按既有发布规则交付固定预览；不重复已成功旧CI。
