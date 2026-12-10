@@ -1,0 +1,61 @@
+name: V0.11 combined visual integration
+on:
+  push:
+    branches: [stage/night-road-v11-integration]
+    paths: ['preview-release/night-road/patch-v11-integration.cjs','preview-release/integration-v11-visual.py','.github/workflows/v11-visual-integration.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  integrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16430431036
+          run-id: 48598726364
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: accepted
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16432003362
+          run-id: 48603904890
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _visitor_evidence
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16430229817
+          run-id: 48602175751
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _art_evidence
+      - run: |
+          mkdir -p /tmp/zhiguai-fixed/zhiguai preview-evidence
+          tar -xf accepted/artifact.tar -C /tmp/zhiguai-fixed/zhiguai
+          cp /tmp/zhiguai-fixed/zhiguai/preview/night-road/index.html _baseline-v10.html
+          cp /tmp/zhiguai-fixed/zhiguai/assets/babylon-9.38.1.d7d3bb93f01d.js preview-release/night-road/babylon.js
+          cd preview-release/night-road
+          node patch-integration.cjs
+          cmp standalone.html ../../_baseline-v10.html
+          node patch-v11-integration.cjs
+          node --check game.js
+          cp standalone.html /tmp/zhiguai-fixed/zhiguai/preview/night-road/index.html
+          cp standalone.html ../../preview-evidence/integrated.html
+          cd ../..
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/zhiguai-fixed >/tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/zhiguai/ >/dev/null && break; sleep 1; done
+          python preview-release/integration-v11-visual.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v11-visual-integration
+          path: preview-evidence/
