@@ -107,6 +107,18 @@ with sync_playwright() as p:
  check('village start',state()['chapter']==2 and state()['stage']==1 and state()['total']==3 and state()['collected']==0)
  move(-1.42,5.5);page.evaluate('qa.step(.05)');check('well observation range',state()['near']=='well');page.locator('#interact').click();check('memory across chapters',len(state()['memories'])==2);move(1.42,.34);page.evaluate('qa.step(.05)');check('lamp range',state()['near']=='lamp');page.locator('#interact').click();check('all memories',len(state()['memories'])==3);check('village lore',{'well','lamp'}.issubset(state()['lore']))
 
+ # Real lamp reference and an optional cross-chapter narrative link.
+ before=state();page.locator('#menuOpen').click();page.locator('#lorePeek').click();page.locator('[data-lore="lamp"]').click()
+ page.wait_for_function("document.querySelector('#lanternRealReference img')?.complete && document.querySelector('#lanternRealReference img').naturalWidth>0")
+ check('lantern authentic reference decoded offline',page.locator('#lanternRealReference img').evaluate("(e)=>e.src.startsWith('data:image/jpeg;base64,')&&e.naturalWidth<=720&&e.naturalHeight<=720"))
+ check('lantern source and fiction distinct',page.locator('#lanternRealReference a').get_attribute('href')=='https://www.metmuseum.org/art/collection/search/36442' and '1991.340' in page.locator('#lanternRealReference').inner_text() and '原创虚构' in page.locator('#lanternMemoryNote').inner_text())
+ check('lantern remembers actually unlocked guardian','镇墓兽' in page.locator('#lanternMemoryNote').inner_text() and page.locator('#lanternRecallGuardian').count()==1)
+ page.locator('#lanternRealReference').scroll_into_view_if_needed();page.screenshot(path=str(root/'lantern-real-reference.png'))
+ page.locator('#lanternRecallGuardian').scroll_into_view_if_needed();page.screenshot(path=str(root/'lantern-story-link.png'));page.locator('#lanternRecallGuardian').tap()
+ check('lantern recall navigates existing guardian entry',page.locator('#loreTitle').inner_text()=='彩绘陶镇墓兽' and page.locator('#guardianLorePhotos img').count()==2 and page.locator('#lanternRealReference').count()==0 and page.locator('#lanternMemoryNote').count()==0)
+ page.locator('[data-lore="well"]').click();check('lantern reference isolated from well',page.locator('#lanternRealReference').count()==0 and page.locator('#lanternMemoryNote').count()==0)
+ page.locator('[data-lore="lamp"]').click();check('lantern revisit no duplicate panel',page.locator('#lanternRealReference').count()==1 and page.locator('#lanternMemoryNote').count()==1)
+ page.locator('#loreClose').click();after=state();check('lantern recall preserves real progress and position',all(before[k]==after[k] for k in ['player','chapter','stage','total','collected','memories','lore','meshes','triangles']))
  check('village npc budget',state()['meshes']<=700 and state()['triangles']<=50000)
  old_watch=npc_at('watch')['position'];page.evaluate('for(let i=0;i<30;i++)qa.step(.05)');check('watchman autonomous patrol',npc_at('watch')['position']!=old_watch)
  # Locked chest first, then optional NPC conversations and a one-time gift.
