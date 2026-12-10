@@ -15,3 +15,7 @@ User requests same fixed Pages route as Celestia. Use release/preview branch, ht
 
 ## 金鸡有灵 · 单一发布源安全预检
 精确游戏c77dc28ba99215ae36cf8ab3977e1ed307148d01 / CI48493530575 success 263/263，实际图鉴目视通过，原公鸡、守墓兽和旁白均保留。独立复算上次实际完整站点ZIP16373517349及公网证据16373722088，23文件锁，tar仅少两个空.nojekyll，其他全部字节一致。新七文件硬锁；仅替换moon与hub/发布元数据，14个非目标文件全部保留。此前legacy与自定义工作流竞争造成实际404；当前不直接推release/preview，先在独立stage/preview-rooster-reference实际只读GET Pages build_type，打包/旧公网25项/路由浏览器验收，不允许stage deploy。只有GitHub Actions(build_type=workflow)发布源确认后才原子同步release/preview；发布前再次核查mode、原公网、main，发布后公网全部25项。API读取失败/legacy时须用户在Settings→Pages→Build and deployment→Source选择GitHub Actions（无需创建模板），不擅改设置、不用等待自动错误发布的旧恢复方案。原main、根站、纸村、Skill、游戏源码不改，不重复游戏CI、不使用Codex/付费API。
+
+
+## 灯火照幽 FINAL
+精确候选ad9fbd9098f7f27f78bcfb820e2a5774c30eeb63 / CI48530675656 success 270/270。三份ZIP独立SHA256及CRC通过，七运行文件与receipt相等，原图和派生图SHA相等，实际图鉴与回看截图目视通过。荒山428网格/49984面；原主线与音源保持。上一整站48495928607/16376442929及公网16376193412独立核验23文件（两个空.nojekyll按原规则恢复）。仅同步moon及hub元数据，保全其他14文件，保留单一发布源、实际浏览器与公网门禁。先独立stage/preview-lantern-memory，预检通过后才快进release/preview，不修改正式main或游戏候选、不重复游戏CI。
