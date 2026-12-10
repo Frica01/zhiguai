@@ -1,11 +1,11 @@
 // Optional scene-local encounter. No save, quest, reward, collision, voice or new geometry.
 // Dwell beside a naturally existing wisp; the existing flock supplies the second beat.
 function omenStep(q,dt,r){
- if(!q.omen)q.omen={phase:'unseen',dwell:0,age:0,index:-1,flights:0,completed:0,signals:[],pending:null};
+ if(!q.omen)q.omen={phase:'unseen',dwell:0,age:0,index:-1,flights:0,completed:0,signals:[],pending:[],shown:[],wispStart:null};
  const o=q.omen,ws=ecology?.wisps||[];
  if(!ws.length)return;
  function signal(phase,text){
-  o.phase=phase;o.age=0;o.dwell=0;o.signals.push(phase);o.pending=text;
+  o.phase=phase;o.age=0;o.dwell=0;o.signals.push(phase);o.pending.push({phase,text});if(phase==='wisp')o.wispStart=q.clock;
  }
  const distance=w=>Math.hypot(r.position.x-w.x,r.position.z-w.z);
  if(o.phase==='unseen'){
@@ -23,12 +23,13 @@ function omenStep(q,dt,r){
   }else if(o.phase==='crow')o.dwell=0;
  }
  // Only a brief response of the selected existing light; no relocation of interaction anchors.
- if(o.phase==='wisp'&&o.index>=0&&o.age<3.2){
-  const w=ws[o.index],u=Math.min(1,o.age/.55)*Math.min(1,(3.2-o.age)/.65);
+ const responseAge=o.wispStart===null?Infinity:q.clock-o.wispStart;
+ if(o.index>=0&&responseAge<3.2){
+  const w=ws[o.index],u=Math.min(1,responseAge/.55)*Math.min(1,(3.2-responseAge)/.65);
   w.m.position.y+=.18*u;
   w.m.visibility=Math.min(1,w.m.visibility+.55*u);
   w.m.scaling.scaleInPlace(1+.7*u);
  }
- if(o.pending&&notice<=0){tell(o.pending);o.pending=null;}
+ if(o.pending.length&&notice<=0){const p=o.pending.shift();tell(p.text);o.shown.push({phase:p.phase,clock:q.clock});}
 }
-function omenInspect(q){const o=q.omen;return o?{phase:o.phase,dwell:o.dwell,age:o.age,index:o.index,flights:o.flights,completed:o.completed,signals:o.signals.slice(),pending:!!o.pending}:null;}
+function omenInspect(q){const o=q.omen;return o?{phase:o.phase,dwell:o.dwell,age:o.age,index:o.index,flights:o.flights,completed:o.completed,signals:o.signals.slice(),pending:o.pending.length>0,queued:o.pending.map(p=>p.phase),shown:o.shown.map(p=>({...p})),responseAge:o.wispStart===null?null:q.clock-o.wispStart}:null;}

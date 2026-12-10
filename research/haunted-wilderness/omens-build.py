@@ -21,7 +21,7 @@ for k in ('const voicePack=','const HAUNTED_STATIC=','const GUARDIAN_ASSET='):as
 assert sha(base64.b64decode(payload(s,'const voicePack=')['narration1']['wav']))=='966e9fe78454019c15b4127c77a9490174bf704e0a45b735c8f894cfe4df74bc'
 new='game.'+sha(s.encode())[:12]+'.js';(SITE/'assets'/new).write_text(s,encoding='utf-8');old.unlink()
 p=SITE/'index.html';p.write_text(p.read_text().replace(old.name,new),encoding='utf-8')
-p=SITE/'sw.js';sw,n=re.subn(r'CACHE=PREFIX\+"[^"]+"','CACHE=PREFIX+"'+new.split('.')[1]+'-omens-v1"',p.read_text().replace(old.name,new));assert n==1;p.write_text(sw,encoding='utf-8')
+p=SITE/'sw.js';sw,n=re.subn(r'CACHE=PREFIX\+"[^"]+"','CACHE=PREFIX+"'+new.split('.')[1]+'-omens-v2"',p.read_text().replace(old.name,new));assert n==1;p.write_text(sw,encoding='utf-8')
 files={p.relative_to(SITE).as_posix():sha(p.read_bytes()) for p in SITE.rglob('*') if p.is_file()}
 Path('asset-lock.json').write_text(json.dumps({k:v for k,v in files.items() if k.startswith('assets/')},indent=2))
 (E/'receipt.json').write_text(json.dumps({'base':BASE,'files':files,'voice_static_guardian_exact':True,'note':'Optional scene-local story, actual WebGL/interaction separate'},indent=2))
