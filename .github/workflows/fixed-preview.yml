@@ -52,9 +52,19 @@ jobs:
           python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/zhiguai-fixed >/tmp/preview-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/zhiguai/ >/dev/null && break; sleep 1; done
           python preview-release/browser.py
-      - name: Guard and recover competing automatic Pages publication
+      - name: Establish precise same-commit automatic Pages publication
+        id: automatic
         env:
           GH_TOKEN: ${{ github.token }}
+        run: python preview-release/wait-automatic.py
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ steps.automatic.outputs.artifact_id }}
+          run-id: ${{ steps.automatic.outputs.run_id }}
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _automatic
+      - name: Guard and recover competing automatic Pages publication
         run: python preview-release/recovery.py
       - uses: actions/upload-artifact@v4
         if: always()
