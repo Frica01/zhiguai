@@ -20,6 +20,14 @@ with tarfile.open(R/'_previous/artifact.tar') as t:
   data=t.extractfile(m).read();actual[name]=sha(data)
   assert actual[name]==old[name],name
   dest=site/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
+# Pages upload tar can omit hidden files. Reconstruct only known empty
+# .nojekyll sentinels; all other missing files are hard failures.
+missing=set(old)-set(actual)
+allowed={k for k,v in old.items() if pathlib.PurePosixPath(k).name=='.nojekyll' and v==sha(b'')}
+print(json.dumps({'missing_from_previous_tar':sorted(missing),'allowed_empty_markers':sorted(allowed)}),flush=True)
+assert missing<=allowed,sorted(missing-allowed)
+for name in sorted(missing):
+ dest=site/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(b'');actual[name]=sha(b'')
 assert actual==old
 assert all(old[k]==v for k,v in L['root'].items() if k!='sw.js')
 assert all(old['preview/paper/'+k]==v for k,v in L['preview'].items())

@@ -6,3 +6,5 @@ User requests same fixed Pages route as Celestia. Use release/preview branch, ht
 
 ## 青火无声 FINAL · 固定体验同步
 用户本轮明确授权，仅release/preview。候选ea42a0ca13974fc674fc38bb7c7d8ea0a0fe9a06，CI48482444650成功20/20、复用前序生态12/12及漫游258/258。原正式artifact已过期，改以已经成功发布的整个Pages包16301562484及原publication-lock证据16302259024为基础，逐文件验证后保留所有根站、原SW、纸村（包括release.json）字节。只替换preview/moon七文件和preview/index.html、preview/release.json。源七文件与成功CI receipt严格相等，实际checks/trace核验，部署前公网全站比对旧字节，浏览器从已激活官方SW进入独立试玩和返回，发布后公网逐文件核验，包括固定路由。无游戏重建、无重复游戏CI、不改main/Skill、不用Codex或付费API。下载工具已成功，当前本地容器不可用，独立ZIP解码/逐文件核验由真实发布job承担；不冒称已上线直到public-verification通过。上一完整Pages artifact可能到期，后续长期需持久化站点包。
+
+首次发布CI48488189118 package job148952224539 failure line23 actual==old；四份artifact下载SHA均一致，所有已存在tar成员的逐字节检查通过，deploy/public-verification skipped。推定Pages打包排除隐藏文件，实际缺项尚待日志；仅允许旧可信清单中SHA为空文件且basename=.nojekyll的缺失项恢复，打印缺失清单并保持所有其他断言，不改游戏/站点内容。再次发布仍须全部公网门禁。
