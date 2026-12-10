@@ -1,0 +1,15 @@
+{
+  "source_ci": 48465872088,
+  "artifact": 16363243000,
+  "archive_sha256": "abde571a4eeef3627d7cc21e7af27b78e5c4445af57b9972fa6747ad847b6879",
+  "review": "reject automatic mask; exact manually reviewed mask used instead",
+  "mask_pixel_sha256": "cabf1e55d9122682032620aab5bd5007e4cff455e88e909da789891ade9d3e5b",
+  "input_pixel_sha256": "bdd52c0548973cca4ba3923315ebeff6c08947544381cc7658a13f24d0a9614c",
+  "limitations": [
+    "some foliage-edge background and bonsai training wire",
+    "tree age unknown",
+    "no runtime adoption",
+    "single-view depth inferred"
+  ],
+  "target_triangles": 1000
+}

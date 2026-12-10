@@ -1,0 +1,59 @@
+name: VISUAL GENESIS III reviewed pine reconstruction
+on:
+  push:
+    branches: [experiment/visual-genesis-iii]
+    paths: ['visual-genesis-iii/prepare.py','visual-genesis-iii/infer.py','visual-genesis-iii/render.py','.github/workflows/visual-genesis-iii-infer.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: visual-genesis-iii-infer
+  cancel-in-progress: false
+jobs:
+  pine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pine-source-evidence
+          run-id: 48465872088
+          github-token: ${{ github.token }}
+          path: _pine_source
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: VAST-AI-Research/TripoSR
+          ref: 107cefdc244c39106fa830359024f6a2f1c78871
+          path: _triposr
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reproduce exact reviewed pixels and run CPU inference once
+        run: |
+          mkdir -p pine-reconstruction-evidence
+          git rev-parse HEAD > pine-reconstruction-evidence/checkout.txt
+          cp _triposr/LICENSE pine-reconstruction-evidence/TRIPOSR-LICENSE
+          python -m pip install numpy==1.26.4 Pillow==12.3.0
+          python visual-genesis-iii/prepare.py
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install scipy==1.14.1 scikit-image==0.24.0 opencv-python-headless==4.10.0.84 omegaconf==2.3.0 einops==0.7.0 transformers==4.35.0 tokenizers==0.14.1 huggingface-hub==0.17.3 trimesh==4.5.3 imageio==2.36.1 fast-simplification==0.1.11
+          python -m pip check
+          python -m pip freeze > pine-reconstruction-evidence/environment.txt
+          timeout 390s python visual-genesis-iii/infer.py
+          python visual-genesis-iii/render.py
+          sha256sum pine-reconstruction-evidence/pine/*.glb pine-reconstruction-evidence/*.json pine-reconstruction-evidence/*.png > pine-reconstruction-evidence/SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pine-reconstruction-evidence
+          path: pine-reconstruction-evidence/
+          retention-days: 1
+          if-no-files-found: error
