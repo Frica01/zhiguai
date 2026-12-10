@@ -1,0 +1,53 @@
+name: 荒山古村 · 灯火照幽
+on:
+  push:
+    branches: [rebirth/11-lantern-memory]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  lantern:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ZHIGUAI_TEST_MODE: http
+      ZHIGUAI_USE_BUNDLED: '1'
+      ZHIGUAI_CHAPTER_PROMPTS: soft
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16375264897
+          run-id: 48493530575
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m pip install --timeout 30 --retries 2 playwright==1.57.0 Pillow==12.3.0
+          python research/haunted-wilderness/lantern-memory-build.py
+          node --check docs/assets/game.*.js
+          node tests/cache-test.cjs
+          python -m playwright install --with-deps chromium
+      - run: |
+          mkdir -p evidence
+          python tests/serve.py >/tmp/lantern-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/zhiguai/ >/dev/null && break; sleep 1; done
+          ZHIGUAI_RESONANCE_ORDER=cloud python tests/test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lantern-source-evidence
+          path: lantern-evidence/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lantern-regression
+          path: evidence/
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: lantern-preview
+          path: docs/
