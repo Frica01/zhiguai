@@ -16,6 +16,7 @@ jobs:
           artifact-ids: 16418946411
           run-id: 48572713670
           github-token: ${{ github.token }}
+          merge-multiple: true
           path: accepted
       - run: |
           mkdir -p /tmp/accepted /tmp/night-road
