@@ -20,11 +20,19 @@ jobs:
           github-token: ${{ github.token }}
           merge-multiple: true
           path: accepted
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16433105242
+          run-id: 48602238155
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _crow_source
       - run: |
           mkdir -p /tmp/accepted /tmp/night-road evidence
           tar -xf accepted/artifact.tar -C /tmp/accepted
           cp /tmp/accepted/assets/babylon-9.38.1.d7d3bb93f01d.js preview-release/night-road/babylon.js
-          curl --fail --location --retry 2 --max-time 45 -A 'ZHIGUAI-audio-research/1.0 (https://github.com/Frica01/zhiguai)' 'https://commons.wikimedia.org/wiki/Special:FilePath/Corvus_macrorhynchos_2005-07-10.ogg' -o preview-release/night-road/crow-original.ogg
+          cp "$(find _crow_source -type f -name crow-original.ogg -print -quit)" preview-release/night-road/crow-original.ogg
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg; fi
           python preview-release/prepare-v11-crow.py
           cd preview-release/night-road
           node patch-integration.cjs
