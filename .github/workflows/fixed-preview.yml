@@ -1,10 +1,11 @@
-name: ZHIGUAI fixed Pages preview · exact accepted artifacts
+name: ZHIGUAI fixed Preview · isolated source gate
 on:
   push:
-    branches: [release/preview]
+    branches: [release/preview, stage/preview-rooster-reference]
 permissions:
   contents: read
   actions: read
+  pages: read
 concurrency:
   group: zhiguai-pages-preview
   cancel-in-progress: false
@@ -14,37 +15,49 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Read actual Pages source (stage cannot publish)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16301562484
-          run-id: 48338599905
+          artifact-ids: 16373517349
+          run-id: 48488965399
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16302259024
-          run-id: 48338599905
+          artifact-ids: 16373722088
+          run-id: 48488965399
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_evidence
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16371371509
-          run-id: 48482444650
+          artifact-ids: 16375264897
+          run-id: 48493530575
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _moon
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16370209146
-          run-id: 48482444650
+          artifact-ids: 16376425572
+          run-id: 48493530575
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _moon_evidence
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16376465549
+          run-id: 48493530575
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _regression
       - run: |
           python preview-release/package.py
           node --check _site/sw.js
+          python preview-release/public.py before
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
           mkdir -p /tmp/zhiguai-fixed/zhiguai
@@ -52,29 +65,26 @@ jobs:
           python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/zhiguai-fixed >/tmp/preview-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/zhiguai/ >/dev/null && break; sleep 1; done
           python preview-release/browser.py
-      - name: Establish precise same-commit automatic Pages publication
-        id: automatic
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python preview-release/wait-automatic.py
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: ${{ steps.automatic.outputs.artifact_id }}
-          run-id: ${{ steps.automatic.outputs.run_id }}
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _automatic
-      - name: Guard and recover competing automatic Pages publication
-        run: python preview-release/recovery.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: preview-package-evidence
           path: preview-evidence/
+      - name: Retain isolated staging tar (not a deployment)
+        if: github.ref == 'refs/heads/stage/preview-rooster-reference'
+        run: tar -C _site -cf staged-site.tar .
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/stage/preview-rooster-reference'
+        with:
+          name: staged-preview-site
+          path: staged-site.tar
+          retention-days: 90
       - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/release/preview'
         with:
           path: _site
   deploy:
+    if: github.ref == 'refs/heads/release/preview'
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -86,6 +96,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Recheck custom workflow publishing source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python preview-release/pages-mode.py
       - uses: actions/configure-pages@v5
       - uses: actions/deploy-pages@v4
         id: deployment

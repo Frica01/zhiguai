@@ -5,7 +5,7 @@ P=json.loads((E/('previous-publication-lock.json' if mode=='before' else 'public
 base='https://frica01.github.io/zhiguai/'
 expected=P['files'];paths={k:v for k,v in expected.items() if not k.endswith('.nojekyll')}
 for route in ['','preview/','preview/moon/','preview/paper/']:paths[route]=expected[route+'index.html']
-attempts=[];deadline=time.monotonic()+(420 if mode=='after' else 0)
+attempts=[];deadline=time.monotonic()+(420 if mode=='after' else 60)
 while True:
  rows=[]
  for path,h in paths.items():

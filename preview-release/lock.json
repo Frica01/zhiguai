@@ -23,20 +23,32 @@
     "village-original.html": "631251bc02ba88b9d39803efe6c25350c6bb2fa988aef6a3d897659117113b64"
   },
   "moon": {
-    "candidate": "ea42a0ca13974fc674fc38bb7c7d8ea0a0fe9a06",
-    "run": 48482444650,
-    "artifact": 16371371509,
-    "archiveSha256": "8e389da8852991257efad8647629f72739c4dee52eeb333e64c6a82c17db03e3",
-    "evidence": 16370209146,
-    "evidenceSha256": "63bea4b0c0432b0267fc9bde4a9e0f4743515dcb0cc8f334564438098116c982",
-    "gameSha256": "8cd02bc90c523ba984b758e7522ec0a5948dc4ca98dbacd4281f2df74c895bbf"
+    "candidate": "c77dc28ba99215ae36cf8ab3977e1ed307148d01",
+    "run": 48493530575,
+    "artifact": 16375264897,
+    "archiveSha256": "84d161b61344911e849c46f3228e2ff72d3d898294cbf10ddca39e724b9a4b53",
+    "evidence": 16376425572,
+    "evidenceSha256": "360a473e3b1daa979231dce24a525ac7d8b380173831cf59118ebbc56c310b51",
+    "gameSha256": "0b11a3f1a215d3eaa07bccadca8c698fb6c3da59f9b59b2f7a3b5f84f02f6c19",
+    "photoSha256": "aa392674fe32de0b85d3cc430e7288060a77b24ba6ecd6384cfb616e4eaabd6b",
+    "regression": 16376465549,
+    "regressionSha256": "f8ffe303f3eff32d91176d301056edb00aee5980ec6bd4e59e0e4d284abd54fd",
+    "files": {
+      "sw.js": "a0e31474e01be465512359b8d1d90078e5e112bee3cd94b17d8f4d77e518e958",
+      "index.html": "efd015be03db81c4e1d627ab727146161d27b1beab11a9e881fb5776b54b9ecb",
+      "manifest.json": "3f9e5e3fd516e61e0c57de5fe4cdfbe5aa6965146dc43b190ae8885222d2dc92",
+      "assets/babylon-9.38.1.d7d3bb93f01d.js": "d7d3bb93f01d3dbdfca8a0ec8bd3baf3a8f5979ae7585535c12efc28a489686c",
+      "assets/boot.6645d9fdde3f.js": "6645d9fdde3f5aff4ae02f7cffa373dc855c75320515c7dc68542ae2f9f9c282",
+      "assets/rock.dc7460e71263.js": "dc7460e71263d5d7f4d71e280065551e2186294adf7f5185cf88b3b2a9351ca3",
+      "assets/game.0b11a3f1a215.js": "0b11a3f1a215d3eaa07bccadca8c698fb6c3da59f9b59b2f7a3b5f84f02f6c19"
+    }
   },
   "previousPublication": {
-    "publisher": "353cfcbfd9c091041612794e1cc907a1415404f4",
-    "run": 48338599905,
-    "artifact": 16301562484,
-    "archiveSha256": "5e00f3cc3a6fa07f080d289348218cab0840265a0673b4df956aadf9f50f0ccb",
-    "evidence": 16302259024,
-    "evidenceSha256": "3466281ab7eda7d38e7c87a65cfe1f5dc7bc20ec698f9ec61346fecee881a44a"
+    "publisher": "c56934b7827580cefc1d5cdedf6c31cf79474e29",
+    "run": 48488965399,
+    "artifact": 16373517349,
+    "archiveSha256": "45e23d68d378b8cde6bb9880018bfa22a639cb30e8f82a074eabec68c40a38e5",
+    "evidence": 16373722088,
+    "evidenceSha256": "23e35d96683509e48bb64c63b06905c22e6fda255f8ac7a60c04bf49fd1a9e70"
   }
 }

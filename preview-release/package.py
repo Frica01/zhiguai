@@ -9,6 +9,7 @@ assert subprocess.check_output(['git','ls-remote','origin','refs/heads/main'],te
 prior=json.loads((R/'_previous_evidence/publication-lock.json').read_text())
 assert prior['release']['publisher']==L['previousPublication']['publisher']
 assert prior['release']['stable']==L['stable']
+assert json.loads((R/'_previous_evidence/public-after.json').read_text())['pass'] is True
 old=prior['files']
 site=R/'_site';site.mkdir(exist_ok=True)
 actual={}
@@ -39,19 +40,22 @@ receipt=json.loads((ev/'receipt.json').read_text())
 expected=receipt['files']
 names={p.relative_to(moon).as_posix() for p in moon.rglob('*') if p.is_file()}
 assert len(names)==7 and names==set(expected),names
-assert expected['assets/game.8cd02bc90c52.js']==L['moon']['gameSha256']
+assert expected==L['moon']['files']
+assert expected['assets/game.0b11a3f1a215.js']==L['moon']['gameSha256']
 assert {p.relative_to(moon).as_posix():sha(p.read_bytes()) for p in moon.rglob('*') if p.is_file()}==expected
-checks=json.loads((ev/'checks.json').read_text())
-assert len(checks)==20 and all(c['pass'] for c in checks)
-trace=json.loads((ev/'trace.json').read_text())
-assert len(trace)==71 and all(r['meshes']==428 and r['triangles']==49984 and r['total']==0 for r in trace)
-assert any([x['phase'] for x in r['omen']['shown']]==['wisp','crow','quiet'] for r in trace if r.get('omen'))
+assert receipt['photo_sha256']==L['moon']['photoSha256'] and sha((ev/'reference.png').read_bytes())==L['moon']['photoSha256']
+assert receipt['license']=='CC0' and receipt['model_replacement']=='rejected at one-round fit gate'
+assert receipt['only_runtime_change']=='renderLore insertion; reversible exact text equality' and receipt['voice_static_guardian_exact']
+regression=json.loads((R/'_regression/soft-chapters/test-results.json').read_text())
+assert len(regression['checks'])==263 and all(c['pass'] for c in regression['checks']) and regression['errors']==[]
+samples=json.loads((R/'_regression/soft-chapters/rebirth-moon-samples.json').read_text())
+assert all(samples[k]['triangles']==49984 and samples[k]['meshes']==428 for k in ('geometry','geometryAfter'))
 shutil.rmtree(site/'preview/moon')
 for name in sorted(names):
  p=moon/name;assert p.is_file() and not p.is_symlink()
  dest=site/'preview/moon'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest)
 shutil.copyfile(R/'preview-release/hub.html',site/'preview/index.html')
-release={**prior['release'],'publisher':os.environ['GITHUB_SHA'],'moon':L['moon']['candidate'],'moon_ci':L['moon']['run'],'moon_artifact':L['moon']['artifact'],'moon_label':'青火无声 FINAL','previous_publisher':L['previousPublication']['publisher']}
+release={**prior['release'],'publisher':os.environ['GITHUB_SHA'],'moon':L['moon']['candidate'],'moon_ci':L['moon']['run'],'moon_artifact':L['moon']['artifact'],'moon_label':'金鸡有灵 FINAL','previous_publisher':L['previousPublication']['publisher']}
 (site/'preview/release.json').write_text(json.dumps(release,ensure_ascii=False,indent=2)+'\n')
 files={p.relative_to(site).as_posix():sha(p.read_bytes()) for p in sorted(site.rglob('*')) if p.is_file()}
 mutable=lambda k:k.startswith('preview/moon/') or k in ('preview/index.html','preview/release.json')
