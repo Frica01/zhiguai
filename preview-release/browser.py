@@ -26,7 +26,7 @@ with sync_playwright() as p:
   page.goto(base+'preview/moon/?qa=1',wait_until='load',timeout=60000)
   page.wait_for_function('window.qa',timeout=30000)
   page.evaluate('qa.stop()');page.locator('#modalGo').tap();page.evaluate('for(let i=0;i<130;i++)qa.step(.05)')
-  s=page.evaluate('qa.inspect()');assert s['chapter']==1 and s['mode']=='playing' and s['moonWild']['extent']==140 and s['meshes']<=700 and s['triangles']<=50000
+  s=page.evaluate('qa.inspect()');assert s['chapter']==1 and s['mode']=='playing' and s['moonWild']['extent']==320 and s['meshes']==428 and s['triangles']==49984 and 'omen' in s['moonWild']
   page.evaluate('qa.draw()');page.screenshot(path=str(E/'moon-preview-actual.png'))
   rows.append({'moon_chapter':s['chapter'],'moon_extent':s['moonWild']['extent'],'mesh':s['meshes'],'triangles':s['triangles']})
   page.goto(base+'preview/',wait_until='load',timeout=60000);assert page.locator('#moon-preview').count()==1

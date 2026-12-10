@@ -16,22 +16,32 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: github-pages
-          run-id: 48232277331
+          artifact-ids: 16301562484
+          run-id: 48338599905
           github-token: ${{ github.token }}
-          path: _official
+          merge-multiple: true
+          path: _previous
       - uses: actions/download-artifact@v4
         with:
-          name: atmosphere-i-preview-candidate
-          run-id: 48303138365
+          artifact-ids: 16302259024
+          run-id: 48338599905
           github-token: ${{ github.token }}
-          path: _candidate
+          merge-multiple: true
+          path: _previous_evidence
       - uses: actions/download-artifact@v4
         with:
-          name: rebirth-moon-preview
-          run-id: 48333330030
+          artifact-ids: 16371371509
+          run-id: 48482444650
           github-token: ${{ github.token }}
+          merge-multiple: true
           path: _moon
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16370209146
+          run-id: 48482444650
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _moon_evidence
       - run: |
           python preview-release/package.py
           node --check _site/sw.js

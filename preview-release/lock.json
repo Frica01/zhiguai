@@ -23,18 +23,20 @@
     "village-original.html": "631251bc02ba88b9d39803efe6c25350c6bb2fa988aef6a3d897659117113b64"
   },
   "moon": {
-    "candidate": "090e7b785544ea02bc7de9ba3088ecc6bb0a76e6",
-    "run": 48333330030,
-    "artifact": 16300647579,
-    "archiveSha256": "10e9a349f86e79292c762d3ba91bc54d7f5be8fb00517bc09f0c06bd498ce238",
-    "files": {
-      "assets/babylon-9.38.1.d7d3bb93f01d.js": "d7d3bb93f01d3dbdfca8a0ec8bd3baf3a8f5979ae7585535c12efc28a489686c",
-      "assets/boot.6645d9fdde3f.js": "6645d9fdde3f5aff4ae02f7cffa373dc855c75320515c7dc68542ae2f9f9c282",
-      "assets/game.b3e0e9f47dc2.js": "b3e0e9f47dc20c69e5973d85cc209877d17b149cb1e2bdb6ab9d200af34d1eaf",
-      "assets/rock.dc7460e71263.js": "dc7460e71263d5d7f4d71e280065551e2186294adf7f5185cf88b3b2a9351ca3",
-      "index.html": "be3f0f36405f9e6209da4724ad3ed974243200899b5db898c17e645a5a40b040",
-      "manifest.json": "3f9e5e3fd516e61e0c57de5fe4cdfbe5aa6965146dc43b190ae8885222d2dc92",
-      "sw.js": "feee758b8f96f9df9004fb53b782accd1f92111c36b1997766ef99af6ae86dc0"
-    }
+    "candidate": "ea42a0ca13974fc674fc38bb7c7d8ea0a0fe9a06",
+    "run": 48482444650,
+    "artifact": 16371371509,
+    "archiveSha256": "8e389da8852991257efad8647629f72739c4dee52eeb333e64c6a82c17db03e3",
+    "evidence": 16370209146,
+    "evidenceSha256": "63bea4b0c0432b0267fc9bde4a9e0f4743515dcb0cc8f334564438098116c982",
+    "gameSha256": "8cd02bc90c523ba984b758e7522ec0a5948dc4ca98dbacd4281f2df74c895bbf"
+  },
+  "previousPublication": {
+    "publisher": "353cfcbfd9c091041612794e1cc907a1415404f4",
+    "run": 48338599905,
+    "artifact": 16301562484,
+    "archiveSha256": "5e00f3cc3a6fa07f080d289348218cab0840265a0673b4df956aadf9f50f0ccb",
+    "evidence": 16302259024,
+    "evidenceSha256": "3466281ab7eda7d38e7c87a65cfe1f5dc7bc20ec698f9ec61346fecee881a44a"
   }
 }

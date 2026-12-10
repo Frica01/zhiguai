@@ -3,3 +3,6 @@ User requests same fixed Pages route as Celestia. Use release/preview branch, ht
 
 ## 固定入口的多实验线
 用户再次确认全部测试统一交付固定入口，不再只给本地ZIP。保留既有纸村实验精确产物于paper/，月夜惊鸿精确产物于moon/；固定入口只提供两条线的选择，不共享SW子作用域。原纸村历史图像权利说明保留。原生产根目录除已核验的相同SW排除规则外不变。预检允许原始或相同已发布SW哈希，禁止其他差异。公网复核全部子路径实际文件；后续候选按同规则更新对应线，其他线不覆盖。
+
+## 青火无声 FINAL · 固定体验同步
+用户本轮明确授权，仅release/preview。候选ea42a0ca13974fc674fc38bb7c7d8ea0a0fe9a06，CI48482444650成功20/20、复用前序生态12/12及漫游258/258。原正式artifact已过期，改以已经成功发布的整个Pages包16301562484及原publication-lock证据16302259024为基础，逐文件验证后保留所有根站、原SW、纸村（包括release.json）字节。只替换preview/moon七文件和preview/index.html、preview/release.json。源七文件与成功CI receipt严格相等，实际checks/trace核验，部署前公网全站比对旧字节，浏览器从已激活官方SW进入独立试玩和返回，发布后公网逐文件核验，包括固定路由。无游戏重建、无重复游戏CI、不改main/Skill、不用Codex或付费API。下载工具已成功，当前本地容器不可用，独立ZIP解码/逐文件核验由真实发布job承担；不冒称已上线直到public-verification通过。上一完整Pages artifact可能到期，后续长期需持久化站点包。
