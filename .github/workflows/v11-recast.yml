@@ -1,0 +1,51 @@
+name: V0.11 recast isolated feedback experiment
+on:
+  push:
+    branches: ['art/v11-recast']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      EXPERIMENT: recast
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16430431036
+          run-id: 48598726364
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: accepted
+      - run: |
+          mkdir -p /tmp/accepted /tmp/night-road evidence
+          tar -xf accepted/artifact.tar -C /tmp/accepted
+          cp /tmp/accepted/assets/babylon-9.38.1.d7d3bb93f01d.js preview-release/night-road/babylon.js
+          :
+          cd preview-release/night-road
+          node patch-integration.cjs
+          cmp standalone.html /tmp/accepted/preview/night-road/index.html
+          cp standalone.html /tmp/night-road/A.html
+          node patch-v11-recast.cjs
+          node --check game.js
+          cp standalone.html /tmp/night-road/B.html
+          cd ../..
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/night-road >/tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/A.html >/dev/null && break; sleep 1; done
+          python preview-release/compare-v11.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v11-recast-evidence
+          path: |
+            evidence/
+            /tmp/night-road/B.html
+            
