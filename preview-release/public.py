@@ -4,7 +4,8 @@ R=pathlib.Path.cwd();E=R/'preview-evidence';mode=sys.argv[1]
 P=json.loads((E/('previous-publication-lock.json' if mode=='before' else 'publication-lock.json')).read_text())
 base='https://frica01.github.io/zhiguai/'
 expected=P['files'];paths={k:v for k,v in expected.items() if not k.endswith('.nojekyll')}
-for route in ['','preview/','preview/moon/','preview/paper/']:paths[route]=expected[route+'index.html']
+for route in ['','preview/','preview/moon/','preview/paper/','preview/night-road/']:
+ if route+'index.html' in expected: paths[route]=expected[route+'index.html']
 attempts=[];deadline=time.monotonic()+(420 if mode=='after' else 60)
 while True:
  rows=[]
