@@ -32,6 +32,7 @@ with sync_playwright() as p:
   metrics[id]['pan']=s['speech']['pan'];metrics[id]['gain']=s['speech']['gain']
   check(id+' actual WebAudio spatial parameters',abs(s['speech']['pan']-pan)<.001 and abs(s['speech']['gain']-gain)<.001)
   pg.evaluate('qa.draw()');pg.screenshot(path=str(out/('speech-'+id+'.png')))
+ check('speech suite uses original full chapter prompt contract',state()['ux']['chapterPrompts'] is True)
  check('no voice before gesture',not state()['speech']['active'])
  pg.locator('#modalGo').tap();pg.wait_for_function("qa.inspect().sound.context==='running'");advance();hear('narration1')
  check('intro subtitle',state()['speech']['subtitle']=='荒山无主，孤坟无名。月冷风寒，棺中却有一声轻响。')
@@ -39,7 +40,7 @@ with sync_playwright() as p:
  pg.locator('#introSkip').tap();check('skip cancels narration',not state()['speech']['active'] and not state()['speech']['pending'])
  for item in state()['items']:move(item['x'],item['z'])
  npc('earth',1.61);pg.locator('#npcNext').tap();check('next line cancels old voice',not state()['speech']['active'] and not state()['speech']['pending']);pg.locator('#npcClose').tap()
- move(.35,-8.2);check('first exit',state()['mode']=='evolve');pg.locator('#modalGo').tap();advance();hear('narration2')
+ move(.35,-8.2);metrics['firstExitState']={k:state()[k] for k in ['chapter','mode','player','ux']};check('first exit',state()['mode']=='evolve');pg.locator('#modalGo').tap();advance();hear('narration2')
  move(-1.60,-4.78);advance();check('guarded entrance',state()['near']=='home:enter' and not state()['ward']['allowed'])
  pg.locator('#interact').tap();advance(12);hear('guardian');check('guardian subtitle',state()['speech']['subtitle']=='吾等镇守此门，邪祟退散！')
  check('guardian single visible dialogue',pg.locator('#speechCaption').is_visible() and pg.locator('#wardCaption strong').is_visible() and not pg.locator('#wardCaption span').is_visible() and not pg.locator('#toast').is_visible())
