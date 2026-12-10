@@ -106,17 +106,17 @@ for name,path,target in [('tree',tree,148),('crow',crow,400)]:
   # Select the outward, sloping lateral branch, not the near-vertical fork.
   # At 60% of traced segment (398,421)->(488,375), intersect actual triangles.
   t=.60;px=398+90*t;py=421-46*t;pz=-.025+.07*t
-  target=np.array([(px-374)*7/452*scale,((535-py)*7/452-base_y)*scale,pz*7*scale])
+  branch_point=np.array([(px-374)*7/452*scale,((535-py)*7/452-base_y)*scale,pz*7*scale])
   hits=[]
   for i,tri in enumerate(v[m.faces]):
    a=tri[:,[0,2]];M=np.array([a[1]-a[0],a[2]-a[0]]).T
    if abs(np.linalg.det(M))<1e-10:continue
-   b,c=np.linalg.solve(M,target[[0,2]]-a[0])
+   b,c=np.linalg.solve(M,branch_point[[0,2]]-a[0])
    if b>=-1e-5 and c>=-1e-5 and b+c<=1+1e-5:hits.append((float(np.dot([1-b-c,b,c],tri[:,1])),i))
-  top,face=max(hits);assert face in range(102,108) and 0<top-target[1]<.09
+  top,face=max(hits);assert face in range(102,108) and 0<top-branch_point[1]<.09
   # Parent creation adds .015, offset it to place the foot pivot 4mm above actual branch surface.
-  perch=[float(target[0]),top+.004-.015,float(target[2])]
-  dump(E/'branch-contact.json',{'face':face,'segment_t':t,'surface_y':top,'root_y':top+.004,'pivot_gap':.004,'surface_xz':target[[0,2]].tolist(),'note':'Local branch surface and pivot only; both claws and orientation require visual review.'})
+  perch=[float(branch_point[0]),top+.004-.015,float(branch_point[2])]
+  dump(E/'branch-contact.json',{'face':face,'segment_t':t,'surface_y':top,'root_y':top+.004,'pivot_gap':.004,'surface_xz':branch_point[[0,2]].tolist(),'note':'Local branch surface and pivot only; both claws and orientation require visual review.'})
  else:
   rot=np.array([[1,0,0],[0,0,-1],[0,1,0]]);assert np.linalg.det(rot)>0
   v=v@rot;n=n@rot;y=v[:,1].min();foot=v[v[:,1]<=y+.04];pivot=np.array([np.median(foot[:,0]),y,np.median(foot[:,2])]);v=(v-pivot)*(.37/np.ptp(v[:,1]))
@@ -128,6 +128,7 @@ assert receipts['crow']['positions_sha256']=='6572216a5caefc3cad7c83be0ad2e348a3
 stone=Image.open(S/'reference.jpg').convert('RGB').crop((180,65,620,505)).filter(ImageFilter.GaussianBlur(5)).resize((256,256),Image.Resampling.LANCZOS)
 rgb=np.asarray(stone).astype(float);gray=rgb.mean(2,keepdims=True);canvas=Image.fromarray(np.clip((.35*rgb+.65*gray)*1.15+9,0,255).astype(np.uint8))
 canvas.save(E/'stone-source-swatch.jpg',quality=92);assets['stone']=jpg(canvas);assets['perch']=perch
+assert assets['tree']['faces']==148 and assets['crow']['faces']==400 and all(isinstance(assets[k]['faces'],int) for k in ('tree','crow'))
 js='const HAUNTED_STATIC='+json.dumps(assets,separators=(',',':'))+';\n'+'''function hauntedPhotoMesh(key,label,parent){
  const a=HAUNTED_STATIC[key],decode=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
  const mesh=new B.Mesh(label,scene),d=new B.VertexData();d.positions=decode(a.positions,Float32Array);d.normals=decode(a.normals,Float32Array);d.uvs=decode(a.uv,Float32Array);d.indices=decode(a.indices,Uint16Array);d.applyToMesh(mesh);
