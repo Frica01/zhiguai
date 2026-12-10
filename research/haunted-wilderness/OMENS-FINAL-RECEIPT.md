@@ -1,0 +1,8 @@
+# 青火无声 FINAL · 独立体验冻结回执
+精确候选 rebirth/09-haunted-omens ea42a0ca13974fc674fc38bb7c7d8ea0a0fe9a06 / tree cd51876a8d8e9d4b8cb7eee38163ecab145833a4。CI48482444650 attempt1 job148933099406 success；实际构建/缓存/奇遇专项通过，无额外开发。
+实际下载两ZIP，独立CRC及SHA256：
+- preview16371371509 8e389da8852991257efad8647629f72739c4dee52eeb333e64c6a82c17db03e3 3967987字节，7文件；game.8cd02bc90c52.js SHA8cd02bc90c523ba984b758e7522ec0a5948dc4ca98dbacd4281f2df74c895bbf。七文件独立复算与receipt相等，原Unity七文件亦独立复核。
+- comparison16370209146 63bea4b0c0432b0267fc9bde4a9e0f4743515dcb0cc8f334564438098116c982 1243552字节，7文件，checks 20/20。4张实际844x390软件WebGL2截图逐张目视：醒来、青火有意、寒鸦惊月、古兽无言；三句实际可见，原错幕消除，寒鸦飞行状态断言通过但正常画面中较小。71个实际采样全为428 meshes/49984 triangles/total=0。提示实际出队2.90/5.75/8.60秒，间隔2.85/2.85秒，顺序wisp/crow/quiet，完成一次、队列清空；暂停、短驻足、无奖励、重开后unseen/dwell0/age0/completed0/空队列通过。鬼火回应跨阶段断言通过，源码独立responseAge<3.2时限；现有trace未逐帧采样实际光效曲线，不宣称完整3.2秒视觉实测。实际软件WebGL2不等同实体手机GPU。
+独立解码本候选与虚实相生401a4c68的voicePack、HAUNTED_STATIC、GUARDIAN_ASSET三对象完全相等；VOICE-006 9.92s/原WAV SHA966e9fe78454019c15b4127c77a9490174bf704e0a45b735c8f894cfe4df74bc，九条语音保留，无重新合成。
+复用前序286376149a70/48480596089 attempt1 job148926935045 success：本轮独立回读实际regression ZIP16369782625 SHA544179e08007a77dcab1bf9a6ef1a3193ee98ff70dacaca4486e8a571a41fa1f CRC clean；ecology-results.json 12/12 errors=[]，soft-chapters/test-results.json 258/258 errors=[]。仅提示队列/鬼火阶段计时修复，当前20项相关专项及构建通过，前序不重复运行，不冒称本SHA重跑或完整发布FULL。CI evidence/无文件警告是本轮不跑旧两套所致；不据此新增证据。虚实相生冻结保留，当前可独立体验，不是正式公网发布；源artifact持久化与正式发布覆盖、真人手机验收仍待后续明确授权。
+候选SHA不动；回执写独立audit分支，无新CI。main e72da1ba33d0ac8bdd0d96ffd52530d94262656e / release/preview 353cfcbfd9c091041612794e1cc907a1415404f4 已核实不变，不合并main、不改Skill、不使用付费API/Codex、不部署、不新增开发。
