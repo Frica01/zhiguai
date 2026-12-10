@@ -5,7 +5,7 @@ function omenStep(q,dt,r){
  const o=q.omen,ws=ecology?.wisps||[];
  if(!ws.length)return;
  function signal(phase,text){
-  o.phase=phase;o.age=0;o.signals.push(phase);o.pending=text;
+  o.phase=phase;o.age=0;o.dwell=0;o.signals.push(phase);o.pending=text;
  }
  const distance=w=>Math.hypot(r.position.x-w.x,r.position.z-w.z);
  if(o.phase==='unseen'){

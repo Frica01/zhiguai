@@ -39,7 +39,7 @@ with sync_playwright() as p:
   if omen()['phase']=='crow':break
  check('natural flock advances story',omen()['phase']=='crow' and q['moonWild']['active'] and omen()['signals']==['wisp','crow'])
  check('existing flight count advanced',q['moonWild']['flights']>omen()['flights']);shot('03-flock')
- move(1.42,5.75);advance(24)
+ move(1.42,5.75);advance(6);check('guardian brief approach does not complete',omen()['phase']=='crow' and omen()['dwell']<.85);advance(18)
  check('guardian proximity completes once',omen()['phase']=='quiet' and omen()['completed']==1 and omen()['signals']==['wisp','crow','quiet']);shot('04-guardian')
  end=progress(state());advance(500);check('no repeated event or progression',omen()['completed']==1 and len(omen()['signals'])==3 and progress(state())==end)
  check('budget stable all samples',all(r['meshes']==428 and r['triangles']==49984 for r in trace))
