@@ -15,3 +15,5 @@ REBIRTH III · 虚实之间，rebirth/03-real-guardian。真实原型、来源�
 古物归真：照片浮雕、AI重建与纹理融合基线保留；独立游戏候选 rebirth/04-guardian-return。真实馆藏图片进入《华夏志怪录》，运行离线，史实与虚构分开。通过累计门禁和实际艺术验收才更新固定预览。手机统一适配延后。
 ## 荒山诡夜
 统一开发分支 rebirth/05-haunted-wilderness，继承古物归真千面模型及546项证据；扩大视觉场景而非可玩区，枯树、寒鸦、墓碑试制与原创声景同候选；真实照片转3D及旁白盲选独立任务，详见 [创作合同](research/haunted-wilderness/CONTRACT.md)。UV诊断否决，未闭合艺术问题保留。所有新证据与实际艺术验收通过后方可更新固定preview，不合并main、不修改Skill。
+
+荒山诡夜整合候选 rebirth/06-haunted-integration，锁定VOICE-006与前轮真实照片静态资产，以精确CI产物复建及累计/专项验收为依据；详见research/haunted-wilderness/INTEGRATION.md。
