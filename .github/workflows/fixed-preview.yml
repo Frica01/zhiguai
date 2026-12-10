@@ -45,7 +45,6 @@ jobs:
       - run: |
           python preview-release/package.py
           node --check _site/sw.js
-          python preview-release/public.py before
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
           mkdir -p /tmp/zhiguai-fixed/zhiguai
@@ -53,6 +52,10 @@ jobs:
           python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/zhiguai-fixed >/tmp/preview-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/zhiguai/ >/dev/null && break; sleep 1; done
           python preview-release/browser.py
+      - name: Guard and recover competing automatic Pages publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python preview-release/recovery.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
