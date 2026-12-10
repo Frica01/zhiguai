@@ -1,0 +1,44 @@
+name: Night Road art isolated WebGL experiment
+on:
+  push:
+    branches: ['art/night-road-silhouette']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16418946411
+          run-id: 48572713670
+          github-token: ${{ github.token }}
+          path: accepted
+      - run: |
+          mkdir -p /tmp/accepted /tmp/night-road
+          tar -xf accepted/staged-site.tar -C /tmp/accepted
+          cp /tmp/accepted/assets/babylon-9.38.1.d7d3bb93f01d.js preview-release/night-road/babylon.js
+          cd preview-release/night-road
+          node patch-v09.cjs
+          node --check game.js
+          cmp standalone.html /tmp/accepted/preview/night-road/index.html
+          cp standalone.html /tmp/night-road/A.html
+          node patch-art.cjs
+          node --check game.js
+          cp standalone.html /tmp/night-road/B.html
+          cd ../..
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/night-road >/tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/A.html >/dev/null && break; sleep 1; done
+          python preview-release/compare-art.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: night-road-art-evidence
+          path: |
+            evidence/
+            /tmp/night-road/B.html
