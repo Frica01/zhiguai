@@ -41,13 +41,14 @@ expected=receipt['files']
 names={p.relative_to(moon).as_posix() for p in moon.rglob('*') if p.is_file()}
 assert len(names)==7 and names==set(expected),names
 assert expected==L['moon']['files']
-assert expected['assets/game.0b11a3f1a215.js']==L['moon']['gameSha256']
+assert expected['assets/game.fd2ac301009f.js']==L['moon']['gameSha256']
 assert {p.relative_to(moon).as_posix():sha(p.read_bytes()) for p in moon.rglob('*') if p.is_file()}==expected
-assert receipt['photo_sha256']==L['moon']['photoSha256'] and sha((ev/'reference.png').read_bytes())==L['moon']['photoSha256']
-assert receipt['license']=='CC0' and receipt['model_replacement']=='rejected at one-round fit gate'
-assert receipt['only_runtime_change']=='renderLore insertion; reversible exact text equality' and receipt['voice_static_guardian_exact']
+assert receipt['derived_sha256']==L['moon']['photoSha256'] and sha((ev/'lantern-reference.jpg').read_bytes())==L['moon']['photoSha256']
+assert receipt['original_sha256']==L['moon']['sourceSha256'] and sha((ev/'source-original').read_bytes())==L['moon']['sourceSha256']
+assert receipt['source']['objectId']==36442 and receipt['source']['accession']=='1991.340' and receipt['source']['license']=='Public Domain'
+assert receipt['exact_reversible_runtime_patch'] is True
 regression=json.loads((R/'_regression/soft-chapters/test-results.json').read_text())
-assert len(regression['checks'])==263 and all(c['pass'] for c in regression['checks']) and regression['errors']==[]
+assert len(regression['checks'])==270 and all(c['pass'] for c in regression['checks']) and regression['errors']==[]
 samples=json.loads((R/'_regression/soft-chapters/rebirth-moon-samples.json').read_text())
 assert all(samples[k]['triangles']==49984 and samples[k]['meshes']==428 for k in ('geometry','geometryAfter'))
 shutil.rmtree(site/'preview/moon')
@@ -55,7 +56,7 @@ for name in sorted(names):
  p=moon/name;assert p.is_file() and not p.is_symlink()
  dest=site/'preview/moon'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dest)
 shutil.copyfile(R/'preview-release/hub.html',site/'preview/index.html')
-release={**prior['release'],'publisher':os.environ['GITHUB_SHA'],'moon':L['moon']['candidate'],'moon_ci':L['moon']['run'],'moon_artifact':L['moon']['artifact'],'moon_label':'金鸡有灵 FINAL','previous_publisher':L['previousPublication']['publisher']}
+release={**prior['release'],'publisher':os.environ['GITHUB_SHA'],'moon':L['moon']['candidate'],'moon_ci':L['moon']['run'],'moon_artifact':L['moon']['artifact'],'moon_label':'灯火照幽 FINAL','previous_publisher':L['previousPublication']['publisher']}
 (site/'preview/release.json').write_text(json.dumps(release,ensure_ascii=False,indent=2)+'\n')
 files={p.relative_to(site).as_posix():sha(p.read_bytes()) for p in sorted(site.rglob('*')) if p.is_file()}
 mutable=lambda k:k.startswith('preview/moon/') or k in ('preview/index.html','preview/release.json')
