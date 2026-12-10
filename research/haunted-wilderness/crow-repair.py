@@ -8,7 +8,8 @@ from huggingface_hub import hf_hub_download
 from omegaconf import OmegaConf
 import fast_simplification
 E=Path('haunted-repair-evidence');E.mkdir(exist_ok=True)
-P=Path('_prior_photo')
+P=Path('_prior_photo/haunted-photo-3d-evidence')
+assert (P/'crow/original.bin').is_file(), f'expected exact artifact extraction path missing: {P}'
 sha=lambda p:hashlib.file_digest(Path(p).open('rb'),'sha256').hexdigest()
 def dump(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=2),encoding='utf-8')
 assert sha(P/'crow/original.bin')=='c99aa8d952069716ba8293067a8c5f3ced4f2e28cb61834e74e653157b106df2'
