@@ -10,8 +10,8 @@ def turn(p,delta):
  p.mouse.move(420,160);p.mouse.down();p.mouse.move(420+dx,160);p.mouse.up()
 try:
  with sync_playwright() as pw:
-  b=pw.chromium.launch(args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage'])
-  c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,service_workers='block')
+  browser=pw.chromium.launch(args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage'])
+  c=browser.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,service_workers='block')
   p=c.new_page();p.on('pageerror',lambda e:errors.append(str(e)))
   p.goto('http://127.0.0.1:8769/U.html',wait_until='load')
   p.wait_for_function('!!window.qa && qa.perspective().l2.textureLoaded')
@@ -71,6 +71,6 @@ try:
   p.evaluate('a=>qa.camera(...a)',[sx,sz-6,0,.08]);p.evaluate('qa.step(40)');d=read(p)
   assert d['shrine']['level']==1 and d['shrine']['enabled'] and all(f['enabled'] for f in d['shrine']['flames'])
   assert not errors,errors
-  c.close();b.close()
+  c.close();browser.close()
 finally:
  (E/'merge-report.json').write_text(json.dumps({'rows':rows,'captures':captures,'fonts':fonts,'wind':wind,'audio_sha256':audio,'errors':errors,'scope':'natural keyboard/pointer route from spawn; captions and gate one-shot; no phone adaptation'},indent=2))
