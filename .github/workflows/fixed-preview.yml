@@ -1,7 +1,7 @@
 name: ZHIGUAI fixed Preview · isolated source gate
 on:
   push:
-    branches: [release/preview, stage/preview-v28-altar]
+    branches: [release/preview, stage/preview-v29-final]
 permissions:
   contents: read
   actions: read
@@ -21,28 +21,28 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16500870784
-          run-id: 48744142273
+          artifact-ids: 16501968918
+          run-id: 48748311332
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16501085558
-          run-id: 48744142273
+          artifact-ids: 16502562481
+          run-id: 48748311332
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_public
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16500877294
-          run-id: 48745693429
+          artifact-ids: 16507393366
+          run-id: 48757158496
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _accepted_q
-      - name: Exact accepted Q and prior whole-site byte gate
+          path: _accepted_m
+      - name: Exact accepted M and prior whole-site byte gate
         run: |
-          python preview-release/package-v28-altar.py
+          python preview-release/package-v29-final.py
           node --check _site/sw.js
           python preview-release/public.py before
       - uses: actions/upload-artifact@v4
