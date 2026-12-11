@@ -38,10 +38,20 @@ try:
   report['offline']['new']=wait_version(p,B['C'])
   assert report['offline']['new']['entries'][0]['name']!=report['offline']['old']['entries'][0]['name']
   assert any(e['event']=='controllerchange' for e in report['offline']['new']['events'])
-  c.set_offline(True)
-  # New page and a real navigation, so the previous page cannot supply its in-memory game.
+  # Shut down the actual test origin, rather than emulate offline via CDP on a fresh target.
+  # Keep same browser and registration; no live HTTP fallback is possible.
   q=c.new_page();q.on('pageerror',lambda e:report['errors'].append(str(e)))
-  response=q.goto(url+'index.html',wait_until='load');assert response and response.ok and response.from_service_worker
+  import os,signal
+  os.kill(int(pathlib.Path('/tmp/polish-origin.pid').read_text()),signal.SIGTERM)
+  for _ in range(30):
+   try:urllib.request.urlopen(url+'index.html',timeout=1).close()
+   except OSError:break
+   time.sleep(.1)
+  else:raise AssertionError('origin still reachable')
+  report['origin']['stopped']=True
+  response=q.goto(url+'index.html',wait_until='commit',timeout=30000);assert response and response.ok and response.from_service_worker
+  report['offline']['response_committed']=True
+  report['offline']['response_sha']=sha(response.body());assert report['offline']['response_sha']==B['C']
   ready(q);q.locator('#start').tap();q.evaluate('qa.start()');q.wait_for_function('qa.mortuary().extra.scare.audioReady')
   d=q.evaluate('()=>({p:qa.inspect(),set:qa.paperSet(),n:qa.near(),h:qa.mortuary()})');report['rows'].append(d)
   assert d['p']['running'] and d['p']['meshes']==518 and d['p']['triangles']==171991 and len(d['set']['records'])==2 and len(d['h']['extra']['coffins'])==6 and len(d['h']['altar']['oilLamps'])==2
