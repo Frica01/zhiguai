@@ -36,7 +36,8 @@ try:
       if age>=t and age<t+.25 and key not in saved:
        saved.add(key);f=f'{label}-{e["kind"]}-{e["z"]}-{i}.png'
        page.screenshot(path=str(E/f));captures.append({'label':label,'file':f,'event':e,'age':age,'position':[d['p']['x'],d['p']['z']],'yaw':d['p']['yaw'],'birds':d['a']['birds']})
-    assert math.hypot(d['p']['x']-x,d['p']['z']-z)<=.721
+    # Original smoothstep stride derivative peaks at 1.5; contact occupies 16% of stride.
+    assert math.hypot(d['p']['x']-x,d['p']['z']-z)<=3.6*1.5/(1-.16)*.2+1e-6
     assert d['p']['meshes']==174 and d['p']['triangles']==149374
     lastz=z
    page.keyboard.up('w');page.evaluate('qa.step(8)')
