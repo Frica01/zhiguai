@@ -1,0 +1,2 @@
+# Confirmed native failure CI48830401550
+Actual log RuntimeError: Build without OpenImageDenoiser at master-paper render. EGL issue resolved; exact saved source opens and six groups / 1306 triangles preflight passed. Disable unsupported optional denoiser, increase samples 24→48; camera/material/geometry/LOD targets unchanged. Do not claim prior render exists; no artifact was uploaded. Preserve original master and mature acquisition.

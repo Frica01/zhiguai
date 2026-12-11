@@ -6,7 +6,7 @@ assert hashlib.sha256(src.read_bytes()).hexdigest()=='2180c4e696a2569bbdd82fce16
 bpy.ops.wm.open_mainfile(filepath=str(src.resolve()))
 s=bpy.context.scene;meshes=[o for o in s.objects if o.type=='MESH'];assert len(meshes)==6 and sum(len(o.data.polygons) for o in meshes)==1306
 # Keep the editable source intact. Actual CPU Cycles preview exposes the paper bump material.
-s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=24;s.cycles.use_denoising=True;s.render.resolution_x=840;s.render.resolution_y=630;s.render.resolution_percentage=100
+s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=48;s.cycles.use_denoising=False;s.render.resolution_x=840;s.render.resolution_y=630;s.render.resolution_percentage=100
 s.world.use_nodes=True;s.world.node_tree.nodes.get('Background').inputs[0].default_value=(.12,.14,.16,1);s.world.node_tree.nodes.get('Background').inputs[1].default_value=.55
 def aim(o,p):o.rotation_euler=(Vector(p)-o.location).to_track_quat('-Z','Y').to_euler()
 def light(name,loc,energy,size):
