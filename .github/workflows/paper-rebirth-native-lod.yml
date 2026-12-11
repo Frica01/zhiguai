@@ -13,16 +13,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16547186693
-          run-id: 48829284043
+          artifact-ids: 16545409686
+          run-id: 48831445398
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _native
+          path: _rendered
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
+          sudo apt-get install -y --no-install-recommends blender libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri python3-numpy
           blender --version | head -1
-          blender -b --python research/paper-rebirth/native-lod.py
+          blender -b --python-exit-code 17 --python research/paper-rebirth/native-lod.py
+          python - <<'PY'
+          import pathlib,json,struct
+          D=pathlib.Path('evidence');r=json.loads((D/'native-lod-report.json').read_text());assert len(r['lods'])==3
+          for q in r['lods']:
+           n=str(q['target']);assert (D/('lod-'+n+'.png')).stat().st_size>10000
+           b=(D/('lod-'+n+'.glb')).read_bytes();assert b[:4]==b'glTF' and struct.unpack_from('<II',b,4)==(2,len(b))
+           l,t=struct.unpack_from('<II',b,12);assert t==0x4e4f534a
+           d=json.loads(b[20:20+l]);tri=sum(d['accessors'][p['indices']]['count']//3 for m in d['meshes'] for p in m['primitives']);assert tri==q['actual_triangles'],(n,tri,q)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
