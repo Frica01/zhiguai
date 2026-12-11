@@ -12,5 +12,5 @@ except Exception as e:
  result={'error':str(e),'build_type':'unknown','ref':ref}
 (E/'pages-mode.json').write_text(json.dumps(result,indent=2))
 print(json.dumps(result,ensure_ascii=False))
-if ref in ('refs/heads/release/preview','refs/heads/stage/preview-v13-m'):
+if ref in ('refs/heads/release/preview','refs/heads/stage/preview-round-final'):
  assert result.get('build_type')=='workflow','Pages must use GitHub Actions, not branch publishing. Stop before deploy.'
