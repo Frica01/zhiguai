@@ -7,13 +7,17 @@ sha=lambda x:hashlib.sha256(x).hexdigest()
 def origin():
  return {n:sha(urllib.request.urlopen(url+n,timeout=10).read()) for n in ('index.html','sw.js')}
 def snapshot(p):
- return p.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();const names=(await caches.keys()).filter(k=>k.startsWith('zhiguai-night-road:'+r.scope+':')).sort();const entries=[];for(const name of names){const c=await caches.open(name);const keys=await c.keys();const response=await c.match(new URL('index.html',r.scope).href);const bytes=response?await response.arrayBuffer():null;entries.push({name,keys:keys.map(k=>k.url),sha:bytes?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join(''):null});}return {scope:r.scope,active:r.active?.state||null,installing:r.installing?.state||null,waiting:r.waiting?.state||null,controller:navigator.serviceWorker.controller?.state||null,entries,events:window.__migrationEvents||[]};}""")
+ return p.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();const names=(await caches.keys()).filter(k=>k.startsWith('zhiguai-night-road:'+r.scope+':')).sort();const entries=[];for(const name of names){const response=await caches.match(new URL('index.html',r.scope).href,{cacheName:name});const bytes=response?await response.arrayBuffer():null;entries.push({name,sha:bytes?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join(''):null});}return {scope:r.scope,active:r.active?.state||null,installing:r.installing?.state||null,waiting:r.waiting?.state||null,controller:navigator.serviceWorker.controller?.state||null,entries,events:window.__migrationEvents||[]};}""")
 def wait_version(p,expected):
  deadline=time.monotonic()+60
  while time.monotonic()<deadline:
   d=snapshot(p);report['lifecycle'].append(d)
   entries=d['entries']
-  if len(entries)==1 and entries[0]['name'].endswith(':'+expected) and entries[0]['sha']==expected and entries[0]['keys']==[url+'index.html'] and d['active']=='activated' and d['controller']=='activated' and not d['installing'] and not d['waiting']:
+  if len(entries)==1 and entries[0]['name'].endswith(':'+expected) and entries[0]['sha']==expected and d['active']=='activated' and d['controller']=='activated' and not d['installing'] and not d['waiting']:
+   # Only inspect the one verified active cache after activation; never open a cache during deletion.
+   keys=p.evaluate("""async name=>{if(!(await caches.has(name)))return null;const c=await caches.open(name);return (await c.keys()).map(k=>k.url)}""",entries[0]['name'])
+   assert keys==[url+'index.html'],keys
+   entries[0]['keys']=keys
    return d
   p.wait_for_timeout(250)
  raise AssertionError(('cache migration not complete',report['lifecycle'][-1]))
