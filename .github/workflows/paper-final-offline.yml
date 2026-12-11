@@ -1,0 +1,58 @@
+name: Paper final exact offline startup
+on:
+  push:
+    branches: [lab/paper-final-offline]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16552040459
+          run-id: 48833437271
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _budget
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16510636721
+          run-id: 48759936191
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _runtime
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16547294677
+          run-id: 48831653059
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _offline
+      - run: |
+          python research/paper-final/prepare.py
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python research/paper-final/server.py >evidence/server.log 2>&1 &
+          echo $! >/tmp/polish-origin.pid
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/live/preview/night-road/sw.js >/dev/null && break; sleep 1; done
+          python research/paper-final/offline.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-final-offline
+          path: |
+            evidence/build.json
+            evidence/G.html
+            evidence/site/
+            evidence/offline-diagnostic.json
+            evidence/offline-*.png
+            evidence/server.log
