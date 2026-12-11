@@ -44,4 +44,11 @@ c=s.replace('l2mat.metallic=0;','l2mat.directIntensity=1.6;l2mat.metallic=0;',1)
 assert c.count('material:l2mat.name,')==1
 c=c.replace('material:l2mat.name,','material:l2mat.name,materialDirectIntensity:l2mat.directIntensity,',1)
 assert c.replace('l2mat.directIntensity=1.6;','',1).replace('materialDirectIntensity:l2mat.directIntensity,','',1)==s
-(out/'A.html').write_bytes(a);(out/'B.html').write_text(s);(out/'C.html').write_text(c);(out/'build-report.json').write_text(json.dumps({'baseline':sha(a),'asset':sha(g),'candidate':sha(c.encode()),'previous_B':sha(s.encode()),'material_direct_intensity':1.6,'triangles':16000,'vertices':9649,'texture_bytes':len(texture),'reversible':True,'scope':'character-only direct lighting comparison; no animation acceptance'},indent=2))
+assert sha(c.encode())=='1464d67245deca50c89a2b3c9dcda7bfcec009e41362e11874a91f9353ec1886'
+# E: reuse the existing texture as a bounded color-proportional fill, no new scene light.
+fill='l2mat.emissiveTexture=l2mat.albedoTexture;l2mat.emissiveColor=new B.Color3(.18,.18,.18);'
+assert c.count('l2mat.metallic=0;')==1
+e=c.replace('l2mat.metallic=0;',fill+'l2mat.metallic=0;',1)
+e=e.replace('materialDirectIntensity:l2mat.directIntensity,','materialDirectIntensity:l2mat.directIntensity,fill:l2mat.emissiveColor.asArray(),sharedFill:l2mat.emissiveTexture===l2mat.albedoTexture,',1)
+assert e.replace(fill,'',1).replace('fill:l2mat.emissiveColor.asArray(),sharedFill:l2mat.emissiveTexture===l2mat.albedoTexture,','',1)==c
+(out/'A.html').write_bytes(a);(out/'B.html').write_text(s);(out/'C.html').write_text(c);(out/'E.html').write_text(e);(out/'build-report.json').write_text(json.dumps({'baseline':sha(a),'asset':sha(g),'candidate':sha(e.encode()),'previous_C':sha(c.encode()),'fill_factor':.18,'previous_B':sha(s.encode()),'material_direct_intensity':1.6,'triangles':16000,'vertices':9649,'texture_bytes':len(texture),'reversible':True,'scope':'bounded texture-proportional character fill; no animation acceptance'},indent=2))
