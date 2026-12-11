@@ -1,0 +1,35 @@
+name: V0.20 soft ivory paper
+on:
+  push:
+    branches: [lab/v20-ivory-soft-paper]
+    paths: ['research/v20-soft/**','.github/workflows/v20-soft.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16492880878
+          run-id: 48726016754
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _base
+      - run: |
+          python research/v20-soft/build.py
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0 pillow==11.3.0
+          python -m playwright install --only-shell chromium
+          python -m http.server 8769 --bind 127.0.0.1 --directory evidence >/tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/K.html >/dev/null && break; sleep 1; done
+          python research/v20-soft/compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v20-soft-ivory
+          path: evidence/
