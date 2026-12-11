@@ -17,6 +17,7 @@ jobs:
           artifact-ids: 16480769847
           run-id: 48700278629
           github-token: ${{ github.token }}
+          merge-multiple: true
           path: _accepted
       - name: Build from exact frozen M, not moving preview
         run: |
