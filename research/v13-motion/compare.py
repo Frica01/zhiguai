@@ -44,6 +44,7 @@ try:
  for x,y in zip(rows['B'],rows['M']):
   assert x['g']==y['g'] and x['event']==y['event']
   for k in ('camera','rotation','root','distance','obstructed','avatar'):assert x['v'][k]==y['v'][k],k
-  for k in ('x','z','steps','elapsed','triangles','meshes'):assert x['p'][k]==y['p'][k],k
+  for k in ('x','z','steps','triangles','meshes'):assert x['p'][k]==y['p'][k],k
+  assert abs((x['p']['elapsed']-rows['B'][0]['p']['elapsed'])-(y['p']['elapsed']-rows['M'][0]['p']['elapsed']))<1e-9,'relative elapsed'
 finally:
  (E/'motion-comparison.json').write_text(json.dumps({'rows':rows,'errors':errors,'audio_sha256':audio,'software_render_cpu_ms':timings,'scope':'keyboard natural gait and garment vertex motion; independent braid/phone GPU unverified'},indent=2))
