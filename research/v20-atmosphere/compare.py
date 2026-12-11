@@ -22,6 +22,7 @@ try:
   assert abs(f['white'][0]['anchor'][0]+f['white'][1]['anchor'][0]-2*road(99))<1e-8
   assert len(f['ground'])==104 and set(q['kind'] for q in f['ground'])==set(range(5)) and min(q['min'] for q in f['ground'])>=.018
   assert len(f['air'])==24 and not f['active'] and not f['bursts']
+  (E/'initial-budget.json').write_text(json.dumps({'parts':f['meshCount'],'triangles':f['triangles'],'sceneMeshes':d['p']['meshes'],'sceneTriangles':d['p']['triangles']}))
   assert f['meshCount']<=110 and f['triangles']<=9000
   counts=(d['p']['meshes'],d['p']['triangles'])
   audio=hashlib.sha256(json.dumps(p.evaluate("['crow','bat'].map(k=>qa.ambiencePCM(k))"),separators=(',',':')).encode()).hexdigest()

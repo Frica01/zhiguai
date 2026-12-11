@@ -17,7 +17,7 @@ const festival=(()=>{
  function add(q){parts.push(q);q.isPickable=false;return q;}
  function lanternBody(name,diam,h,m){
   // Ribbed paper envelope, actual mesh and UV shading, one body per pendant.
-  const pp=[],ii=[],cc=[],N=16,rings=[[0,.34],[.09,.64],[.25,.94],[.5,1],[.75,.94],[.91,.64],[1,.34]];
+  const pp=[],ii=[],cc=[],N=diam>.5?16:12,rings=[[0,.34],[.09,.64],[.25,.94],[.5,1],[.75,.94],[.91,.64],[1,.34]];
   for(let j=0;j<rings.length;j++)for(let k=0;k<N;k++){const a=k/N*Math.PI*2,r=diam*.5*rings[j][1]*(k%2===0?1:.95),v=k%2===0?.95:.77;pp.push(Math.cos(a)*r,-h*rings[j][0],Math.sin(a)*r);cc.push(v,v,v,1);}
   for(let j=0;j<rings.length-1;j++)for(let k=0;k<N;k++){const a=j*N+k,b=j*N+(k+1)%N;ii.push(a,b,a+N,b,b+N,a+N);}
   for(let k=1;k<N-1;k++){ii.push(0,k+1,k);let a=(rings.length-1)*N;ii.push(a,a+k,a+k+1);}
@@ -25,8 +25,8 @@ const festival=(()=>{
  }
  function pendant(name,root,top,diam,h,m){
   const q=lanternBody(name,diam,h,m);q.parent=root;q.position.y=top;
-  const cap=add(B.MeshBuilder.CreateCylinder(name+' upper collar',{height:.055,diameter:diam*.35,tessellation:12},scene));cap.parent=root;cap.position.y=top;cap.material=trim;
-  const base=add(B.MeshBuilder.CreateCylinder(name+' lower collar',{height:.055,diameter:diam*.35,tessellation:12},scene));base.parent=root;base.position.y=top-h;base.material=trim;
+  const cap=add(B.MeshBuilder.CreateCylinder(name+' upper collar',{height:.055,diameter:diam*.35,tessellation:diam>.5?12:8},scene));cap.parent=root;cap.position.y=top;cap.material=trim;
+  const base=add(B.MeshBuilder.CreateCylinder(name+' lower collar',{height:.055,diameter:diam*.35,tessellation:diam>.5?12:8},scene));base.parent=root;base.position.y=top-h;base.material=trim;
   return q;
  }
  function swingRoot(name,x,y,z,phase,amp,rate){const root=new B.TransformNode(name,scene);root.position=V(x,y,z);const p={root,anchor:[x,y,z],phase,amp,rate};pendulums.push(p);return p;}
