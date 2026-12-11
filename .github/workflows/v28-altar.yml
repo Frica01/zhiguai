@@ -19,9 +19,16 @@ jobs:
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _base
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16499992684
+          run-id: 48744060989
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _failed
       - run: |
           python -m pip install playwright==1.57.0 pillow==11.3.0
-          python research/v28-altar/build.py
+          python research/v28-altar/fix-init.py
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           python -m playwright install --only-shell chromium
