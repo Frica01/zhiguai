@@ -1,4 +1,4 @@
-name: Paper horse native render and geometry budget experiment
+name: Paper horse 447 triangle targeted game comparison
 on:
   push:
     branches: [lab/paper-art-rebirth-native-lod]
@@ -6,34 +6,39 @@ permissions:
   contents: read
   actions: read
 jobs:
-  native-lod:
+  lod-game:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16545409686
-          run-id: 48831445398
+          artifact-ids: 16547457102
+          run-id: 48831963165
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _rendered
+          path: _lod
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16547417157
+          run-id: 48829284043
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _ab
       - run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0 trimesh==4.11.1 pillow==11.3.0 playwright==1.57.0
+          python research/paper-rebirth/lod-game-build.py
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri python3-numpy
-          blender --version | head -1
-          blender -b --python-exit-code 17 --python research/paper-rebirth/native-lod.py
-          python - <<'PY'
-          import pathlib,json,struct
-          D=pathlib.Path('evidence');r=json.loads((D/'native-lod-report.json').read_text());assert len(r['lods'])==3
-          for q in r['lods']:
-           n=str(q['target']);assert (D/('lod-'+n+'.png')).stat().st_size>10000
-           b=(D/('lod-'+n+'.glb')).read_bytes();assert b[:4]==b'glTF' and struct.unpack_from('<II',b,4)==(2,len(b))
-           l,t=struct.unpack_from('<II',b,12);assert t==0x4e4f534a
-           d=json.loads(b[20:20+l]);tri=sum(d['accessors'][p['indices']]['count']//3 for m in d['meshes'] for p in m['primitives']);assert tri==q['actual_triangles'],(n,tri,q)
-          PY
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python -m http.server 8769 --bind 127.0.0.1 --directory evidence >/tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/L.html >/dev/null && break; sleep 1; done
+          python research/paper-rebirth/lod-game-compare.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: paper-rebirth-native-lod
+          name: paper-rebirth-lod-game
           path: evidence/
