@@ -1,7 +1,7 @@
 name: ZHIGUAI fixed Preview · isolated source gate
 on:
   push:
-    branches: [release/preview, stage/preview-v18-story]
+    branches: [release/preview, stage/preview-v22-pale]
 permissions:
   contents: read
   actions: read
@@ -21,42 +21,28 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16485513576
-          run-id: 48712020265
+          artifact-ids: 16486991648
+          run-id: 48714214718
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16486162540
-          run-id: 48712020265
+          artifact-ids: 16487148743
+          run-id: 48714214718
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_public
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16485043794
-          run-id: 48711251382
+          artifact-ids: 16495560716
+          run-id: 48731466189
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _accepted_t
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16485633401
-          run-id: 48712228999
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _accepted_u
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16485684306
-          run-id: 48713513588
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _cleanup
-      - name: Exact accepted U and prior whole-site byte gate
+          path: _accepted_h
+      - name: Exact accepted H and prior whole-site byte gate
         run: |
-          python preview-release/package-v18-story.py
+          python preview-release/package-v22-pale.py
           node --check _site/sw.js
           python preview-release/public.py before
       - uses: actions/upload-artifact@v4
