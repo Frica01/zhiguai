@@ -1,0 +1,45 @@
+name: V0.27 exact accepted floor and narration merge
+on:
+  push:
+    branches: [lab/v27-home-final]
+    paths: ['research/v27-final/**','.github/workflows/v27-final.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16498478637
+          run-id: 48741411627
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _floor
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16500115143
+          run-id: 48741702804
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _warm
+      - run: |
+          python research/v27-final/build.py
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0 pillow==11.3.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python -m http.server 8769 --bind 127.0.0.1 --directory evidence >/tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/H.html >/dev/null && break; sleep 1; done
+          python research/v27-final/compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v27-home-final
+          path: evidence/
