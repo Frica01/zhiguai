@@ -1,4 +1,4 @@
-name: Chapter I polish scoped cache migration supplement
+name: Chapter I exact offline-only initialization diagnostic
 on:
   push:
     branches: [lab/chapter-i-polish-final]
@@ -6,28 +6,20 @@ permissions:
   contents: read
   actions: read
 jobs:
-  migration:
+  offline-only:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16543633766
-          run-id: 48824166598
+          artifact-ids: 16546138320
+          run-id: 48829476940
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _joint
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16510636721
-          run-id: 48759936191
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _runtime
+          path: _prior
       - run: |
-          python research/polish-final/migration-prepare.py
-          node --check evidence/site/preview/night-road/sw.js
+          python research/polish-final/offline-prepare.py
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           python -m pip install playwright==1.57.0
@@ -38,16 +30,14 @@ jobs:
           python research/polish-final/migration-server.py >evidence/server.log 2>&1 &
           echo $! >/tmp/polish-origin.pid
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/live/preview/night-road/sw.js >/dev/null && break; sleep 1; done
-          python research/polish-final/migration.py
+          python research/polish-final/offline-diagnostic.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: chapter-i-polish-migration
+          name: polish-offline-diagnostic
           path: |
-            evidence/C.html
-            evidence/site/
             evidence/build.json
-            evidence/visual-receipt.json
-            evidence/migration-report.json
-            evidence/C-offline-updated.png
+            evidence/prior-receipt.json
+            evidence/offline-diagnostic.json
+            evidence/offline-*.png
             evidence/server.log
