@@ -1,0 +1,55 @@
+name: Chapter I five-track living details continuation
+on:
+  push:
+    branches: [lab/chapter-i-five-tracks]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  track:
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [horse, rider, gaze, grave]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16551071316
+          run-id: 48834984459
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _accepted
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16554728492
+          run-id: 48844077574
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _art
+      - run: |
+          python research/five-tracks/build.py ${{ matrix.track }}
+          node --check evidence/syntax.js
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python -m http.server 8769 --bind 127.0.0.1 --directory evidence >evidence/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/build.json >/dev/null && break; sleep 1; done
+          python research/five-tracks/test.py ${{ matrix.track }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: five-tracks-${{ matrix.track }}
+          path: |
+            evidence/build.json
+            evidence/candidate.html
+            evidence/sw.js
+            evidence/report.json
+            evidence/*.png
+            evidence/server.log

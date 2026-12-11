@@ -1,0 +1,13 @@
+def patch(s,replace):
+ s=replace(s,"groups=new Map(), props=[], flames=[], halos=[], events=[];","groups=new Map(), props=[], flames=[], halos=[], events=[],gazeHeads=[];")
+ s=replace(s,"function figure(x,z,ang,scale){let y=floor(x,z);","function figure(x,z,ang,scale){let y=floor(x,z);const headParts=[],eyeParts=[];")
+ s=replace(s,"return add(mesh(n,pp,ii,null,null,m));}function prism","const q=mesh(n,pp,ii,null,null,m);if(['paper head','paper hair','painted eye','painted cheek','painted mouth'].includes(n)){q.isPickable=false;headParts.push(q);if(n==='painted eye')eyeParts.push(q);return q;}return add(q);}function prism")
+ s=replace(s,"props.push({kind:'paper effigy',x,z,y,radius:.43*scale,h:1.43*scale});}","""const pivot=V(x,y+1.02*scale,z),node=new B.TransformNode('paper gaze neck',scene);node.position.copyFrom(pivot);const parts=[];for(const m of new Set(headParts.filter(q=>!eyeParts.includes(q)).map(q=>q.material))){const q=B.Mesh.MergeMeshes(headParts.filter(q=>q.material===m&&!eyeParts.includes(q)),true,true,undefined,false,false);q.parent=node;q.position.copyFrom(pivot.scale(-1));q.isPickable=false;parts.push(q);}for(const q of eyeParts){q.parent=node;q.position.copyFrom(pivot.scale(-1));}
+ gazeHeads.push({node,eyes:eyeParts,parts,pivot,x,z,ang,scale,head:0,eye:0});props.push({kind:'paper effigy',x,z,y,radius:.43*scale,h:1.43*scale});}""")
+ s=replace(s,"return {step,reset,inspect,pcm};","""function gaze(dt,px,pz){const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;for(const g of gazeHeads){const dx=px-g.x,dz=pz-g.z,d=Math.hypot(dx,dz),delta=Math.atan2(Math.sin(Math.atan2(-dx,-dz)-g.ang),Math.cos(Math.atan2(-dx,-dz)-g.ang)),target=d<6&&d>.2&&Math.abs(delta)<1.7?clamp(delta,-.78,.78)*(reduced?.35:1):0;g.head+=(target-g.head)*(1-Math.exp(-dt*3.3));g.eye+=(clamp(target-g.head,-.33,.33)-g.eye)*(1-Math.exp(-dt*12));g.node.rotation.y=g.head;for(const q of g.eyes){const a=g.eye*.025*g.scale;q.position.set(-g.pivot.x-Math.cos(g.ang)*a,-g.pivot.y,-g.pivot.z+Math.sin(g.ang)*a);}}}
+ function gazeReset(){for(const g of gazeHeads){g.head=g.eye=0;g.node.rotation.y=0;for(const q of g.eyes)q.position.copyFrom(g.pivot.scale(-1));}}
+ return {step,reset,inspect,pcm,gaze,gazeReset,gazeInfo:()=>gazeHeads.map(g=>({x:g.x,z:g.z,ang:g.ang,head:g.head,eye:g.eye,neck:g.node.rotation.y,eyes:g.eyes.map(q=>q.position.asArray())}))};""")
+ s=replace(s,"haunt.step(elapsed);visitors.step(dt,elapsed);","haunt.step(elapsed);haunt.gaze(dt,x,z);visitors.step(dt,elapsed);")
+ s=replace(s,"haunt.reset();visitors.reset();","haunt.reset();haunt.gazeReset();visitors.reset();")
+ s=replace(s,"window.qa={moundBudget:","window.qa={paperGaze:()=>haunt.gazeInfo(),moundBudget:")
+ return s
