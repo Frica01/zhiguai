@@ -16,6 +16,7 @@ jobs:
           artifact-ids: 16510636721
           run-id: 48759936191
           github-token: ${{ github.token }}
+          merge-multiple: true
           path: _base
       - run: |
           python research/v32-paper/build.py
