@@ -19,8 +19,15 @@ jobs:
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _base
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16490320241
+          run-id: 48719201783
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _exact
       - run: |
-          python research/v20-ivory/build.py
+          python research/v20-ivory/reuse.py
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           python -m pip install playwright==1.57.0 pillow==11.3.0

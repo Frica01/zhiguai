@@ -15,6 +15,7 @@ try:
    c=browser.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,service_workers='block')
    p=c.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.goto('http://127.0.0.1:8769/'+('F' if label=='F2' else label)+'.html',wait_until='load')
    p.wait_for_function('!!window.qa && qa.perspective().l2.textureLoaded');p.locator('#start').tap();p.evaluate('qa.start()')
+   p.locator('#pause').tap();p.locator('#restart').tap();assert read(p)['p']['elapsed']==0
    rows[label]=[];d=read(p);f=d['f']
    assert len(f['white'])==2 and len(f['red'])==4 and len(f['ground'])==104 and len(f['air'])==24
    assert f['meshCount']==(111 if label=='J' else 109) and f['triangles']==(8576 if label=='J' else 7880)
