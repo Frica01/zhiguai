@@ -1,0 +1,30 @@
+name: Paper horse native render and geometry budget experiment
+on:
+  push:
+    branches: [lab/paper-art-rebirth-native-lod]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-lod:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16547186693
+          run-id: 48829284043
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _native
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
+          blender --version | head -1
+          blender -b --python research/paper-rebirth/native-lod.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-rebirth-native-lod
+          path: evidence/
