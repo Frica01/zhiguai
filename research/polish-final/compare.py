@@ -4,7 +4,8 @@ from PIL import Image
 E=pathlib.Path('evidence');rows=[];errors=[];offline={};vis=[]
 build=json.loads((E/'build.json').read_text());old=json.loads(pathlib.Path('_arms/report.json').read_text());paper=json.loads(pathlib.Path('_paper/report.json').read_text());pos=paper['placement']
 def read(p):return p.evaluate('()=>({p:qa.inspect(),g:qa.gait(),v:qa.perspective(),s:qa.roadStory(),h:qa.mortuary(),n:qa.near?.(),set:qa.paperSet?.(),m:qa.mobile(),q:qa.quality()})')
-def ready(p):p.wait_for_function('!!window.qa && qa.perspective().l2.textureLoaded && qa.mortuary().altar.image.ready && qa.mortuary().extra.scare.audioReady')
+def ready(p):p.wait_for_function('!!window.qa && qa.perspective().l2.textureLoaded && qa.mortuary().altar.image.ready')
+def audio_ready(p):p.wait_for_function('qa.mortuary().extra.scare.audioReady')
 def cam(p,x,z,yaw=0,pitch=0):p.evaluate('a=>qa.camera(...a)',[x,z,yaw,pitch])
 def shot(p,n):p.screenshot(path=str(E/(n+'.png')))
 def score(n):
@@ -18,7 +19,7 @@ try:
  with sync_playwright() as pw:
   b=pw.chromium.launch(args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage'])
   c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,service_workers='block');p=c.new_page();p.on('pageerror',lambda e:errors.append(str(e)))
-  p.goto('http://127.0.0.1:8769/C.html');ready(p);p.locator('#start').tap();p.evaluate('qa.start()');p.locator('#pause').tap();p.locator('#restart').tap()
+  p.goto('http://127.0.0.1:8769/C.html');ready(p);p.locator('#start').tap();p.evaluate('qa.start()');p.locator('#pause').tap();p.locator('#restart').tap();audio_ready(p)
   cam(p,0,0);shot(p,'C-first-idle');assert score('C-first-idle')>=20000
   d=state(p,'first-idle');assert d['set']==pos and d['p']['meshes']==518 and d['p']['triangles']==171991
   p.evaluate("qa.key('w',true)")
@@ -28,13 +29,13 @@ try:
    for key in ('x','z','y','yaw','pitch','steps'):assert d['p'][key]==q['p'][key],key
    if i in (2,5,7):shot(p,'C-first-'+str(i));assert score('C-first-'+str(i))>=15000
   p.evaluate("qa.key('w',false)")
-  p.locator('#pause').tap();p.locator('#restart').tap();p.locator('#perspective').tap();cam(p,0,0);shot(p,'C-third-idle')
+  p.locator('#pause').tap();p.locator('#restart').tap();audio_ready(p);p.locator('#perspective').tap();cam(p,0,0);shot(p,'C-third-idle')
   p.evaluate("qa.key('w',true)")
   for i in range(8):
    p.evaluate('qa.step(1)');d=state(p,'third-'+str(i));q=old['rows']['third'][i]
    assert d['g']==q['g'] and d['v']==q['v']
    for key in ('x','z','y','yaw','pitch','steps'):assert d['p'][key]==q['p'][key]
-  p.evaluate("qa.key('w',false)");p.locator('#perspective').tap();p.locator('#pause').tap();p.locator('#restart').tap()
+  p.evaluate("qa.key('w',false)");p.locator('#perspective').tap();p.locator('#pause').tap();p.locator('#restart').tap();audio_ready(p)
   boy=pos['boy'];girl,horse=pos['records']
   for i,(name,tx,tz,delta) in enumerate([('group',boy['x'],boy['z'],-2.8),('girl',girl['x'],girl['z'],-1.8),('horse',horse['x'],horse['z'],-1.8),('passing',boy['x'],boy['z'],1.3)]):
    zz=tz+delta;xx=path(zz);cam(p,xx,zz,math.atan2(tx-xx,tz-zz),.06);d=state(p,name);shot(p,'C-'+name)
@@ -53,7 +54,7 @@ try:
   p.evaluate("async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}")
   p.wait_for_function("""async hash=>{const keys=(await caches.keys()).filter(k=>k.startsWith('zhiguai-night-road:'));return keys.length===1&&keys[0].endsWith(hash)&&!!navigator.serviceWorker.controller}""",arg=build['C'],timeout=60000)
   offline['new']=cached(p);assert offline['new']['sha']==build['C'] and offline['new']['names']!=offline['old']['names']
-  c.set_offline(True);p.goto(url+'index.html');ready(p);p.locator('#start').tap();p.evaluate('qa.start()');d=state(p,'offline-updated');assert d['set']==pos and d['p']['running'];shot(p,'C-offline')
+  c.set_offline(True);p.goto(url+'index.html');ready(p);p.locator('#start').tap();p.evaluate('qa.start()');audio_ready(p);d=state(p,'offline-updated');assert d['set']==pos and d['p']['running'];shot(p,'C-offline')
   offline['sentinel']=p.evaluate("async()=>await (await (await caches.open('unrelated-polish-sentinel')).match('/sentinel')).text()");assert offline['sentinel']=='kept'
   assert not errors,errors;c.close();b.close()
 finally:
