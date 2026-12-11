@@ -1,0 +1,2 @@
+# Confirmed visual failure despite green CI
+J artifact16516336897 CRC and SHA verified. 144 samples per variant, third-person exact. Actual first-person blue sleeve pixels V idle14454 versus J16; likely cloned DynamicTexture lacks original canvas pixels, recreate from verified original HAND_TEXTURES RGBA via existing viewTexture. No change to successful movement, pose, physics; targeted K verification with visible sleeve pixel floor plus all original third-person screenshots pixel exact and state equality against J. No release until visual acceptance.

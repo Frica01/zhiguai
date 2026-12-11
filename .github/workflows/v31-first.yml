@@ -13,21 +13,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16510636721
-          run-id: 48759936191
+          artifact-ids: 16516336897
+          run-id: 48770085046
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _base
+          path: _accepted
       - run: |
-          python research/v31-first/build.py
+          python research/v31-first/fix-texture.py
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           python -m pip install playwright==1.57.0 pillow==11.3.0
           python -m playwright install --with-deps --only-shell chromium
           python -m http.server 8769 --bind 127.0.0.1 --directory evidence >/tmp/server.log 2>&1 &
-          python research/v31-first/compare.py
+          python research/v31-first/visible.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v31-first-person
+          name: v31-visible-arms
           path: evidence/
