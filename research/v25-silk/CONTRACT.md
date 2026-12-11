@@ -1,0 +1,2 @@
+# V0.25 絲縷聚影
+Human feedback: central bow attracts attention. Replace exactly four mirrored bow/tail strips by five irregular clustered folds and three staggered loose tails per panel. Four actual panels, unchanged spokes/anchors and ten lantern strings, no new mesh objects, triangle increase1024 within prior168000 budget. Source S accepted CI48735870809 artifact16496419409 CRC verified; visual register reviewed. A/B/A and 24 motion samples, fixed anchors, existing story unchanged. No main/Skill/Codex/paid API.
