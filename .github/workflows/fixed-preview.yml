@@ -1,7 +1,7 @@
 name: ZHIGUAI fixed Preview · isolated source gate
 on:
   push:
-    branches: [release/preview, stage/preview-v17-wind]
+    branches: [release/preview, stage/preview-v18-story]
 permissions:
   contents: read
   actions: read
@@ -21,35 +21,42 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16483677222
-          run-id: 48707274790
+          artifact-ids: 16485513576
+          run-id: 48712020265
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16482719206
-          run-id: 48707274790
+          artifact-ids: 16486162540
+          run-id: 48712020265
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_public
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16480769847
-          run-id: 48700278629
+          artifact-ids: 16485043794
+          run-id: 48711251382
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _accepted_m
+          path: _accepted_t
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16486310852
-          run-id: 48710940632
+          artifact-ids: 16485633401
+          run-id: 48712228999
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _accepted_w
-      - name: Exact accepted W and prior whole-site byte gate
+          path: _accepted_u
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16485684306
+          run-id: 48713513588
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _cleanup
+      - name: Exact accepted U and prior whole-site byte gate
         run: |
-          python preview-release/package-v17-wind.py
+          python preview-release/package-v18-story.py
           node --check _site/sw.js
           python preview-release/public.py before
       - uses: actions/upload-artifact@v4
