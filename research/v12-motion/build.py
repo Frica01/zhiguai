@@ -37,4 +37,11 @@ patch('V0.11 · 形神再铸','V0.12 · 尸影初动 · 静态导入实验')
 restored=s
 for old,new in reversed(changes):assert restored.count(new)==1;restored=restored.replace(new,old,1)
 assert restored.encode()==a
-(out/'A.html').write_bytes(a);(out/'B.html').write_text(s);(out/'build-report.json').write_text(json.dumps({'baseline':sha(a),'asset':sha(g),'candidate':sha(s.encode()),'triangles':16000,'vertices':9649,'texture_bytes':len(texture),'reversible':True,'scope':'static avatar only; no animation acceptance'},indent=2))
+assert sha(s.encode())=='95abe011acc7ae466eec8fa6290740810edd02537df507f171796ec05d84076c'
+# Preserve the passing B byte-for-byte; C is a character-only lighting candidate.
+assert s.count('l2mat.metallic=0;')==1
+c=s.replace('l2mat.metallic=0;','l2mat.directIntensity=1.6;l2mat.metallic=0;',1)
+assert c.count('material:l2mat.name,')==1
+c=c.replace('material:l2mat.name,','material:l2mat.name,materialDirectIntensity:l2mat.directIntensity,',1)
+assert c.replace('l2mat.directIntensity=1.6;','',1).replace('materialDirectIntensity:l2mat.directIntensity,','',1)==s
+(out/'A.html').write_bytes(a);(out/'B.html').write_text(s);(out/'C.html').write_text(c);(out/'build-report.json').write_text(json.dumps({'baseline':sha(a),'asset':sha(g),'candidate':sha(c.encode()),'previous_B':sha(s.encode()),'material_direct_intensity':1.6,'triangles':16000,'vertices':9649,'texture_bytes':len(texture),'reversible':True,'scope':'character-only direct lighting comparison; no animation acceptance'},indent=2))
