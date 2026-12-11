@@ -1,7 +1,7 @@
 name: ZHIGUAI fixed Preview · isolated source gate
 on:
   push:
-    branches: [release/preview]
+    branches: [release/preview, stage/preview-v12-b]
 permissions:
   contents: read
   actions: read
@@ -21,49 +21,30 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16430431036
-          run-id: 48598726364
+          artifact-ids: 16435534391
+          run-id: 48610177523
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _site_v10
+          path: _previous_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16431360019
-          run-id: 48598726364
+          artifact-ids: 16436865195
+          run-id: 48610177523
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _public_v10
+          path: _previous_public
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16432868702
-          run-id: 48604927578
+          artifact-ids: 16478118026
+          run-id: 48695776194
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _visual
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16430314839
-          run-id: 48603917146
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _crow
-      - name: Verify frozen visual package and audio-only delta
+          path: _accepted_b
+      - name: Exact accepted B and prior whole-site byte gate
         run: |
-          python preview-release/package-v11-release.py
+          python preview-release/package-v12-b.py
           node --check _site/sw.js
           python preview-release/public.py before
-      - name: Audio integration gates only
-        run: |
-          python -m pip install playwright==1.57.0
-          python -m playwright install --only-shell chromium
-          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
-          test -n "$shell"
-          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
-          mkdir -p /tmp/zhiguai-fixed/zhiguai
-          cp -a _site/. /tmp/zhiguai-fixed/zhiguai/
-          python -m http.server 8769 --bind 127.0.0.1 --directory /tmp/zhiguai-fixed >/tmp/preview-server.log 2>&1 &
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/zhiguai/ >/dev/null && break; sleep 1; done
-          python preview-release/v11-audio-integration.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -95,6 +76,7 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
   public-verification:
+    if: github.ref == 'refs/heads/release/preview'
     needs: deploy
     runs-on: ubuntu-24.04
     timeout-minutes: 10
