@@ -1,0 +1,15 @@
+
+#mobile-stage{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden;background:#101a23}
+#mobile-stage #intro,#mobile-stage #menu,#mobile-stage #hud,#mobile-stage #stick,#mobile-stage #hint,#mobile-stage #loading,#mobile-stage #road-story,#mobile-stage #hall-inspect,#mobile-stage #hall-clue{position:absolute}
+#mobile-stage #hud{z-index:3;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px);gap:5px}
+#mobile-stage #hud button{min-height:40px;padding:7px 9px}
+#mobile-stage #menu section{max-height:90%;overflow:auto}
+#mobile-stage #intro{overflow:auto}
+#mobile-stage .landscape-stage #stick{width:105px;height:105px}
+#mobile-stage.floating-stick #stick{opacity:0;pointer-events:none}
+#mobile-stage.floating-stick #stick.held{opacity:.9}
+#mobile-stage.portrait-stage #road-story{max-width:86%;bottom:calc(126px + env(safe-area-inset-bottom))}
+#mobile-stage.portrait-stage #hall-clue{max-width:86%;width:max-content;bottom:calc(126px + env(safe-area-inset-bottom));text-align:center}
+#mobile-stage #hall-inspect{bottom:calc(110px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right));min-height:44px}
+#mobile-stage #mobile-toast{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:#111b24e8;color:#e7d6b7;border-radius:5px;padding:8px 12px;z-index:8;pointer-events:none;text-align:center;width:max-content;max-width:85%}
+#start-immersive{margin:15px 0 0 8px;background:#343f3d;color:#e6dfce}

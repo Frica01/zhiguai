@@ -1,0 +1,38 @@
+name: V0.30 mobile foundation
+on:
+  push:
+    branches: [lab/v30-mobile-foundation]
+    paths: ['research/v30-mobile/**','.github/workflows/v30-mobile.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16507393366
+          run-id: 48757158496
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _base
+      - run: |
+          python research/v30-mobile/build.py
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python -m http.server 8769 --bind 127.0.0.1 --directory evidence >/tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/T.html >/dev/null && break; sleep 1; done
+          python research/v30-mobile/compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v30-mobile-foundation
+          path: evidence/
