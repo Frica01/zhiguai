@@ -15,7 +15,7 @@ patch('const sensor={x:ax,z:az-1.25};let observed=false;',"""// V0.21: a paper s
  sg.fillStyle='#854134';sg.font='bold 56px serif';sg.textAlign='center';sg.textBaseline='middle';
  ['封','存'].forEach((ch,i)=>sg.fillText(ch,64,75+i*102));sealTex.update();
  const sealMat=mat('old coffin seal','#ffffff');sealMat.diffuseTexture=sealTex;sealMat.emissiveColor=C('#645238');sealMat.backFaceCulling=false;
- const seal=mesh('coffin paper seal',[cx-sealW/2,sealY,sealZ-sealD/2,cx+sealW/2,sealY,sealZ-sealD/2,cx+sealW/2,sealY,sealZ+sealD/2,cx-sealW/2,sealY,sealZ+sealD/2],[0,2,1,0,3,2],null,[0,1,1,1,1,0,0,0],sealMat);parts.push(seal);
+ const seal=mesh('coffin paper seal',[cx-sealW/2,sealY,sealZ-sealD/2,cx+sealW/2,sealY,sealZ-sealD/2,cx+sealW/2,sealY,sealZ+sealD/2,cx-sealW/2,sealY,sealZ+sealD/2],[0,2,1,0,3,2],null,[0,0,1,0,1,1,0,1],sealMat);parts.push(seal);
  const sensor={x:ax,z:az-1.25},sealSensor={x:cx,z:cz-1.58};let observed=false,sealObserved=false,linked=false,focus=null;
  function target(){const a=Math.hypot(x-sensor.x,z-sensor.z),b=Math.hypot(x-sealSensor.x,z-sealSensor.z);return a<1.55&&a<=b?'tablet':b<1.15?'seal':null;}
  const button=document.getElementById('hall-inspect'),clue=document.getElementById('hall-clue');""")

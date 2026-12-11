@@ -1,8 +1,8 @@
-name: V0.21 coffin seal story
+name: V0.21 exact seal UV repair
 on:
   push:
     branches: [lab/v21-coffin-seal]
-    paths: ['research/v21-seal/**','.github/workflows/v21-seal.yml']
+    paths: ['research/v21-seal/uv-*','.github/workflows/v21-seal.yml']
 permissions:
   contents: read
   actions: read
@@ -14,25 +14,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16488846601
-          run-id: 48718184203
+          artifact-ids: 16489229340
+          run-id: 48719341374
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _base
+          path: _accepted
       - run: |
-          python research/v21-seal/build.py
+          python research/v21-seal/uv-build.py
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-          python -m pip install playwright==1.57.0
+          python -m pip install playwright==1.57.0 pillow==11.3.0
           python -m playwright install --only-shell chromium
           shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
           test -n "$shell"
           if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
           python -m http.server 8769 --bind 127.0.0.1 --directory evidence >/tmp/server.log 2>&1 &
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/S.html >/dev/null && break; sleep 1; done
-          python research/v21-seal/compare.py
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/T.html >/dev/null && break; sleep 1; done
+          python research/v21-seal/uv-compare.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v21-coffin-seal
+          name: v21-seal-uv
           path: evidence/
