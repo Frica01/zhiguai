@@ -1,0 +1,2 @@
+# Initialization audit
+CI48729266365 failed loading G with actual pageerror haloMat is not defined, artifact16493694864 digest6d0d72d8ade064f5bbcc829f25d31f88a5fe751e1bf12ced68f8c546977eaf8f CRC verified. The original sign replacement inadvertently included glowT/haloMat declarations, used by original roadside lamp. Narrow replacement endpoint to glowT declaration, preserve exact original halo bytes, keep all gate art and existing tests. No successful CI repeated. G original failed artifact retained. No claim visual success.

@@ -10,7 +10,7 @@ def patch(a,b):
  s=s.replace(a,b,1);patches.append((a,b))
 patch("box('gate sign',gx,gy+3.15,gz-.37,2.65,.68,.15,wood)","box('gate sign',gx,gy+3.17,gz-.40,3.05,.82,.20,wood)")
 a=s.index("const signT=new B.DynamicTexture('gate inscription'")
-b=s.index('const lamps=[];',a)
+b=s.index("const glowT=new B.DynamicTexture('lamp halo'",a)
 patch(s[a:b],"""// Original film-inspired worn wooden gate plaque; geometry remains editable.
 const gateArt=(()=>{
  const parts=[],frame=mat('gate aged lacquer','#3d2921'),bronze=mat('gate muted bronze trim','#88714b'),stone=mat('gate gray plaster','#69675e');
