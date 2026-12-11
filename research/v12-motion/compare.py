@@ -8,7 +8,9 @@ try:
    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,service_workers='block')
    page=c.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
    t=time.monotonic();page.goto('http://127.0.0.1:8769/'+label+'.html',wait_until='load');page.wait_for_function('!!window.qa')
-   if label=='B':page.wait_for_function('qa.perspective().l2.ready')
+   if label=='B':
+    page.wait_for_function('qa.perspective().l2.textureLoaded || qa.perspective().l2.textureError',timeout=20000)
+    tinfo=page.evaluate('qa.perspective().l2');assert tinfo['textureLoaded'] and tinfo['textureError'] is None and tinfo['textureSize']=={'width':2048,'height':1024},tinfo
    load=time.monotonic()-t
    page.locator('#start').tap();page.evaluate('qa.start()');page.evaluate('qa.render()')
    audio[label]=page.evaluate("['crow','bat'].map(k=>qa.ambiencePCM(k))")
@@ -20,7 +22,7 @@ try:
     page.evaluate("([z,yaw])=>{qa.camera(6*Math.sin(z*.041)+3*Math.sin(z*.083),z,yaw,0);qa.render()}",[z,yaw])
     d=page.evaluate("()=>({p:qa.inspect(),v:qa.perspective(),g:qa.gait(),event:qa.visitors()})")
     if label=='B':
-     l=d['v']['l2'];assert l['triangles']==16000 and l['vertices']==9649 and l['ready']
+     l=d['v']['l2'];assert l['triangles']==16000 and l['vertices']==9649 and l['ready'] and l['textureLoaded'] and l['textureError'] is None and l['textureSize']=={'width':2048,'height':1024}
      assert l['visible']==d['v']['avatar'] and l['rigEnabled']==(not d['v']['avatar'])
      if l['visible']:assert abs(l['worldMin'][1]-d['v']['root'][1])<.001
     rows.append({'label':label,'z':z,'yaw':yaw,'load_s':load,**d})

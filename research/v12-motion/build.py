@@ -10,7 +10,7 @@ for k,v in j['buffers'][0].items():
 for v in j['bufferViews']:assert v['buffer']==0 and v.get('byteOffset',0)+v['byteLength']<=len(buf)
 def acc(i,typ,ctype,count):
  x=j['accessors'][i];assert (x['type'],x['componentType'],x['count'])==(typ,ctype,count) and not x.get('sparse');v=j['bufferViews'][x['bufferView']];assert 'byteStride' not in v;off=v.get('byteOffset',0)+x.get('byteOffset',0);length=count*{'SCALAR':1,'VEC2':2,'VEC3':3}[typ]*4;assert off+length<=v.get('byteOffset',0)+v['byteLength'];return base64.b64encode(buf[off:off+length]).decode()
-p=prim['attributes'];im=j['images'][0];v=j['bufferViews'][im['bufferView']];off=v.get('byteOffset',0);texture=buf[off:off+v['byteLength']];assert texture.startswith(b'\x89PNG\r\n\x1a\n')
+p=prim['attributes'];im=j['images'][0];v=j['bufferViews'][im['bufferView']];off=v.get('byteOffset',0);texture=buf[off:off+v['byteLength']];assert texture.startswith(b'\x89PNG\r\n\x1a\n');assert texture[12:16]==b'IHDR' and struct.unpack_from('>II',texture,16)==(2048,1024)
 q={'p':acc(p['POSITION'],'VEC3',5126,9649),'n':acc(p['NORMAL'],'VEC3',5126,9649),'uv':acc(p['TEXCOORD_0'],'VEC2',5126,9649),'i':acc(prim['indices'],'SCALAR',5125,48000),'texture':base64.b64encode(texture).decode()}
 code='''const l2data=DATA;
  const decodeL2=(s,T)=>{const a=atob(s),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return new T(u.buffer)};
@@ -18,9 +18,10 @@ code='''const l2data=DATA;
  // Reflect X for RH to LH while preserving the character's +Z forward axis.
  for(let i=0;i<vd.positions.length;i+=3){vd.positions[i]*=-1;vd.normals[i]*=-1;}
  vd.applyToMesh(l2);l2.parent=root;l2.isPickable=false;
- const l2mat=new B.PBRMaterial('L2 projected cloth',scene);l2mat.albedoTexture=B.Texture.CreateFromBase64String(l2data.texture,'L2.png',scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE);l2mat.albedoTexture.wrapU=l2mat.albedoTexture.wrapV=B.Texture.CLAMP_ADDRESSMODE;l2mat.metallic=0;l2mat.roughness=.95;l2mat.backFaceCulling=false;l2.material=l2mat;
+ let l2TextureLoaded=false,l2TextureError=null;
+ const l2mat=new B.PBRMaterial('L2 projected cloth',scene);l2mat.albedoTexture=new B.Texture('data:image/png;base64,'+l2data.texture,scene,false,false,B.Texture.TRILINEAR_SAMPLINGMODE,()=>{l2TextureLoaded=true},(message,error)=>{l2TextureError=String(message||error||'texture decode failure')});l2mat.albedoTexture.wrapU=l2mat.albedoTexture.wrapV=B.Texture.CLAMP_ADDRESSMODE;l2mat.metallic=0;l2mat.roughness=.95;l2mat.backFaceCulling=false;l2.material=l2mat;
  for(const m of parts)m.setEnabled(false);
- const l2Info=()=>({vertices:l2.getTotalVertices(),triangles:l2.getTotalIndices()/3,ready:l2mat.albedoTexture.isReady(),visible:l2.isEnabled(),rigEnabled:rig.isEnabled(),material:l2mat.name,worldMin:l2.getBoundingInfo().boundingBox.minimumWorld.asArray(),worldMax:l2.getBoundingInfo().boundingBox.maximumWorld.asArray()});
+ const l2Info=()=>({vertices:l2.getTotalVertices(),triangles:l2.getTotalIndices()/3,ready:l2mat.albedoTexture.isReady(),textureLoaded:l2TextureLoaded,textureError:l2TextureError,textureSize:l2mat.albedoTexture.getSize(),visible:l2.isEnabled(),rigEnabled:rig.isEnabled(),material:l2mat.name,worldMin:l2.getBoundingInfo().boundingBox.minimumWorld.asArray(),worldMax:l2.getBoundingInfo().boundingBox.maximumWorld.asArray()});
 '''.replace('DATA',json.dumps(q,separators=(',',':')),1)
 s=a.decode();changes=[]
 def patch(old,new):
