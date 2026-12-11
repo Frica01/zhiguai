@@ -1,0 +1,38 @@
+name: V0.20 ivory pumpkin silhouette
+on:
+  push:
+    branches: [lab/v20-ivory-pumpkin]
+    paths: ['research/v20-ivory/**','.github/workflows/v20-ivory.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16488846601
+          run-id: 48718184203
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _base
+      - run: |
+          python research/v20-ivory/build.py
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0 pillow==11.3.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python -m http.server 8769 --bind 127.0.0.1 --directory evidence >/tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/J.html >/dev/null && break; sleep 1; done
+          python research/v20-ivory/compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v20-ivory-pumpkin
+          path: evidence/
