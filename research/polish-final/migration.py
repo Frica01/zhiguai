@@ -51,8 +51,17 @@ try:
   report['origin']['stopped']=True
   response=q.goto(url+'index.html',wait_until='commit',timeout=30000);assert response and response.ok and response.from_service_worker
   report['offline']['response_committed']=True
-  report['offline']['response_sha']=sha(response.body());assert report['offline']['response_sha']==B['C']
-  ready(q);q.locator('#start').tap();q.evaluate('qa.start()');q.wait_for_function('qa.mortuary().extra.scare.audioReady')
+  # The 13MB response exceeds the inspector resource buffer; hash the actual
+  # executing script nodes, in addition to the whole cache body already verified.
+  ready(q)
+  import re
+  exact_scripts=re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script\s*>',(E/'C.html').read_text(),flags=re.I)
+  expected=[sha(x.encode()) for x in exact_scripts]
+  actual=q.evaluate("""async()=>Promise.all([...document.scripts].map(async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.textContent))),v=>v.toString(16).padStart(2,'0')).join('')))""")
+  report['offline']['expected_scripts']=expected;report['offline']['actual_scripts']=actual
+  assert len(expected)==2 and actual==expected
+  report['offline']['from_service_worker']=response.from_service_worker
+  q.locator('#start').tap();q.evaluate('qa.start()');q.wait_for_function('qa.mortuary().extra.scare.audioReady')
   d=q.evaluate('()=>({p:qa.inspect(),set:qa.paperSet(),n:qa.near(),h:qa.mortuary()})');report['rows'].append(d)
   assert d['p']['running'] and d['p']['meshes']==518 and d['p']['triangles']==171991 and len(d['set']['records'])==2 and len(d['h']['extra']['coffins'])==6 and len(d['h']['altar']['oilLamps'])==2
   q.evaluate("qa.key('w',true);qa.step(15);qa.key('w',false)");assert q.evaluate('qa.inspect().z')>.1
