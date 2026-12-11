@@ -1,0 +1,38 @@
+name: V0.24 register clue
+on:
+  push:
+    branches: [lab/v24-register]
+    paths: ['research/v24-register/**','.github/workflows/v24-register.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16496152867
+          run-id: 48735000306
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _base
+      - run: |
+          python research/v24-register/build.py
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python -m http.server 8769 --bind 127.0.0.1 --directory evidence >/tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/S.html >/dev/null && break; sleep 1; done
+          python research/v24-register/compare.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v24-register
+          path: evidence/
