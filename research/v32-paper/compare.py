@@ -17,7 +17,7 @@ try:
    zz=tz+delta;xx=path(zz);yaw=math.atan2(tx-xx,tz-zz);views.append((name,xx,zz,yaw,.06))
   for label in ('V','P','V2'):
    c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,service_workers='block');p=c.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.goto('http://127.0.0.1:8769/'+('V' if label=='V2' else label)+'.html');p.wait_for_function('!!window.qa && qa.perspective().l2.textureLoaded')
-   p.locator('#start').tap();p.evaluate('qa.start()');p.locator('#pause').tap();p.locator('#restart').tap();rows[label]=[]
+   p.locator('#start').tap();p.evaluate('qa.start()');p.locator('#pause').tap();p.locator('#restart').tap();p.wait_for_function('qa.mortuary().extra.scare.audioReady');rows[label]=[]
    for name,xx,zz,yaw,pitch in views:
     cam(p,xx,zz,yaw,pitch);d=read(p);rows[label].append(d);p.screenshot(path=str(E/f'{label}-{name}.png'))
     assert d['p']['triangles']<=172000 and d['p']['meshes']<=520

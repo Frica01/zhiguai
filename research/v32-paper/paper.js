@@ -3,8 +3,8 @@
 // Original folded paper geometry, no imported photograph or extra collision.
 const paperSet=(()=>{
  const ps=haunt.inspect().props,old=ps.filter(p=>p.kind==='paper effigy');
- const palette={ivory:mat('paper set faded ivory','#d5c9ad'),rose:mat('paper set faded crimson','#a75c55'),ink:mat('paper set soot ink','#2c2830'),jade:mat('paper set faded green','#647c6b'),gold:mat('paper set ochre trim','#b29a5f')};
- for(const m of Object.values(palette)){m.backFaceCulling=false;m.emissiveColor=m.diffuseColor.scale(.17);}
+ const palette={ivory:mat('paper set faded ivory','#a49b83'),rose:mat('paper set faded crimson','#a75c55'),ink:mat('paper set soot ink','#2c2830'),jade:mat('paper set faded green','#647c6b'),gold:mat('paper set ochre trim','#b29a5f')};
+ for(const m of Object.values(palette)){m.backFaceCulling=false;m.emissiveColor=m.diffuseColor.scale(m===palette.ivory?.04:.12);}
  const groups=new Map(),records=[];
  function floor(x,z){let u=x/1.7+62,v=(z+25)/1.5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,X=(i-62)*1.7,Z=-25+j*1.5;let h00=height(X,Z),h10=height(X+1.7,Z),h01=height(X,Z+1.5),h11=height(X+1.7,Z+1.5);return a+b<=1?h00+a*(h10-h00)+b*(h01-h00):h11+(1-a)*(h01-h11)+(1-b)*(h10-h11)}
  function free(x,z,r){return Math.abs(x-path(z))>=r+2.35&&solids.every(a=>Math.hypot(x-a.x,z-a.z)>a.r+r+.12)&&boxes.every(a=>Math.abs(x-a.x)>a.w/2+r||Math.abs(z-a.z)>a.d/2+r)&&ps.every(a=>Math.hypot(x-a.x,z-a.z)>a.radius+r+.08);}
