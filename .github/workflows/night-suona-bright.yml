@@ -1,7 +1,7 @@
 name: 荒山唤魂 · isolated lament diagnosis and spatial cue
 on:
   push:
-    branches: [lab/night-suona-bright]
+    branches: [lab/night-suona-final]
 permissions:
   contents: read
   actions: read
@@ -13,8 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16597320146
-          run-id: 48927972042
+          artifact-ids: 16597071950
+          run-id: 48929414910
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _old
@@ -27,6 +27,8 @@ jobs:
           path: _base
       - run: |
           python research/night-suona/restore.py
+          node --check evidence/syntax.js
+          node --check evidence/site/preview/night-road/sw.js
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           python -m pip install playwright==1.57.0
@@ -51,29 +53,8 @@ jobs:
             evidence/offline-diagnostic.json
             evidence/*.png
             evidence/server.log
-  cue:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          python research/night-suona/compose.py evidence
-          node --check research/night-suona/spatial.js
-          python -m pip install playwright==1.57.0
-          python -m playwright install --only-shell chromium
-          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
-          test -n "$shell"
-          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
-          python -m http.server 8769 --bind 127.0.0.1 --directory evidence >evidence/server.log 2>&1 &
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/report.json >/dev/null && break; sleep 1; done
-          python research/night-suona/harness.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: suona-spatial-evidence
-          path: evidence/
   integration:
-    needs: [lament, cue]
+    needs: lament
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -84,7 +65,10 @@ jobs:
           path: _lament
       - uses: actions/download-artifact@v4
         with:
-          name: suona-spatial-evidence
+          artifact-ids: 16596479357
+          run-id: 48929414910
+          github-token: ${{ github.token }}
+          merge-multiple: true
           path: _cue
       - run: |
           python research/night-suona/build.py

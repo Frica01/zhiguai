@@ -1,10 +1,10 @@
 import pathlib,hashlib,json,base64,re
 E=pathlib.Path('evidence');E.mkdir(exist_ok=True)
 B=pathlib.Path('_lament');raw=(B/'G.html').read_bytes();sha=lambda b:hashlib.sha256(b).hexdigest()
-assert sha(raw)=='89a4551f7581210ad4d479e97dd760df950083798512d41c776a4d5a6d4d35b9'
+assert sha(raw)=='a1296379de2be09f53ba9bc85c228faf048d4a4a5ef75cd075f3000f42d23416'
 assert json.loads((B/'game-audio-report.json').read_text())['pass']
 diag=json.loads((B/'offline-diagnostic.json').read_text());assert diag['origin_stopped'] and not diag['errors'] and diag['response']=={'status':200,'sw':True}
-cue=pathlib.Path('_cue/suona-bright.wav').read_bytes();cr=json.loads(pathlib.Path('_cue/report.json').read_text());assert cr['cue']['sha256']==sha(cue) and cr['cue']['samples']==144000
+cue=pathlib.Path('_cue/suona-bright.wav').read_bytes();cr=json.loads(pathlib.Path('_cue/report.json').read_text());assert cr['cue']['sha256']==sha(cue)=='3810c48e0526ec5079bcb569840f398194bee3955c464c40ad7cbee0ad79e7e9' and cr['cue']['samples']==144000
 assert json.loads(pathlib.Path('_cue/spatial-report.json').read_text())['pass']
 s=raw.decode()
 def rep(a,b):
@@ -32,7 +32,7 @@ data=s.encode();assert re.search(rb"const scoreBytes='([^']+)'",data)[1]==re.sea
 (E/'baseline.html').write_bytes(raw);(E/'G.html').write_bytes(data)
 scripts=re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script\s*>',s,re.I);assert len(scripts)==2 and scripts[0]==re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script\s*>',raw.decode(),re.I)[0]
 (E/'syntax.js').write_text(scripts[-1])
-sw=(B/'site/preview/night-road/sw.js').read_bytes();assert sha(sw)=='5274bc42f27d3b0340437c36428e72cda2dbb052c161dde5ee7881517b703325' and sw.count(sha(raw).encode())==1
+sw=(B/'site/preview/night-road/sw.js').read_bytes();assert sha(sw)=='161877ff1570c2529604c870e9c87ee40de0d330b4fa30939f7bb1bff17a0dd8' and sw.count(sha(raw).encode())==1
 new=sw.replace(sha(raw).encode(),sha(data).encode())
 for root in ('live','site'):
  d=E/root/'preview/night-road';d.mkdir(parents=True,exist_ok=True);(d/'index.html').write_bytes(data);(d/'sw.js').write_bytes(new)

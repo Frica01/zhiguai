@@ -28,7 +28,7 @@ try:
    p.evaluate('qa.step(100)');assert state(p)['starts']==1
    look(p,0,0);assert not state(p)['playing'] and state(p)['duck']==1
    p.locator('#pause').tap();p.wait_for_function("qa.nightScore().context==='suspended'");assert not state(p)['playing'];p.locator('#resume').tap();p.wait_for_function("qa.nightScore().context==='running'")
-   p.locator('#pause').tap();p.locator('#restart').tap();assert state(p)['starts']==0
+   p.locator('#pause').tap();p.locator('#restart').tap();r['restart']=state(p);assert r['restart']['starts']==0
    assert p.evaluate('qa.nightScore().starts')==1
    c.close()
   b.close()

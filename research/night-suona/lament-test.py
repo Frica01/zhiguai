@@ -23,7 +23,7 @@ try:
    p.locator('#pause').tap();p.wait_for_function("qa.nightScore().context==='suspended'");p.locator('#music-level').tap();assert state(p)['level']==.5;p.locator('#music-level').tap();assert state(p)['target']==0
    p.locator('#sound').tap();assert state(p)['master']==0;p.locator('#sound').tap();p.locator('#music-level').tap();assert state(p)['level']==1
    p.locator('#resume').tap();p.wait_for_function("qa.nightScore().context==='running'");assert state(p)['starts']==1
-   p.locator('#pause').tap();p.locator('#restart').tap();assert state(p)['zone']=='road' and state(p)['starts']==1
+   p.locator('#pause').tap();p.locator('#restart').tap();r['restart_immediate']=state(p);assert r['restart_immediate']['zone']=='road' and r['restart_immediate']['starts']==1 and r['restart_immediate']['target']==.9,r['restart_immediate'];p.wait_for_function("qa.nightScore().context==='running'");r['restart_running']=state(p);assert r['restart_running']['starts']==1
    p.screenshot(path=str(E/'sound-menu-game.png'));c.close()
   b.close()
  a,d=r['original']['baseline'],r['original']['G'];assert a==d and a['triangles']==171970 and r['motion']['baseline']==r['motion']['G'] and not r['errors'];r['pass']=True
