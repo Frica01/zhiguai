@@ -1,7 +1,7 @@
 name: ZHIGUAI fixed Preview · isolated source gate
 on:
   push:
-    branches: [release/preview, stage/preview-living-final]
+    branches: [release/preview, stage/preview-sound-final]
 permissions:
   contents: read
   actions: read
@@ -21,28 +21,28 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16550852904
-          run-id: 48836891910
+          artifact-ids: 16557981170
+          run-id: 48850731579
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16551447847
-          run-id: 48836891910
+          artifact-ids: 16557963349
+          run-id: 48850731579
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_public
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16556079163
-          run-id: 48848197489
+          artifact-ids: 16597237835
+          run-id: 48929942396
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _accepted_g
-      - name: Exact accepted living details G and prior whole-site byte gate
+      - name: Exact accepted sound rebirth G and prior whole-site byte gate
         run: |
-          python preview-release/package-living-final.py
+          python preview-release/package-sound-final.py
           node --check _site/sw.js
           node --check _site/preview/night-road/sw.js
           python preview-release/public.py before
