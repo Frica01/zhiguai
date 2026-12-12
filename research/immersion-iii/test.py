@@ -26,11 +26,12 @@ try:
    p.keyboard.up('w');r['before']=before;r['asleep']={'stable':stable(p),'state':grab(p),'wake_visible':p.locator('#coffin-wake').is_visible()};assert stable(p)==before and grab(p)['phase']=='asleep' and p.locator('#coffin-wake').is_visible(),r['asleep']
    assert len({tuple(q['camera']) for q in r['states']})>20 and any(q['hands'] for q in r['states'])
    p.locator('#coffin-wake').tap();assert grab(p)['phase']=='climb-out'
-   for i in range(46):
+   for i in range(45):
     p.evaluate('qa.step(1)');r['states'].append(grab(p))
-    if i in [7,22,39,45]:p.screenshot(path=str(E/f'exit-{i}.png'))
+    if i in [7,22,39,44]:p.screenshot(path=str(E/f'exit-{i}.png'))
    r['after']={'stable':stable(p),'state':grab(p)};assert grab(p)['phase']=='idle' and not grab(p)['resting'] and stable(p)==before,r['after']
    assert p.evaluate('qa.nightScore().starts')==1 and p.evaluate('qa.nightScore().zone')!='rest'
+   p.evaluate('qa.step(1)');r['resumed']=stable(p);assert r['resumed'][:3]==before[:3] and abs(r['resumed'][3]-before[3]-.05)<1e-9,r['resumed']
   elif track=='mobile':
    session=c.new_cdp_session(p)
    def touch(kind,pts):session.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':x,'y':y,'id':i} for i,x,y in pts]})

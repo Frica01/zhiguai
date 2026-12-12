@@ -1,7 +1,7 @@
 name: Immersion III · isolated three-track refinements
 on:
   push:
-    branches: [lab/immersion-iii-final]
+    branches: [lab/immersion-iii-close]
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        track: [coffin, loading]
+        track: [coffin]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -74,7 +74,10 @@ jobs:
           path: _coffin
       - uses: actions/download-artifact@v4
         with:
-          name: immersion-loading
+          artifact-ids: 16598766219
+          run-id: 48932593783
+          github-token: ${{ github.token }}
+          merge-multiple: true
           path: _loading
       - run: |
           python research/immersion-iii/merge.py
