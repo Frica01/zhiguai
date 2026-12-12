@@ -9,7 +9,7 @@ try:
  with sync_playwright() as w:
   b=w.chromium.launch(args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage'])
   c=b.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True,service_workers='block');p=c.new_page();p.on('pageerror',lambda e:r['errors'].append(str(e)));p.goto('http://127.0.0.1:8769/G.html',wait_until='domcontentloaded')
-  if track=='loading':
+  if track=='loading' or p.evaluate("!!document.getElementById('load-progress')"):
    p.wait_for_function("window.qa?.loading().ready",timeout=90000)
    r['loading']=p.evaluate('qa.loading()');assert [x['n'] for x in r['loading']['history']]==list(range(8)) and r['loading']['value']==7 and r['loading']['ready']
    assert p.locator('#loading').is_hidden() and p.locator('#start').is_visible()
@@ -23,13 +23,13 @@ try:
    for i in range(48):
     p.evaluate('qa.step(1)');v=grab(p);r['states'].append(v)
     if i in [7,23,39,47]:p.screenshot(path=str(E/f'enter-{i}.png'))
-   p.keyboard.up('w');assert stable(p)==before and grab(p)['phase']=='asleep' and p.locator('#coffin-wake').is_visible()
+   p.keyboard.up('w');r['before']=before;r['asleep']={'stable':stable(p),'state':grab(p),'wake_visible':p.locator('#coffin-wake').is_visible()};assert stable(p)==before and grab(p)['phase']=='asleep' and p.locator('#coffin-wake').is_visible(),r['asleep']
    assert len({tuple(q['camera']) for q in r['states']})>20 and any(q['hands'] for q in r['states'])
    p.locator('#coffin-wake').tap();assert grab(p)['phase']=='climb-out'
    for i in range(46):
     p.evaluate('qa.step(1)');r['states'].append(grab(p))
     if i in [7,22,39,45]:p.screenshot(path=str(E/f'exit-{i}.png'))
-   assert grab(p)['phase']=='idle' and not grab(p)['resting'] and stable(p)==before
+   r['after']={'stable':stable(p),'state':grab(p)};assert grab(p)['phase']=='idle' and not grab(p)['resting'] and stable(p)==before,r['after']
    assert p.evaluate('qa.nightScore().starts')==1 and p.evaluate('qa.nightScore().zone')!='rest'
   elif track=='mobile':
    session=c.new_cdp_session(p)

@@ -1,7 +1,7 @@
 name: Immersion III · isolated three-track refinements
 on:
   push:
-    branches: [lab/immersion-iii]
+    branches: [lab/immersion-iii-final]
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        track: [coffin, mobile, loading]
+        track: [coffin, loading]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -44,6 +44,67 @@ jobs:
             evidence/G.html
             evidence/build.json
             evidence/report.json
+            evidence/site/
+            evidence/*.png
+            evidence/server.log
+
+  integration:
+    needs: track
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16597237835
+          run-id: 48929942396
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _base
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16598760011
+          run-id: 48931743026
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _mobile
+      - uses: actions/download-artifact@v4
+        with:
+          name: immersion-coffin
+          path: _coffin
+      - uses: actions/download-artifact@v4
+        with:
+          name: immersion-loading
+          path: _loading
+      - run: |
+          python research/immersion-iii/merge.py
+          node --check evidence/syntax.js
+          node --check evidence/site/preview/night-road/sw.js
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python research/immersion-iii/server.py >evidence/server.log 2>&1 &
+          echo $! >/tmp/polish-origin.pid
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/G.html >/dev/null && break; sleep 1; done
+          for track in coffin mobile loading; do
+            python research/immersion-iii/test.py "$track"
+            cp evidence/report.json "evidence/$track-report.json"
+          done
+          python research/immersion-iii/sound-regression.py
+          python research/immersion-iii/offline.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: immersion-final
+          path: |
+            evidence/G.html
+            evidence/build.json
+            evidence/*report.json
+            evidence/offline-diagnostic.json
             evidence/site/
             evidence/*.png
             evidence/server.log

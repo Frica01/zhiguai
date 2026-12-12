@@ -19,7 +19,7 @@ if track in ('coffin','all'):
  function restLerp(a,b,t){const u=t*t*(3-2*t),d=Math.atan2(Math.sin(b.r.y-a.r.y),Math.cos(b.r.y-a.r.y));cam.position.copyFrom(B.Vector3.Lerp(a.p,b.p,u));cam.rotation.set(a.r.x+(b.r.x-a.r.x)*u,a.r.y+d*u,a.r.z+(b.r.z-a.r.z)*u);}
  function restRoute(q){const slot=V(q.x-.23,q.y+.24,q.z-.55),outside=V(restBefore.x,height(restBefore.x,restBefore.z)+1.66,restBefore.z);const angle=Math.atan2(q.x-restBefore.x,q.z-restBefore.z);
  return [{p:outside,r:V(restBefore.pitch,restBefore.yaw,0)},{p:V(outside.x,Math.max(outside.y,q.y+1.05),outside.z),r:V(.52,angle,0)},{p:V(q.x-.23,q.y+.91,q.z-.55),r:V(.72,0,0)},{p:slot,r:V(-1.25,0,0)}];}
- function restStep(dt){if(!restAnim)return;const a=restAnim;a.t=Math.min(a.d,a.t+dt);const u=a.t/a.d,seg=Math.min(2,Math.floor(u*3)),local=Math.min(1,u*3-seg);restProgress=u;restLerp(a.route[seg],a.route[seg+1],local);restHands(a.exit?Math.sin(Math.PI*u)*.95:Math.sin(Math.PI*u)*.95,u*8);
+ function restStep(dt){if(!restAnim)return;const a=restAnim;a.t=Math.min(a.d,a.t+dt);if(a.d-a.t<=1e-9)a.t=a.d;const u=a.t/a.d,seg=Math.min(2,Math.floor(u*3)),local=Math.min(1,u*3-seg);restProgress=u;restLerp(a.route[seg],a.route[seg+1],local);restHands(a.exit?Math.sin(Math.PI*u)*.95:Math.sin(Math.PI*u)*.95,u*8);
  if(u>=1){restAnim=null;restHands(0);if(a.exit){restRestore();return;}restPhase='asleep';cinema.hidden=true;dream.hidden=false;}}
  function wakeRest(immediate=false){if(!resting)return;if(immediate===true){restRestore();return;}if(restPhase!=='asleep')return;const q=mortuary.restBed(),route=restRoute(q).reverse();route[0]=restView();restPhase='climb-out';restProgress=0;dream.hidden=true;cinema.hidden=false;cinema.textContent='撑棺 · 起身';restAnim={route,t:0,d:matchMedia('(prefers-reduced-motion: reduce)').matches?.45:2.25,exit:true};releaseInputs();}
  restButton.onclick=()=>{if(!running||paused||resting||!restNear())return;const q=mortuary.restBed(),start=restView();restBefore={x,z,yaw,pitch,steps};restMode=perspective.inspect().mode;resting=true;restCount++;paperSet.stopVoice();suona?.stop();graveSync();releaseInputs();perspective.set(false);rig.setEnabled(false);const route=restRoute(q);route[0]=start;restPhase='climb-in';restProgress=0;restAnim={route,t:0,d:matchMedia('(prefers-reduced-motion: reduce)').matches?.45:2.4,exit:false};dream.hidden=true;cinema.hidden=false;cinema.textContent='扶棺 · 入眠';document.getElementById('mobile-stage').classList.add('rest-cinematic');restSync();syncNightScore(true);};
@@ -50,8 +50,8 @@ if track in ('loading','all'):
  rep("function begin(){running=true;","function begin(){if(!loadReady)return;running=true;")
  rep("window.qa={nightScore:scoreInfo,","window.qa={loading:()=>({ready:loadReady,history:loadHistory.slice(),value:loadBar.value,max:loadBar.max}),nightScore:scoreInfo,")
  rep("document.getElementById('loading').hidden=true;setupOffline();","await Promise.race([scene.whenReadyAsync(),new Promise((_,reject)=>setTimeout(()=>reject(Error('场景纹理准备超时')),45000))]);if(!perspective.inspect().l2.textureLoaded||!mortuary.inspect().altar.image.ready)throw Error('必要纹理未就绪');await stageLoad(7,'夜路已就绪');loadReady=true;loadEl.hidden=true;setupOffline();")
- assert s.endswith("})();\n</script></html>")
- s=s[:-len("})();\n</script></html>")]+'''})().catch(e=>{console.error(e);document.getElementById('loading').hidden=false;document.getElementById('load-text').textContent='加载失败：'+String(e.message||e);document.getElementById('load-retry').hidden=false;});
+ assert s.endswith("})();\n</script></html>\n")
+ s=s[:-len("})();\n</script></html>\n")]+'''})().catch(e=>{console.error(e);document.getElementById('loading').hidden=false;document.getElementById('load-text').textContent='加载失败：'+String(e.message||e);document.getElementById('load-retry').hidden=false;});
 </script></html>'''
 data=s.encode();assert data!=raw
 scripts=lambda x:re.findall(rb'<script(?:\s[^>]*)?>([\s\S]*?)</script\s*>',x,re.I)
