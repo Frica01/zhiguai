@@ -1,0 +1,116 @@
+name: 荒山唤魂 · isolated lament diagnosis and spatial cue
+on:
+  push:
+    branches: [lab/night-suona-bright]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  lament:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16597320146
+          run-id: 48927972042
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _old
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16556079163
+          run-id: 48848197489
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _base
+      - run: |
+          python research/night-suona/restore.py
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python research/night-lament/server.py >evidence/server.log 2>&1 &
+          echo $! >/tmp/polish-origin.pid
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/live/preview/night-road/sw.js >/dev/null && break; sleep 1; done
+          python research/night-suona/lament-test.py
+          python research/night-suona/lament-offline.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lament-exact-recheck
+          path: |
+            evidence/G.html
+            evidence/site/
+            evidence/build.json
+            evidence/game-audio-report.json
+            evidence/offline-diagnostic.json
+            evidence/*.png
+            evidence/server.log
+  cue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python research/night-suona/compose.py evidence
+          node --check research/night-suona/spatial.js
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python -m http.server 8769 --bind 127.0.0.1 --directory evidence >evidence/server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/report.json >/dev/null && break; sleep 1; done
+          python research/night-suona/harness.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suona-spatial-evidence
+          path: evidence/
+  integration:
+    needs: [lament, cue]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: lament-exact-recheck
+          path: _lament
+      - uses: actions/download-artifact@v4
+        with:
+          name: suona-spatial-evidence
+          path: _cue
+      - run: |
+          python research/night-suona/build.py
+          node --check evidence/syntax.js
+          node --check evidence/site/preview/night-road/sw.js
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python research/night-lament/server.py >evidence/server.log 2>&1 &
+          echo $! >/tmp/polish-origin.pid
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/live/preview/night-road/sw.js >/dev/null && break; sleep 1; done
+          python research/night-suona/game.py
+          python research/night-suona/offline.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: night-suona-game
+          path: |
+            evidence/G.html
+            evidence/site/
+            evidence/build.json
+            evidence/suona-game-report.json
+            evidence/offline-diagnostic.json
+            evidence/*.png
+            evidence/server.log
