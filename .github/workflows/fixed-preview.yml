@@ -1,7 +1,7 @@
 name: ZHIGUAI fixed Preview · isolated source gate
 on:
   push:
-    branches: [release/preview, stage/preview-clearance-final]
+    branches: [release/preview]
 permissions:
   contents: read
   actions: read
@@ -21,28 +21,56 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16599109181
-          run-id: 48935322756
+          artifact-ids: 16600757464
+          run-id: 48937684044
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16598964495
-          run-id: 48935322756
+          artifact-ids: 16601058542
+          run-id: 48937684044
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_public
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16600514244
-          run-id: 48936824511
+          artifact-ids: 16624319112
+          run-id: 48993322005
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _accepted_g
-      - name: Exact accepted clearance G and prior whole-site byte gate
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16625385591
+          run-id: 48993322005
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _arms
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16624537143
+          run-id: 48993322005
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _mobile
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16625352188
+          run-id: 48994330940
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _story
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16624937393
+          run-id: 48994330940
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _audio
+      - name: Exact accepted finale G and prior whole-site byte gate
         run: |
-          python preview-release/package-clearance-final.py
+          python preview-release/package-chapter-i-finale.py
           node --check _site/sw.js
           node --check _site/preview/night-road/sw.js
           python preview-release/public.py before
