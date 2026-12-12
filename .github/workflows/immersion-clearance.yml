@@ -1,0 +1,49 @@
+name: Immersion clearance · coffin and camera sleeves
+on:
+  push:
+    branches: [lab/immersion-clearance]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  clearance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16599521554
+          run-id: 48933121390
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _base
+      - run: |
+          python research/immersion-clearance/build.py
+          node --check evidence/syntax.js
+          node --check evidence/site/preview/night-road/sw.js
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          python -m pip install playwright==1.57.0
+          python -m playwright install --only-shell chromium
+          shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
+          test -n "$shell"
+          if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
+          python research/immersion-clearance/server.py >evidence/server.log 2>&1 &
+          echo $! >/tmp/polish-origin.pid
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/G.html >/dev/null && break; sleep 1; done
+          python research/immersion-clearance/test.py
+          python research/immersion-clearance/sound-regression.py
+          python research/immersion-clearance/offline.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: immersion-clearance
+          path: |
+            evidence/G.html
+            evidence/build.json
+            evidence/*report.json
+            evidence/offline-diagnostic.json
+            evidence/site/
+            evidence/*.png
+            evidence/server.log
