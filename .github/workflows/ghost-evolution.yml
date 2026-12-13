@@ -1,18 +1,14 @@
-name: Ghost evolution · isolated procession and realm
+name: Yin Yang FINAL · exact two-track integration
 on:
   push:
-    branches: [lab/ghost-evolution-realm-repair]
+    branches: [lab/yin-yang-final]
 permissions:
   contents: read
   actions: read
 jobs:
-  experiment:
+  merge:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        track: [realm]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -22,10 +18,44 @@ jobs:
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _base
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16650637488
+          run-id: 49053483984
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _procession
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16657108383
+          run-id: 49068746625
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _realm
       - run: |
-          python research/ghost-evolution/build.py ${{ matrix.track }}
+          python research/ghost-evolution/merge.py
           node --check evidence/syntax.js
           node --check evidence/site/preview/night-road/sw.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yin-yang-integrated-build
+          path: evidence/
+  verify:
+    needs: merge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [cross, arms, story, mobile, sound, offline]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: yin-yang-integrated-build
+          path: evidence
+      - run: |
+          python -c "import pathlib,json,hashlib; p=pathlib.Path('evidence'); b=json.loads((p/'build.json').read_text()); assert b['track']=='all' and b['expected_triangles']==157116; assert hashlib.sha256((p/'G.html').read_bytes()).hexdigest()==b['G']==b['C']=='cf389326a994e28942211b3e61056c090e0855876cdc77bf8b65639b562a85ee'; assert hashlib.sha256((p/'site/preview/night-road/sw.js').read_bytes()).hexdigest()==b['sw']=='26d6c620c236928f804489c5b0f1d22d1ecd5ec703ad9e250c94f4571eee1e17'"
           python -m pip install playwright==1.57.0
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
@@ -34,18 +64,23 @@ jobs:
           test -n "$shell"
           if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
           python research/ghost-evolution/server.py >evidence/server.log 2>&1 &
+          echo $! >/tmp/polish-origin.pid
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/G.html >/dev/null && break; sleep 1; done
-          python research/ghost-evolution/test.py ${{ matrix.track }}
-          python research/ghost-evolution/realm-story.py all
+          case "${{ matrix.track }}" in
+            cross) python research/ghost-evolution/final-cross.py ;;
+            arms) python research/ghost-evolution/final-arms.py ;;
+            story) python research/ghost-evolution/final-story.py all ;;
+            mobile) python research/ghost-evolution/final-mobile.py mobile ;;
+            sound) python research/ghost-evolution/final-sound.py ;;
+            offline) python research/ghost-evolution/final-offline.py ;;
+          esac
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ghost-evolution-${{ matrix.track }}
+          name: yin-yang-integrated-${{ matrix.track }}
           path: |
-            evidence/G.html
             evidence/build.json
-            evidence/site/
-            evidence/evolution-report.json
-            evidence/finale-report.json
+            evidence/*report.json
+            evidence/offline-diagnostic.json
             evidence/*.png
             evidence/server.log
