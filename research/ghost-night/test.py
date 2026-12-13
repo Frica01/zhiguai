@@ -51,20 +51,29 @@ try:
     p.set_viewport_size({'width':390,'height':844});p.wait_for_function('qa.mobile().height>qa.mobile().width');g=next(g for g in read(p,'graveDetails')['records'] if g['portrait']);look(p,g['x']+g['front'][0]*1.35,g['z']+g['front'][1]*1.35);p.locator('#grave-talk').tap();v=read(p,'ghostPortrait');assert v['visible'] and v['bounds']['width']<=390;p.locator('#ghost-portrait').screenshot(path=str(P/'portrait-mobile.png'),timeout=20000);p.locator('#pause').tap();assert not read(p,'ghostPortrait')['visible']
    else:
     v=read(p,'ghostParade');route=v['route'];look(p,0,0);step(p,20);assert not read(p,'ghostParade')['played']
+    if track=='environment':read(p,'ghostWeather')
     z=route['start']-10;x=p.evaluate('z=>6*Math.sin(z*.041)+3*Math.sin(z*.083)',z)+route['lane']+1.7
     look(p,x,z,0,.1);frame(p,'before')
     for j in range(47):
      step(p,10);v=read(p,'ghostParade');r['samples'].append(v if track=='parade' else {'parade':v,'weather':read(p,'ghostWeather')})
      if j in (5,12,19,27,35,45):frame(p,'parade-'+str(j))
     assert v['played'] and v['age']<0 and not any(a['enabled'] for a in v['figures']) and v['nodes']==0 and v['starts']>0 and v['said']
-    assert sum(a['triangles'] for a in v['figures'])<=510
+    assert sum(a['triangles'] for a in v['figures'])==480
     assert [a['kind'] for a in v['events']].count('arrive')==[a['kind'] for a in v['events']].count('depart')==1
-    if track=='environment':assert max(a['weather']['pulse'] for a in r['samples'])>.3 and r['samples'][-1]['weather']['pulse']==0
+    if track=='environment':
+     weather=[a['weather'] for a in r['samples']];assert max(a['pulse'] for a in weather)>.3 and weather[-1]['pulse']==0
+     assert all(a['before']==a['after'] for a in weather if a['pulse']==0)
+     assert any(any(b['intensity']>a['intensity'] for b,a in zip(q['before']['lamps'],q['after']['lamps'])) for q in weather if q['pulse']>.3)
+     assert any(q['before']['paper']!=q['after']['paper'] for q in weather if q['pulse']>.3)
+     assert any(any(b['y']>a['y'] for b,a in zip(q['before']['flames'],q['after']['flames'])) for q in weather if q['pulse']>.3)
     restart(p);assert not read(p,'ghostParade')['played'];r['reset']=read(p,'ghostParade')
    r.setdefault('end',{})[n]=read(p,'inspect');c.close()
   b.close()
  if track=='avatar':
   a,g=r['avatar']['baseline'],r['avatar']['G'];assert a['l2']['triangles']==g['l2']['triangles'] and a['l2']['textureSize']==g['l2']['textureSize'] and a['camera']==g['camera'] and g['l2']['anisotropy']==8
   assert r['frames']['baseline-rear']['size']==r['frames']['G-rear']['size'] and r['frames']['baseline-rear']['sha']!=r['frames']['G-rear']['sha']
+  from PIL import Image,ImageStat,ImageChops
+  a=Image.open(P/'baseline-rear.png').convert('RGB');g=Image.open(P/'G-rear.png').convert('RGB');d=ImageChops.difference(a,g);bbox=d.getbbox();assert bbox
+  ac=a.crop(bbox).convert('L');gc=g.crop(bbox).convert('L');am=ImageStat.Stat(ac).mean[0];gm=ImageStat.Stat(gc).mean[0];r['avatarROI']={'bbox':bbox,'oldLuma':am,'newLuma':gm,'diffMean':ImageStat.Stat(d.crop(bbox)).mean};assert gm>am*1.08
  assert not r['errors'];r['pass']=True
 finally:(P/'ghost-report.json').write_text(json.dumps(r,ensure_ascii=False,indent=2))

@@ -1,7 +1,7 @@
 name: Ghost Night · five scoped experiments
 on:
   push:
-    branches: [lab/ghost-night]
+    branches: [lab/ghost-night-art-refine]
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        track: [avatar, horse, grave, parade, environment]
+        track: [avatar, parade, environment]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

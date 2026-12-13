@@ -19,9 +19,9 @@ if includes('avatar'):
  out=io.BytesIO();im.convert('RGB').filter(ImageFilter.UnsharpMask(radius=1.15,percent=105,threshold=3)).save(out,format='PNG')
  new=out.getvalue();assert sha(new)!=sha(old)
  rep(d['texture'],base64.b64encode(new).decode())
- rep('l2mat.albedoTexture.wrapU=l2mat.albedoTexture.wrapV=B.Texture.CLAMP_ADDRESSMODE;', 'l2mat.albedoTexture.wrapU=l2mat.albedoTexture.wrapV=B.Texture.CLAMP_ADDRESSMODE;l2mat.albedoTexture.anisotropicFilteringLevel=8;')
+ rep('l2mat.albedoTexture.wrapU=l2mat.albedoTexture.wrapV=B.Texture.CLAMP_ADDRESSMODE;', 'l2mat.albedoTexture.wrapU=l2mat.albedoTexture.wrapV=B.Texture.CLAMP_ADDRESSMODE;l2mat.albedoTexture.anisotropicFilteringLevel=8;l2mat.emissiveTexture=l2mat.albedoTexture;l2mat.emissiveColor=new B.Color3(.19,.21,.24);')
  rep('textureSize:l2mat.albedoTexture.getSize(),','textureSize:l2mat.albedoTexture.getSize(),anisotropy:l2mat.albedoTexture.anisotropicFilteringLevel,')
- meta['avatar']={'original':sha(old),'derived':sha(new),'size':im.size,'method':'unsharp 1.15/105/3; anisotropy 8; original UV and geometry'}
+ meta['avatar']={'original':sha(old),'derived':sha(new),'size':im.size,'method':'unsharp 1.15/105/3; anisotropy 8; restrained texture-modulated local fill; original UV and geometry'}
 if includes('horse'):
  # Animation energy decoupled from near-only sound activation, preserve near gating.
  rep("const d=Math.hypot(px-horseRig.x,pz-horseRig.z),target=d<5.1&&!document.hidden?(reduced()?.22:1):0;","const d=Math.hypot(px-horseRig.x,pz-horseRig.z),near=d<5.1&&!document.hidden,target=document.hidden?0:(reduced()?.22:1);")
