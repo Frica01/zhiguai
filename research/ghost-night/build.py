@@ -3,7 +3,7 @@ from PIL import Image,ImageFilter
 P=pathlib.Path('evidence');P.mkdir(exist_ok=True)
 B=pathlib.Path('_base');raw=(B/'G.html').read_bytes();sha=lambda b:hashlib.sha256(b).hexdigest()
 assert sha(raw)=='44b004a02c50853284998184a3767af20877a56c19052ed53e2e0f4c137c3273'
-s=raw.decode();track=sys.argv[1];assert track in ('avatar','horse','grave','parade','environment','all')
+s=raw.decode();track=sys.argv[1];assert track in ('avatar','hero','horse','grave','parade','environment','all')
 def rep(a,b):
  global s
  assert s.count(a)==1,(a[:120],s.count(a))
@@ -11,7 +11,7 @@ def rep(a,b):
 def includes(k):return track in (k,'all')
 def insert_file(name):return (pathlib.Path(__file__).parent/name).read_text()
 meta={}
-if includes('avatar'):
+if track=='avatar':
  # Original texture derivative, not hallucinated embroidery or new geometry.
  m=re.search(r'const l2data=(\{[^\n]+\});',s);assert m
  d=json.loads(m[1]);old=base64.b64decode(d['texture'],validate=True)
@@ -22,6 +22,9 @@ if includes('avatar'):
  rep('l2mat.albedoTexture.wrapU=l2mat.albedoTexture.wrapV=B.Texture.CLAMP_ADDRESSMODE;', 'l2mat.albedoTexture.wrapU=l2mat.albedoTexture.wrapV=B.Texture.CLAMP_ADDRESSMODE;l2mat.albedoTexture.anisotropicFilteringLevel=8;l2mat.emissiveTexture=l2mat.albedoTexture;l2mat.emissiveColor=new B.Color3(.19,.21,.24);')
  rep('textureSize:l2mat.albedoTexture.getSize(),','textureSize:l2mat.albedoTexture.getSize(),anisotropy:l2mat.albedoTexture.anisotropicFilteringLevel,')
  meta['avatar']={'original':sha(old),'derived':sha(new),'size':im.size,'method':'unsharp 1.15/105/3; anisotropy 8; restrained texture-modulated local fill; original UV and geometry'}
+if includes('hero'):
+ from hero_patch import apply
+ s,meta['hero']=apply(s,P)
 if includes('horse'):
  # Animation energy decoupled from near-only sound activation, preserve near gating.
  rep("const d=Math.hypot(px-horseRig.x,pz-horseRig.z),target=d<5.1&&!document.hidden?(reduced()?.22:1):0;","const d=Math.hypot(px-horseRig.x,pz-horseRig.z),near=d<5.1&&!document.hidden,target=document.hidden?0:(reduced()?.22:1);")

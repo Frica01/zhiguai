@@ -1,7 +1,7 @@
 name: Ghost Night · five scoped experiments
 on:
   push:
-    branches: [lab/ghost-night-art-refine]
+    branches: [lab/ghost-night-hero-book]
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        track: [avatar, parade, environment]
+        track: [hero]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -35,7 +35,7 @@ jobs:
           if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
           python -m http.server 8769 --directory evidence >evidence/server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/G.html >/dev/null && break; sleep 1; done
-          python research/ghost-night/test.py ${{ matrix.track }}
+          python research/ghost-night/hero-test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,7 +43,8 @@ jobs:
           path: |
             evidence/G.html
             evidence/build.json
-            evidence/ghost-report.json
+            evidence/hero-report.json
+            evidence/hero-portrait.jpg
             evidence/site/
             evidence/*.png
             evidence/server.log
