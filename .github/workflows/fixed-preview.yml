@@ -21,70 +21,70 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16625522798
-          run-id: 48995488981
+          artifact-ids: 16649328288
+          run-id: 49051081089
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16625721934
-          run-id: 48995488981
+          artifact-ids: 16649551432
+          run-id: 49051081089
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_public
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16649126438
-          run-id: 49049933840
+          artifact-ids: 16658301029
+          run-id: 49070739791
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _accepted_g
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16649331830
-          run-id: 49049933840
+          artifact-ids: 16658127323
+          run-id: 49070739791
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _arms
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16648957354
-          run-id: 49049933840
+          artifact-ids: 16657742858
+          run-id: 49070739791
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _mobile
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16649066229
-          run-id: 49049933840
+          artifact-ids: 16657627572
+          run-id: 49070739791
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _story
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16648464995
-          run-id: 49049933840
+          artifact-ids: 16658066760
+          run-id: 49070739791
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _audio
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16649386028
-          run-id: 49049933840
+          artifact-ids: 16657449856
+          run-id: 49070739791
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _offline
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16648672746
-          run-id: 49049933840
+          artifact-ids: 16657743116
+          run-id: 49070739791
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _cross
-      - name: Exact accepted Ghost Night G and prior whole-site byte gate
+      - name: Exact accepted Yin Yang G and prior whole-site byte gate
         run: |
-          python preview-release/package-ghost-night-final.py
+          python preview-release/package-yin-yang-final.py
           node --check _site/sw.js
           node --check _site/preview/night-road/sw.js
           python preview-release/public.py before
