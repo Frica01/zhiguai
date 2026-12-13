@@ -1,18 +1,14 @@
-name: Ghost Night · five scoped experiments
+name: Ghost Night FINAL · exact five-track integration
 on:
   push:
-    branches: [lab/ghost-night-environment-close]
+    branches: [lab/ghost-night-final]
 permissions:
   contents: read
   actions: read
 jobs:
-  track:
+  merge:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        track: [environment]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -22,28 +18,91 @@ jobs:
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _base
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16647489905
+          run-id: 49049103212
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _hero
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16627201797
+          run-id: 48998417266
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _horse
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16626164603
+          run-id: 48998417266
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _grave
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16648810573
+          run-id: 49048647954
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _parade
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16648403691
+          run-id: 49049302076
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _environment
       - run: |
-          python -m pip install pillow==11.3.0 playwright==1.57.0
-          python research/ghost-night/build.py ${{ matrix.track }}
+          python -m pip install pillow==11.3.0
+          python research/ghost-night/merge.py
           node --check evidence/syntax.js
           node --check evidence/site/preview/night-road/sw.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghost-night-integrated-build
+          path: evidence/
+  verify:
+    needs: merge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [cross, arms, story, mobile, sound, offline]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ghost-night-integrated-build
+          path: evidence
+      - run: |
+          python -c "import pathlib,json,hashlib; p=pathlib.Path('evidence'); b=json.loads((p/'build.json').read_text()); assert b['track']=='all' and b['expected_triangles']==171970 and len(b['inputs'])==5; assert hashlib.sha256((p/'G.html').read_bytes()).hexdigest()==b['G']==b['C']; assert hashlib.sha256((p/'site/preview/night-road/sw.js').read_bytes()).hexdigest()==b['sw']"
+          python -m pip install playwright==1.57.0
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
           python -m playwright install --only-shell chromium
           shell=$(find ~/.cache/ms-playwright -type f -name chrome-headless-shell | head -1)
           test -n "$shell"
           if ldd "$shell" | grep -q 'not found'; then python -m playwright install-deps chromium; fi
-          python -m http.server 8769 --directory evidence >evidence/server.log 2>&1 &
+          python research/ghost-night/server.py >evidence/server.log 2>&1 &
+          echo $! >/tmp/polish-origin.pid
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/G.html >/dev/null && break; sleep 1; done
-          python research/ghost-night/test.py ${{ matrix.track }}
+          case "${{ matrix.track }}" in
+            cross) python research/ghost-night/cross.py ;;
+            arms) python research/ghost-night/final-arms.py ;;
+            story) python research/ghost-night/final-story.py all ;;
+            mobile) python research/ghost-night/final-mobile.py mobile ;;
+            sound) python research/ghost-night/final-sound.py ;;
+            offline) python research/ghost-night/final-offline.py ;;
+          esac
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ghost-night-${{ matrix.track }}
+          name: ghost-night-integrated-${{ matrix.track }}
           path: |
-            evidence/G.html
             evidence/build.json
-            evidence/ghost-report.json
-            evidence/site/
+            evidence/*report.json
+            evidence/offline-diagnostic.json
             evidence/*.png
             evidence/server.log
