@@ -50,6 +50,9 @@ try:
      p.locator('#hero-info').tap();assert read(p,'heroBook')['open'];step(p,20);assert read(p,'ghostParade')==f;p.locator('#hero-close').tap();p.locator('#resume').tap()
    else:
     h=read(p,'mortuary');hx=h['center'][0]
+    roadX=p.evaluate('z=>6*Math.sin(z*.041)+3*Math.sin(z*.083)',88)
+    r.setdefault('worldLocks',{})[name]={'obstacles':h['obstacles'],'coffins':h['extra']['coffins'],'cords':h['extra']['cordSurface'],'seal':h['seal'],'mounds':read(p,'moundBudget')}
+    look(p,roadX,88,math.pi,-.12);step(p,2);frame(p,name+'-open-road-before')
     look(p,hx,104.2,math.pi,0.05);step(p,2);frame(p,name+'-exterior')
     if name=='G': assert not read(p,'ghostRealm')['unlocked']
     look(p,hx,106.6,math.pi,.05);step(p,2)
@@ -58,15 +61,19 @@ try:
     for i in range(100):
      step(p,1)
      if read(p,'inspect')['z']<105.45:break
-    p.evaluate("qa.key('w',false)");assert read(p,'inspect')['z']<105.45
+    p.evaluate("qa.key('w',false)");door=read(p,'inspect');assert door['z']<105.45
+    r.setdefault('doorExit',{})[name]={k:door[k] for k in ('x','z','steps')}
     look(p,hx,104.2,math.pi,.05);step(p,65);frame(p,name+'-after')
+    look(p,roadX,88,math.pi,-.12);step(p,1);frame(p,name+'-open-road-after')
     if name=='G':
-     v=read(p,'ghostRealm');r['realm']=v;assert v['unlocked'] and v['blend']==1 and v['moon'] and v['wisps']==8 and v['hidden']>0 and v['triangles']==18 and q['triangles']==171988
+     v=read(p,'ghostRealm');r['realm']=v;assert v['unlocked'] and v['blend']==1 and v['moon'] and not v['originalMoon'] and v['wisps']==8 and v['hidden']==v['canopies']>0 and v['triangles']==18 and q['triangles']==171988
+     assert all(a['name'] in ('batch pine needles','pine silhouette') and a['triangles']>0 and not a['enabled'] for a in v['canopyBatches'])
+     assert r['worldLocks']['baseline']==r['worldLocks']['G'] and r['doorExit']['baseline']==r['doorExit']['G']
      assert not read(p,'roadStory')['chapterComplete'] and read(p,'roadStory')['endingRoute'] is None
      p.locator('#pause').tap();p.wait_for_function("qa.nightScore().context==='suspended'");step(p,30);assert read(p,'ghostRealm')==v;p.locator('#resume').tap()
-     look(p,hx,106.6,0,.05);step(p,65);inside=read(p,'ghostRealm');assert inside['inside'] and inside['blend']==0 and not inside['moon'] and inside['hidden']==0;frame(p,'G-interior-neutral')
+     look(p,hx,106.6,0,.05);step(p,65);inside=read(p,'ghostRealm');assert inside['inside'] and inside['blend']==0 and not inside['moon'] and inside['originalMoon'] and inside['hidden']==0;frame(p,'G-interior-neutral')
      look(p,hx,104.2,math.pi,.05);step(p,65);assert read(p,'ghostRealm')['blend']==1
-     restart(p);v=read(p,'ghostRealm');assert not v['entered'] and not v['unlocked'] and v['blend']==0 and not v['moon'];r['reset']=v
+     restart(p);v=read(p,'ghostRealm');assert not v['entered'] and not v['unlocked'] and v['blend']==0 and not v['moon'] and v['originalMoon'] and v['hidden']==0;r['reset']=v
    r.setdefault('end',{})[name]=read(p,'inspect');c.close()
   b.close()
  assert not r['errors'];r['pass']=True

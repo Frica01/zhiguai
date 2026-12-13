@@ -1,7 +1,7 @@
 name: Ghost evolution · isolated procession and realm
 on:
   push:
-    branches: [lab/ghost-evolution]
+    branches: [lab/ghost-evolution-realm-repair]
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        track: [procession, realm]
+        track: [realm]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -36,6 +36,7 @@ jobs:
           python research/ghost-evolution/server.py >evidence/server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8769/G.html >/dev/null && break; sleep 1; done
           python research/ghost-evolution/test.py ${{ matrix.track }}
+          python research/ghost-evolution/realm-story.py all
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -45,5 +46,6 @@ jobs:
             evidence/build.json
             evidence/site/
             evidence/evolution-report.json
+            evidence/finale-report.json
             evidence/*.png
             evidence/server.log
