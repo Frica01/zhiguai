@@ -31,15 +31,15 @@ def poly(name):
   if f.get("md5"):assert hashlib.md5(data).hexdigest()==f["md5"]
   result[channel]=rec
  return {"license":"CC0","source":"https://polyhaven.com/a/"+name,"maps":result}
-def paper():
- name="Paper001";url="https://ambientcg.com/get?file="+name+"_1K-JPG.zip"
+def paper(name):
+ url="https://ambientcg.com/get?file="+name+"_1K-JPG.zip"
  data=fetch(url);z=zipfile.ZipFile(io.BytesIO(data));result={}
  for channel,suffix in [("diff","_Color.jpg"),("nor_gl","_NormalGL.jpg"),("rough","_Roughness.jpg")]:
   match=next(x for x in z.namelist() if x.endswith(suffix))
   rec=save(z.read(match),D/(name+"-"+channel+".jpg"));rec.update(url=url,zip_member=match)
   result[channel]=rec
  return {"license":"CC0","source":"https://ambientcg.com/view?id="+name,"zip_sha256":hashlib.sha256(data).hexdigest(),"maps":result}
-jobs={"brick_wall_08":lambda:poly("brick_wall_08"),"wood_plank_wall":lambda:poly("wood_plank_wall"),"grey_tiles":lambda:poly("grey_tiles"),"Paper001":paper}
+jobs={n:(lambda n=n:paper(n)) for n in ["Bricks018","Wood035","Tiles130"]}
 report={}
 with cf.ThreadPoolExecutor(max_workers=4) as ex:
  fs={ex.submit(f):n for n,f in jobs.items()}

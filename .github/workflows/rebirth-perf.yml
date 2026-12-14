@@ -2,6 +2,7 @@ name: ZHIGUAI REBIRTH I · performance evidence closure
 on:
   push:
     branches: [lab/three-rebirth-perf]
+    paths: [graphics-revolution/fix-rebirth-perf.py, graphics-revolution/browser-rebirth-perf-final.py]
 permissions:
   contents: read
   actions: read
