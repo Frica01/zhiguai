@@ -16,6 +16,7 @@ jobs:
           artifact-ids: 16710477979
           run-id: 49196702905
           github-token: ${{ github.token }}
+          merge-multiple: true
           path: _accepted_vii
       - run: python graphics-revolution/build-viii.py _accepted_vii/VII.html graphics-viii-evidence/VIII.html
       - name: Chinese font coverage and actual WebGL/audio checks
