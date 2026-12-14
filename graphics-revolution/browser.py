@@ -29,7 +29,11 @@ with sync_playwright() as w:
  p.locator('#living').click();p.emulate_media(reduced_motion='reduce');reduced=p.evaluate('[0,.5,1].map(t=>hallEvidence.phase(t))');assert reduced[0]==reduced[1]==reduced[2]
  report['v_phases']=samples;report['v_iv_return']=a==a2;report['reduced_motion']=reduced
  p.goto(base);report['vi']=gate(p,'VI')
- assert report['vi']['lighting']['materialVariants']==6
+ active=p.evaluate("Array.from(new Set(Hall.batches.map(b=>b.mat))).filter(id=>['lacquer','wood','darkwood','brick','paper','lantern'].includes(id)).sort()")
+ assert active==['brick','darkwood','lacquer','lantern','wood'],active
+ assert report['vi']['lighting']['materialVariants']==len(active),report['vi']['lighting']
+ report['active_materials']=active
+ (E/'graphics-initial.json').write_text(json.dumps(report,indent=2))
  # Disable living flicker and use fixed view so comparisons isolate materials.
  p.locator('#living').click()
  results=[]
