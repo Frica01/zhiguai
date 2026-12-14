@@ -1,4 +1,4 @@
-name: ZHIGUAI Three.js V–VII · accepted preview publication
+name: ZHIGUAI Three.js VIII · accepted preview publication
 on:
   push:
     branches: [release/preview]
@@ -20,36 +20,28 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16675004446
-          run-id: 49113119864
+          artifact-ids: 16711550849
+          run-id: 49197771039
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16676170738
-          run-id: 49113119864
+          artifact-ids: 16710914068
+          run-id: 49197771039
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_public
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16710861422
-          run-id: 49196427607
+          artifact-ids: 16711765725
+          run-id: 49198499035
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _accepted_vi
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16710477979
-          run-id: 49196702905
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _accepted_vii
-      - name: Exact accepted V VI VII, retain whole-site bytes
-        run: python graphics-revolution/publish-accepted.py
-      - name: Verify prior public whole site
-        run: python preview-release/public.py before
+          path: _accepted_viii
+      - name: Exact VIII artifact and entire previous site
+        run: python graphics-revolution/publish-viii.py
+      - run: python preview-release/public.py before
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -86,7 +78,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: preview-package-evidence
-          path: preview-evidence
+          path: preview-evidence/
       - run: python preview-release/public.py after
       - uses: actions/upload-artifact@v4
         if: always()
