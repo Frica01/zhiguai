@@ -1,4 +1,4 @@
-name: ZHIGUAI REBIRTH I · performance hotfix
+name: ZHIGUAI REBIRTH I · performance evidence closure
 on:
   push:
     branches: [lab/three-rebirth-perf]
@@ -13,21 +13,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16714590205
-          run-id: 49204495362
+          artifact-ids: 16713847729
+          run-id: 49205085959
           github-token: ${{ github.token }}
           merge-multiple: true
-          path: _base
+          path: _prior
       - run: |
           mkdir rebirth-perf-evidence
-          cp _base/index.html rebirth-perf-evidence/baseline.html
-          python graphics-revolution/patch-rebirth-perf.py _base/index.html rebirth-perf-evidence/index.html
-      - name: Real WebGL same-quality A/B/A and playable gates
+          cp _prior/baseline.html rebirth-perf-evidence/baseline.html
+          python graphics-revolution/fix-rebirth-perf.py _prior/index.html rebirth-perf-evidence/index.html
+      - name: Fixed quality and moving RAF, partial evidence, input gates
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
           python -m pip install playwright==1.51.0
-          CHROME_PATH="$(command -v google-chrome)" python graphics-revolution/browser-rebirth-perf.py
+          CHROME_PATH="$(command -v google-chrome)" python graphics-revolution/browser-rebirth-perf-final.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
