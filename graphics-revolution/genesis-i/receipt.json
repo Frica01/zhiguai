@@ -1,0 +1,36 @@
+{
+  "phase": "GENESIS I",
+  "base": "16368fad8e55ba1dcad932a8e295f906ee889096",
+  "baseline_artifact": 16714334437,
+  "baseline_sha256": "9a4358fea840cc432094b392c2ee134d6481ea6d4d014ec31c333f2a1cc42c6c",
+  "candidate_sha256": "09dd3e63d0d2d19a314ad4d77a95f23bf31ece2987dc3710a3af3d72f666ff71",
+  "baseline_bytes": 1743120,
+  "candidate_bytes": 1285275,
+  "engine_roundtrip_exact": true,
+  "assets_exact": true,
+  "gpu": "SwiftShader",
+  "resolution": [
+    480,
+    270
+  ],
+  "gpu_ms": {
+    "B": [
+      854.248244,
+      796.239202
+    ],
+    "A": [
+      737.025173,
+      763.693777
+    ],
+    "B2": [
+      769.351834,
+      815.156926
+    ]
+  },
+  "hdr_overhead_pct": 7.781547171107572,
+  "screen_rgb_mean_abs_diff": 0.6730266203703704,
+  "repeat_hdr_screen_exact": true,
+  "network_requests": 0,
+  "page_errors": 0,
+  "decision": "Retain lossless engine packing as an independent result. HDR compositor is not release-approved: visual gain modest, measured overhead. 120 FPS, real phone, and audio playback not confirmed. No production or preview modification. Full executable candidate, generator and raw test data delivered offline separately."
+}
