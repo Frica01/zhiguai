@@ -1,4 +1,4 @@
-let x=0,z=-7.1,steps=0,phase=0,third=true,camActual=[0,1.68,-7.1],cameraDistance=0,storyUntil=0,seenStory=new Set(),storyHistory=[],target=null,interactions=[],stick=null,stickX=0,stickY=0,fullResult='not-requested';
+let x=0,z=-7.1,steps=0,phase=0,third=true,camActual=[0,1.68,-7.1],cameraDistance=0,storyUntil=0,seenStory=new Set(),storyHistory=[],interactionTarget=null,interactions=[],stick=null,stickX=0,stickY=0,fullResult='not-requested';
 const legacyStory=/*LEGACY_STORY*/;
 const blockers=[
  ...H.objects.map(o=>({x:o.x,z:o.z,rot:o.rot,w:o.open?1.85:.98,d:2.30,kind:'coffin'})),
@@ -14,9 +14,9 @@ function showLine(id,speaker,text,seconds){if(seenStory.has(id))return;seenStory
 function updateStory(){if(performance.now()>storyUntil)$('#storyline').textContent='';
  if(z>-5.4&&z<-3.3&&!seenStory.has('white'))showLine('white',...legacyStory.white.slice(0,2),Number(legacyStory.white[2]));
  if(z>=-2.7&&!seenStory.has('home')&&performance.now()>storyUntil)showLine('home',...legacyStory.home.slice(0,2),Number(legacyStory.home[2]));
- target=null;let best=Infinity;for(const o of H.objects){let d=Math.hypot(x-o.x,z-o.z);if(d<1.85&&d<best){best=d;target={kind:'coffin',open:o.open,x:o.x,z:o.z};}}
- const d=Math.hypot(x,z-2.27);if(d<1.75&&d<best)target={kind:'altar'};
- $('#interact').disabled=!target;$('#nearHint').textContent=target?(target.kind==='altar'?'祭坛 · 查看三清画像':'棺材 · 查看'):'';
+ interactionTarget=null;let best=Infinity;for(const o of H.objects){let d=Math.hypot(x-o.x,z-o.z);if(d<1.85&&d<best){best=d;interactionTarget={kind:'coffin',open:o.open,x:o.x,z:o.z};}}
+ const d=Math.hypot(x,z-2.27);if(d<1.75&&d<best)interactionTarget={kind:'altar'};
+ $('#interact').disabled=!interactionTarget;$('#nearHint').textContent=interactionTarget?(interactionTarget.kind==='altar'?'祭坛 · 查看三清画像':'棺材 · 查看'):'';
 }
 function playerStep(dt){let f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)-stickY,side=(keys.has('a')||keys.has('arrowleft')?1:0)-(keys.has('d')||keys.has('arrowright')?1:0)-stickX;const len=Math.hypot(f,side);gait.step(dt,f,side,len);p=[x,groundAt(x,z)+1.58+gait.inspect().lift*.65,z];updateStory();}
 function resetPlayer(i=0){const positions=[[0,-7.1],[0,-2.9],[2.2,-2.98],[0,.40]];[x,z]=positions[i]??positions[0];if(!allowed(x,z)){x=0;z=-2.9;}yaw=0;pitch=0;gait.reset();steps=phase=0;p=[x,groundAt(x,z)+1.58,z];}
@@ -28,10 +28,10 @@ const score=new Audio();score.src=RebirthAssets.music;score.loop=true;score.volu
 function musicToggle(on){musicWanted=on;if(on&&!document.hidden)score.play().catch(e=>musicError=String(e));else score.pause();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){score.pause();keys.clear();releaseStick();}else if(musicWanted)score.play().catch(e=>musicError=String(e));});
 window.addEventListener('pagehide',()=>{score.pause();releaseStick();keys.clear();});
-function playerInfo(){return{position:[x,groundAt(x,z),z],gait:gait.inspect(),mode:third?'third':'first',camera:camActual,cameraDistance,hero:R?.heroInfo(),collisionFree:allowed(x,z),story:storyHistory.slice(),target,interactions:interactions.slice(),stick:[stickX,stickY],fullResult,music:{wanted:musicWanted,paused:score.paused,time:score.currentTime,error:musicError}};}
+function playerInfo(){return{position:[x,groundAt(x,z),z],gait:gait.inspect(),mode:third?'third':'first',camera:camActual,cameraDistance,hero:R?.heroInfo(),collisionFree:allowed(x,z),story:storyHistory.slice(),target:interactionTarget,interactions:interactions.slice(),stick:[stickX,stickY],fullResult,music:{wanted:musicWanted,paused:score.paused,time:score.currentTime,error:musicError}};}
 $('#perspective').onclick=()=>{third=!third;$('#perspective').textContent=third?'第三人称':'第一人称';$('#perspective').setAttribute('aria-pressed',String(third));};
 $('#full').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();fullResult='exited';}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();fullResult='entered';try{await screen.orientation?.lock?.('landscape');}catch{}}else fullResult='css-fallback';}catch(e){fullResult='css-fallback';}};
-$('#interact').onclick=()=>{if(!target)return;interactions.push({...target});if(target.kind==='altar')showLine('altar','小僵尸','三清画像静静望着堂中。',3.5);else showLine('coffin','小僵尸',target.open?'这口棺材，倒像是给我留的。':'这口棺材，还系着红绳。',3.5);};
+$('#interact').onclick=()=>{if(!interactionTarget)return;interactions.push({...interactionTarget});if(interactionTarget.kind==='altar')showLine('altar','小僵尸','三清画像静静望着堂中。',3.5);else showLine('coffin','小僵尸',interactionTarget.open?'这口棺材，倒像是给我留的。':'这口棺材，还系着红绳。',3.5);};
 $('#restart').onclick=()=>{resetPlayer(0);seenStory.clear();storyHistory=[];interactions=[];storyUntil=0;$('#storyline').textContent='';releaseStick();keys.clear();};
 const stickEl=$('#stick'),knob=stickEl.querySelector('i');
 function releaseStick(){stick=null;stickX=stickY=0;knob.style.transform='';}
