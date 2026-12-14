@@ -26,12 +26,12 @@ jobs:
           merge-multiple: true
           path: _legacy
       - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
           python -m pip install pillow playwright==1.51.0
           python graphics-revolution/build-rebirth-i.py _viii/VIII.html _legacy/baseline.html _legacy/G.html rebirth-i-evidence/index.html
       - name: Actual playable browser gates
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk
           CHROME_PATH="$(command -v google-chrome)" python graphics-revolution/browser-rebirth-i.py
       - uses: actions/upload-artifact@v4
         if: always()
