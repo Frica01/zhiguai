@@ -1,7 +1,7 @@
-name: ZHIGUAI fixed Preview · isolated source gate
+name: ZHIGUAI Three.js graphics preview · isolated gate
 on:
   push:
-    branches: [release/preview]
+    branches: [release/preview, stage/preview-three-graphics]
 permissions:
   contents: read
   actions: read
@@ -15,79 +15,31 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Read actual Pages source (stage cannot publish)
+      - name: Require Actions publishing source
         env:
           GH_TOKEN: ${{ github.token }}
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16649328288
-          run-id: 49051081089
+          artifact-ids: 16675004446
+          run-id: 49113119864
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_site
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16649551432
-          run-id: 49051081089
+          artifact-ids: 16676170738
+          run-id: 49113119864
           github-token: ${{ github.token }}
           merge-multiple: true
           path: _previous_public
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16658301029
-          run-id: 49070739791
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _accepted_g
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16658127323
-          run-id: 49070739791
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _arms
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16657742858
-          run-id: 49070739791
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _mobile
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16657627572
-          run-id: 49070739791
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _story
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16658066760
-          run-id: 49070739791
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _audio
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16657449856
-          run-id: 49070739791
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _offline
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16657743116
-          run-id: 49070739791
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _cross
-      - name: Exact accepted Yin Yang G and prior whole-site byte gate
+      - run: python graphics-revolution/package.py
+      - name: Verify original public whole site
+        run: python preview-release/public.py before
+      - name: Actual WebGL A/B/A and mobile gate
         run: |
-          python preview-release/package-yin-yang-final.py
-          node --check _site/sw.js
-          node --check _site/preview/night-road/sw.js
-          python preview-release/public.py before
+          python -m pip install playwright==1.51.0 pillow
+          CHROME_PATH="$(command -v google-chrome)" python graphics-revolution/browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -111,8 +63,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Recheck custom workflow publishing source
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: python preview-release/pages-mode.py
       - uses: actions/configure-pages@v5
