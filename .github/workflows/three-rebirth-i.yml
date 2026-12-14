@@ -1,0 +1,40 @@
+name: ZHIGUAI THREE REBIRTH I · playable hall micro-lab
+on:
+  push:
+    branches: [lab/three-rebirth-i]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  playable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16711765725
+          run-id: 49198499035
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _viii
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16658301029
+          run-id: 49070739791
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: _legacy
+      - run: |
+          python -m pip install pillow playwright==1.51.0
+          python graphics-revolution/build-rebirth-i.py _viii/VIII.html _legacy/baseline.html _legacy/G.html rebirth-i-evidence/index.html
+      - name: Actual playable browser gates
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          CHROME_PATH="$(command -v google-chrome)" python graphics-revolution/browser-rebirth-i.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rebirth-i-evidence
+          path: rebirth-i-evidence/
