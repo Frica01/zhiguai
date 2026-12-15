@@ -1,4 +1,4 @@
-name: ZHIGUAI RETURN XI · living mountains
+name: ZHIGUAI RETURN XII · soundscape
 on:
   push:
     branches: [release/preview]
@@ -20,27 +20,27 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16842592300
-          run-id: 49462161680
+          artifact-ids: 16851812823
+          run-id: 49481012355
           github-token: ${{ github.token }}
           path: _previous_public
           merge-multiple: true
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16850852697
-          run-id: 49480249724
+          artifact-ids: 16857529827
+          run-id: 49498789621
           github-token: ${{ github.token }}
-          path: _xi_candidate
+          path: _xii_candidate
           merge-multiple: true
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16851137431
-          run-id: 49480249724
+          artifact-ids: 16858063702
+          run-id: 49498789621
           github-token: ${{ github.token }}
-          path: _xi_evidence
+          path: _xii_evidence
           merge-multiple: true
-      - name: Adopt verified FINAL IV without rebuilding
-        run: python return-xi/publish.py
+      - name: Adopt verified XII without rebuilding
+        run: python return-xii/publish.py
       - run: python preview-release/public.py before
       - uses: actions/upload-artifact@v4
         if: always()
