@@ -1,0 +1,44 @@
+name: ZHIGUAI RETURN XII FINAL audio
+on:
+  push:
+    branches: [lab/return-xii-soundscape]
+    paths: ['.github/workflows/return-xii-audio.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: zhiguai-xii-audio
+  cancel-in-progress: true
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16850852697
+          run-id: 49480249724
+          github-token: ${{ github.token }}
+          path: _xi_original
+          merge-multiple: true
+      - name: Reproduce exact locked candidate
+        run: |
+          python return-xii/build.py
+          test "$(wc -c < _site/preview/return-xii/index.html)" = 18610777
+          echo '0e6a7e7fba0c38f483a39a08f3a60087603bb91e4a5260677676235231e5aae9  _site/preview/return-xii/index.html' | sha256sum -c -
+      - name: Capture actual stereo PCM and audio lifecycle
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python return-xii/audio-test.py _site/preview/return-xii/index.html preview-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: return-xii-audio-evidence
+          path: preview-evidence/
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: return-xii-final-candidate
+          path: _site/preview/return-xii/
