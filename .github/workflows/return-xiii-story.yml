@@ -1,0 +1,41 @@
+name: ZHIGUAI RETURN XIII · story
+on:
+  push:
+    branches: [lab/return-xiii-story]
+    paths: ['.github/workflows/return-xiii-story.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: zhiguai-return-xiii-story
+  cancel-in-progress: true
+jobs:
+  story:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16857529827
+          run-id: 49498789621
+          github-token: ${{ github.token }}
+          path: _xii_original
+          merge-multiple: true
+      - name: Build from exact published XII and verify unchanged payloads
+        run: python return-xiii/build.py
+      - name: Actual browser story and interaction gates
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python return-xiii/story-test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: return-xiii-story-evidence
+          path: preview-evidence/
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: return-xiii-story-candidate
+          path: _site/preview/return-xiii/
