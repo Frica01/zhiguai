@@ -24,6 +24,7 @@ jobs:
           run-id: 49203275211
           github-token: ${{ github.token }}
           path: _previous_public
+          merge-multiple: true
       - name: Restore published bytes and build reconstruction
         run: |
           python - <<'PY'
