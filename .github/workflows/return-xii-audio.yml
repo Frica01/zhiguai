@@ -1,4 +1,4 @@
-name: ZHIGUAI RETURN XII FINAL audio
+name: ZHIGUAI RETURN XII FINAL audio — exact gzip header
 on:
   push:
     branches: [lab/return-xii-soundscape]
