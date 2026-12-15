@@ -20,27 +20,37 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16711550849
-          run-id: 49197771039
+          artifact-ids: 16712993518
+          run-id: 49203275211
           github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _previous_site
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16710914068
-          run-id: 49197771039
-          github-token: ${{ github.token }}
-          merge-multiple: true
           path: _previous_public
-      - uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 16711765725
-          run-id: 49198499035
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: _accepted_viii
-      - name: Exact VIII artifact and entire previous site
-        run: python graphics-revolution/publish-viii.py
+      - name: Restore published bytes and build reconstruction
+        run: |
+          python - <<'PY'
+          import pathlib,json,hashlib,os,subprocess,urllib.request,concurrent.futures
+          R=pathlib.Path.cwd();E=R/'preview-evidence';site=R/'_site';site.mkdir()
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          P=json.loads((R/'_previous_public/publication-lock.json').read_text())
+          assert P['release']['publisher']=='aa80f5cf6b19da53b7a8ada8e7c0a67e60dfaf4c'
+          assert json.loads((R/'_previous_public/public-after.json').read_text())['pass']
+          assert subprocess.check_output(['git','ls-remote','origin','refs/heads/main'],text=True).split()[0]==P['release']['stable']
+          prior_release=P['release'];prior_files=P['files']
+          def restore(item):
+           n,h=item
+           assert not pathlib.PurePosixPath(n).is_absolute() and '..' not in pathlib.PurePosixPath(n).parts
+           if n.endswith('.nojekyll') and h==sha(b''): data=b''
+           else:
+            with urllib.request.urlopen('https://frica01.github.io/zhiguai/'+n,timeout=25) as res: data=res.read()
+           assert sha(data)==h,n
+           dest=site/n;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(restore,prior_files.items()))
+          (E/'previous-publication-lock.json').write_text(json.dumps(P))
+          hub=site/'preview/index.html';release_path=site/'preview/release.json'
+          source=(R/'graphics-revolution/publish-viii.py').read_text()
+          marker="src=R/'preview-release/night-road/baseline-v07'"
+          assert source.count(marker)==1
+          exec(compile(source[source.index(marker):],'reconstruction-patch','exec'))
+          PY
       - run: python preview-release/public.py before
       - uses: actions/upload-artifact@v4
         if: always()
