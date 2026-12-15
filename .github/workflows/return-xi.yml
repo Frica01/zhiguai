@@ -1,4 +1,4 @@
-name: ZHIGUAI RETURN XI FINAL II
+name: ZHIGUAI RETURN XI FINAL III
 on:
   push:
     branches: [lab/return-xi-living-mountains]
@@ -7,7 +7,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: zhiguai-return-xi-final2
+  group: zhiguai-return-xi-final3
   cancel-in-progress: true
 jobs:
   candidate:
@@ -17,22 +17,29 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16844366180
-          run-id: 49464306553
+          artifact-ids: 16845661318
+          run-id: 49468138533
           github-token: ${{ github.token }}
           path: _xi_original
           merge-multiple: true
-      - run: python return-xi/final2.py
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 16844414666
+          run-id: 49468138533
+          github-token: ${{ github.token }}
+          path: _xi_evidence
+          merge-multiple: true
+      - run: python return-xi/final3.py
       - run: |
           python -m pip install playwright pillow
           python -m playwright install --with-deps chromium
-          python return-xi/final2-browser.py
+          python return-xi/final3-browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: return-xi-final2-evidence
+          name: return-xi-final3-evidence
           path: preview-evidence/
       - uses: actions/upload-artifact@v4
         with:
-          name: return-xi-final2-candidate
+          name: return-xi-final3-candidate
           path: _site/preview/return-xi/
