@@ -1,4 +1,4 @@
-name: ZHIGUAI Three.js VIII · accepted preview publication
+name: ZHIGUAI RETURN X · mountains with soul
 on:
   push:
     branches: [release/preview]
@@ -20,105 +20,18 @@ jobs:
         run: python preview-release/pages-mode.py
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: 16838894753
-          run-id: 49456584657
+          artifact-ids: 16840747552
+          run-id: 49458548713
           github-token: ${{ github.token }}
           path: _previous_public
           merge-multiple: true
-      - name: Restore published bytes and build reconstruction
+      - name: Restore IX and build real Three.js RETURN X
+        run: python return-x/publish.py
+      - name: Actual browser A-B-A and movement gate
         run: |
-          python - <<'PY'
-          import pathlib,json,hashlib,os,subprocess,urllib.request,concurrent.futures
-          R=pathlib.Path.cwd();E=R/'preview-evidence';site=R/'_site';site.mkdir()
-          sha=lambda b:hashlib.sha256(b).hexdigest()
-          P=json.loads((R/'_previous_public/publication-lock.json').read_text())
-          assert P['release']['publisher']=='cd48db229d28ca1257456d54ffdc48f0c55e8a64'
-          assert json.loads((R/'_previous_public/public-after.json').read_text())['pass']
-          assert subprocess.check_output(['git','ls-remote','origin','refs/heads/main'],text=True).split()[0]==P['release']['stable']
-          prior_release=P['release'];prior_files=P['files']
-          def restore(item):
-           n,h=item
-           assert not pathlib.PurePosixPath(n).is_absolute() and '..' not in pathlib.PurePosixPath(n).parts
-           if n.endswith('.nojekyll') and h==sha(b''): data=b''
-           else:
-            with urllib.request.urlopen('https://frica01.github.io/zhiguai/'+n,timeout=25) as res: data=res.read()
-           assert sha(data)==h,n
-           dest=site/n;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
-          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(restore,prior_files.items()))
-          (E/'previous-publication-lock.json').write_text(json.dumps(P))
-          hub=site/'preview/index.html';release_path=site/'preview/release.json'
-          dest=site/'preview/return-viii'
-          game=(dest/'game.js').read_text()
-          def rep(a,b):
-           global game
-           assert game.count(a)==1,a[:80]
-           game=game.replace(a,b)
-          # Preserve the layout and original RNG sequence. Add surface detail using an independent seed.
-          rep("const oldArt=[soil.diffuseTexture", """const ixMoss=mat('IX moss surface','#84996b');
-          ixMoss.diffuseTexture=artTexture('IX moss mineral variation','stone');
-          const oldArt=[soil.diffuseTexture""")
-          rep("q.material=rock;staticMeshes.push(q);let cap=ell('moss cap'", "q.material=rock;staticMeshes.push(q);let cap=ell('moss cap'")
-          # Moss follows the rock rather than forming a separate smooth green sphere.
-          rep("w*.74,h*.18,w*.56,moss,5","w*.74,h*.12,w*.56,ixMoss,7")
-          rep("rw*.82,rh*.22,rw*.64,moss,6","rw*.82,rh*.14,rw*.64,ixMoss,8")
-          # Add tapered secondary roots and branching silhouettes at selected existing trees.
-          rep("tree(-8.0,22,11,false);", """tree(-8.0,22,11,false);
-          for(const [tx,tz,th] of [[-4.9,5.3,12],[6.8,9.5,13],[-8,22,11]]){
-           const y=height(tx,tz),r=th*.055;
-           for(let k=0;k<7;k++){let a=k*2.39996,ex=tx+Math.cos(a)*r*3.2,ez=tz+Math.sin(a)*r*3.2;
-           staticMeshes.push(pole('IX buttress root',V(tx,y+.65,tz),V(ex,height(ex,ez)+.035,ez),r*.42,.025,bark,9));}
-           for(let k=0;k<5;k++){let a=k*2.39996+tx,base=V(tx,y+th*(.38+k*.07),tz),tip=base.add(V(Math.cos(a)*th*.26,th*.21,Math.sin(a)*th*.26));
-           staticMeshes.push(pole('IX spreading bough',base,tip,r*.31,.035,bark,9));
-           for(let j=0;j<3;j++){let b=a+(j-1)*.7,end=tip.add(V(Math.cos(b)*th*.13,th*.09,Math.sin(b)*th*.13));staticMeshes.push(pole('IX fine branch',tip,end,r*.11,.012,bark,7));}}
-          }""")
-          # Add irregular flat slate fragments at the road shoulders, outside the travel corridor.
-          rep("// Recessed grave markers;", """for(let i=0;i<96;i++){let zz=2+i*1.23,side=i%2?1:-1,xx=path(zz)+side*(2.35+.42*Math.sin(i*2.39996)),yy=height(xx,zz);
-           let q=B.MeshBuilder.CreatePolyhedron('IX trail shoulder slate',{type:2,size:1},scene);
-           q.position=V(xx,yy+.025,zz);q.scaling=V(.22+.19*(1+Math.sin(i*3.1)),.09,.25+.12*Math.cos(i));q.rotation.y=i*2.39996;q.material=rock;staticMeshes.push(q);}
-           // Recessed grave markers;""")
-          rep("hemi.intensity=.44","hemi.intensity=.55")
-          rep("moonlight.intensity=.84","moonlight.intensity=1.02")
-          (dest/'game.js').write_text(game)
-          page=(dest/'index.html').read_text().replace('天然造化','山野有灵').replace('RETURN VIII RECONSTRUCTION','RETURN IX')
-          (dest/'index.html').write_text(page)
-          subprocess.run(['node','--check',str(dest/'game.js')],check=True)
-          hub.write_text(hub.read_text().replace('天然造化 · RETURN VIII 重建试玩','山野有灵 · RETURN IX 试玩'))
-          release=dict(prior_release);release.update(publisher=os.environ['GITHUB_SHA'],previous_publisher=prior_release['publisher'],return_ix='mountain-life',return_ix_source_sha256=sha(game.encode()))
-          release_path.write_text(json.dumps(release,ensure_ascii=False,indent=2))
-          files={p.relative_to(site).as_posix():sha(p.read_bytes()) for p in site.rglob('*') if p.is_file()}
-          assert set(files)==set(prior_files)
-          assert {k for k in files if files[k]!=prior_files[k]}=={'preview/index.html','preview/release.json','preview/return-viii/index.html','preview/return-viii/game.js'}
-          (E/'publication-lock.json').write_text(json.dumps({'release':release,'files':files,'preserved':{k:v for k,v in prior_files.items() if files[k]==v}},indent=2))
-          print('RETURN IX built; original site and engine preserved')
-          PY
-      - name: RETURN IX browser gate
-        run: |
-          python -m pip install playwright
+          python -m pip install playwright pillow
           python -m playwright install --with-deps chromium
-          python - <<'PY'
-          from playwright.sync_api import sync_playwright
-          import pathlib,json
-          root=pathlib.Path('_site/preview/return-viii').resolve()
-          errors=[]
-          with sync_playwright() as p:
-           b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-           page=b.new_page(viewport={'width':844,'height':390})
-           page.on('pageerror',lambda e:errors.append(str(e)))
-           page.goto((root/'index.html').as_uri())
-           page.wait_for_function('window.qa && qa.inspect().webgl===2',timeout=60000)
-           page.click('#start')
-           page.evaluate('qa.start()')
-           states=[]
-           for i,(x,z,yaw,pitch) in enumerate([(0,0,0,0),(-2,5,-.55,-.05),(2,6,.58,-.08)]):
-            page.evaluate('v=>qa.camera(...v)',[x,z,yaw,pitch])
-            page.locator('canvas').screenshot(path=f'preview-evidence/IX-{i}.png')
-            states.append(page.evaluate('qa.inspect()'))
-           page.evaluate("qa.key('w',true);qa.step(10);qa.key('w',false)")
-           assert page.evaluate('qa.inspect().steps')>=1
-           assert not errors,errors
-           pathlib.Path('preview-evidence/IX-browser.json').write_text(json.dumps({'states':states,'errors':errors,'pass':True}))
-           b.close()
-          PY
+          python return-x/browser.py
       - run: python preview-release/public.py before
       - uses: actions/upload-artifact@v4
         if: always()
